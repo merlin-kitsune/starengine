@@ -14,6 +14,13 @@
   `+neoforge_26.1.2` / `+fabric_1.20.1`；消费方 `multi-dev-next` 线把 `starengine_version` 钉 `26.4-SNAPSHOT.1`，
   加载器侧依赖区间上界随之从 `2.0.0` 抬到 `27.0.0`（版本号首位 = 年份，破坏性更新才进位到 `27.x`）。
 
+### 修复
+
+- 四平台 `gradle.properties` 实际仍写着 `mod_version = 1.1.0+<平台>`（只 bump 了 `lib_version`），而消费方
+  （`astra`）在加载器侧把 `starengine` 声明成 `[26.4-SNAPSHOT.1,27.0.0)`，比的正是**模组版本**，于是在 pre-loading 阶段
+  直接拒载（`Currently, starengine is 1.1.0+neoforge_1.21.1`）。现四平台 `mod_version` 真正改为
+  `26.4-SNAPSHOT.1+<平台>`，与上方条目一致；产物已重新发布到 Maven Local（2026-10-27）。
+
 ## 1.1.0
 
 > 改名后 `1.1.0` 线的首个正式版，即 `1.1.0-pre.2` 的定版：该次 bump 之后**库内 Java 源码零改动** ——

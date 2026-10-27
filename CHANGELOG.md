@@ -15,6 +15,13 @@
   `starengine_version = 26.4-SNAPSHOT.1`, and its loader-side range upper bound moves from `2.0.0` to `27.0.0`
   (the major digit is the year, so only a breaking change bumps it to `27.x`).
 
+### Fixed
+
+- The four `gradle.properties` still carried `mod_version = 1.1.0+<platform>` (only `lib_version` had been bumped), so a
+  consumer's loader-side check — `astra` declares `starengine` as `[26.4-SNAPSHOT.1,27.0.0)` against the **mod** version —
+  rejected the library during pre-loading (`Currently, starengine is 1.1.0+neoforge_1.21.1`). `mod_version` is now really
+  `26.4-SNAPSHOT.1+<platform>` on all four platforms, matching the entry above; artefacts republished to Maven Local (2026-10-27).
+
 ## 1.1.0
 
 > First final release of the renamed `1.1.0` line. It is the `1.1.0-pre.2` build finalised: **zero Java source changes**
