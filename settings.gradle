@@ -8,6 +8,7 @@
 //       forge-1.20.1           ← 平台子项目:Java 17 + SRG(reobf) + ModDevGradle Legacy
 //       neoforge-26.1.2        ← 平台子项目:Java 25 + Mojmap(无 Parchment)+ ModDevGradle
 //       fabric-1.20.1          ← 平台子项目:Java 17 + Mojmap + Fabric Loom(2026-10-01 并入本线)
+//       fabric-1.21.1          ← 平台子项目:Java 21 + Mojmap + Fabric Loom 1.17.21(2026-11-04 新增)
 //   - 关键约束:common 源码只能使用「四个 MC 版本都存在且签名一致」的 API。
 //     任何版本分歧(如 DeltaTracker / float partialTick、Holder<MobEffect> / MobEffect、
 //     GuiGraphics / GuiGraphicsExtractor)必须留在平台子项目中,同名类各写一份。
@@ -33,3 +34,4 @@ include 'neoforge-1.21.1'
 include 'forge-1.20.1'
 include 'neoforge-26.1.2'
 include 'fabric-1.20.1'
+include 'fabric-1.21.1'

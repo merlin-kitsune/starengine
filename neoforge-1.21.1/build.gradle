@@ -25,6 +25,18 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // (Java 17 侧也要编译同一份)。
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 
+// === Vendored GeckoLib core（2026-11-03 起）===
+// 由 tools/vendor_geckolib.py 从上游 GeckoLib 1.21.1 分支生成：包名重定位到
+// com.merlinkitsune.starengine.geckolib，去掉 @Mod 与 example / mixin 包。
+// 生成物**不要手改**：要改内容就改上游或改脚本里的 PATCHES，然后重跑脚本。
+// 校验：python tools/vendor_geckolib.py --profile 1.21.1 --src <upstream> //        --out vendored/1.21.1 --check
+sourceSets.main.java.srcDirs += [
+        project.file('../vendored/1.21.1/common/java'),
+        project.file('../vendored/1.21.1/neoforge/java'),
+]
+// AT + LICENSE + META-INF/services 都在这里（NeoForge 自动加载 META-INF/accesstransformer.cfg）
+sourceSets.main.resources.srcDir(project.file('../vendored/1.21.1/resources'))
+
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.neoforged.net/releases') }
@@ -38,7 +50,11 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
-    // 本库不注册任何东西,也没有 mixin / AT;runs 留空,库由消费方 mod 的 run 加载。
+    // 库里注册的唯一注册表条目来自 vendored GeckoLib: 数据组件 stack_animatable_id(命名空间 starengine)。
+    // 平台专有的 run 配置留空,库由消费方 mod 的 run 加载。
+    // AT：vendored GeckoLib 的渲染/缓存层要读原版私有成员(ModelPart.cubes、LevelRenderer.renderBuffers、
+    // RenderType.create 等)。上游 AT 按 Mojmap 写,1.21.1 NeoForge 无 reobf,原样带入即可。
+    accessTransformers.from(project.file('../vendored/1.21.1/resources/META-INF/accesstransformer.cfg'))
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)

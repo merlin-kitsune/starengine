@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine;
 
+import com.merlinkitsune.starengine.geckolib.GeckoLib;
 import net.fabricmc.api.ModInitializer;
 
 /**
@@ -20,6 +21,8 @@ public final class StarEngineLib implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // vendored GeckoLib：客户端资源重载监听（模型/动画缓存）
+        GeckoLib.initialize();
         // 注入 Fabric 钱包存储实现（Fabric API 附件 + copyOnDeath 死亡复制）
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.install();
         // 注册 /starcoin add|set|remove|get|rank（FAPI CommandRegistrationCallback）

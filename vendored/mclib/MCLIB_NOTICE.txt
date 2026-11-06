@@ -1,0 +1,22 @@
+MC Lib (mclib) — vendored copy
+================================
+
+Origin: shipped inside GeckoLib 4.8.4 for Minecraft 1.20.1 as a nested jar
+        (META-INF/jarjar/mclib-20.jar for Forge, META-INF/jars/mclib-20.jar for
+        Fabric), upstream project https://github.com/ElitoGame/... / MC Lib by
+        Eliot Lash, distributed by GeckoLib under the MIT license.
+        The reference Maven artifact is com.eliotlash.mclib:mclib:20 from
+        https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/ (no sources jar
+        is published).
+
+How this copy was produced: the nested mclib-20.jar was extracted from the
+GeckoLib 4.8.4 Forge artifact and decompiled with Vineflower 1.11.2
+(-dgs=1 -jrt=1 -rsy=1 -udv=1), then relocated from com.eliotlash.mclib to
+com.merlinkitsune.starengine.mclib by tools/vendor_geckolib.py (profile: mclib).
+Decompiled sources are not byte-identical to the original binaries; behaviour is
+preserved by construction, formatting is not.
+
+Scope: math expression helpers (com.merlinkitsune.starengine.mclib.math.*) plus
+interpolation/math utilities (com.merlinkitsune.starengine.mclib.utils.*). The
+code has zero Minecraft and zero mod-loader dependencies, so a single copy is
+shared by the forge-1.20.1 and fabric-1.20.1 products.
