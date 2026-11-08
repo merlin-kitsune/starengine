@@ -144,6 +144,10 @@ public abstract class LivingEntityFabricMixin {
 
     // ------------------------------------------------------------------ 状态效果
 
+    // ⚠️ 返回值必须是被捕获的 STORE 值。
+    //    slot3 = activeEffects.get(effect) 的**旧实例**(首次为 null)，ordinal=1 命中就是它；
+    //    若返回新实例，slot3 会由 null 变非 null、翻转 vanilla 的 ifnonnull 分支并跳过
+    //    activeEffects.put，效果就加不上(1.21.1 task-4 同型缺陷)。
     @ModifyVariable(
             method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",
             at = @At("STORE"),
@@ -152,7 +156,7 @@ public abstract class LivingEntityFabricMixin {
     private MobEffectInstance starengine$onEffectAdded(MobEffectInstance oldEffectInstance,
                                                       MobEffectInstance effectInstance, Entity source) {
         MobEffectEvents.fireApply((LivingEntity) (Object) this, oldEffectInstance, effectInstance, source);
-        return effectInstance;
+        return oldEffectInstance;
     }
 
     @Inject(method = "removeEffect", at = @At("HEAD"), cancellable = true)
