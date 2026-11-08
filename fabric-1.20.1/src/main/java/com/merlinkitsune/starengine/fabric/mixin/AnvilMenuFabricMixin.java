@@ -9,12 +9,13 @@ import com.merlinkitsune.starengine.api.event.v1.entity.player.AnvilUpdateCallba
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -40,15 +41,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * </ul>
  */
 @Mixin(AnvilMenu.class)
-public abstract class AnvilMenuFabricMixin {
-    @Shadow
-    protected ContainerLevelAccess access;
-    @Shadow
-    protected Player player;
-    @Shadow
-    protected Container inputSlots;
-    @Shadow
-    protected ResultContainer resultSlots;
+public abstract class AnvilMenuFabricMixin extends ItemCombinerMenu {
+
+    /**
+     * 构造器只是为了满足 javac 对 super() 的要求；mixin 类不会被实例化。
+     * 形参匹配 {@link ItemCombinerMenu} 的构造器。
+     *
+     * <p>{@code access/player/inputSlots/resultSlots} 声明在 {@code ItemCombinerMenu}
+     * 而不是 {@code AnvilMenu}；MixIn 不允许对继承字段写
+     * {@code @Shadow}（会抛 {@code @Shadow field ... was not located in AnvilMenu}），
+     * 所以本类直接继承 {@code ItemCombinerMenu}，用真的继承字段。
+     */
+    protected AnvilMenuFabricMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access) {
+        super(type, id, inventory, access);
+    }
     @Shadow
     private DataSlot cost;
     @Shadow
