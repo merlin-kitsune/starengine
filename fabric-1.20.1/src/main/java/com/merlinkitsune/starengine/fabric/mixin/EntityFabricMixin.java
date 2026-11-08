@@ -1,6 +1,6 @@
 package com.merlinkitsune.starengine.fabric.mixin;
 
-import com.merlinkitsune.starengine.fabric.mixin.ducks.CapturedDrops;
+import com.merlinkitsune.starengine.fabric.impl.CapturedDrops;
 import java.util.Collection;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;

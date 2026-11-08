@@ -7,7 +7,7 @@ import com.merlinkitsune.starengine.api.event.v1.entity.living.LivingDeathCallba
 import com.merlinkitsune.starengine.api.event.v1.entity.living.LivingDropsCallback;
 import com.merlinkitsune.starengine.api.event.v1.entity.living.LivingHurtCallback;
 import com.merlinkitsune.starengine.api.event.v1.entity.living.MobEffectEvents;
-import com.merlinkitsune.starengine.fabric.mixin.ducks.CapturedDrops;
+import com.merlinkitsune.starengine.fabric.impl.CapturedDrops;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;

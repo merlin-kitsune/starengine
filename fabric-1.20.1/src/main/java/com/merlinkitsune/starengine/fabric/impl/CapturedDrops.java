@@ -1,4 +1,4 @@
-package com.merlinkitsune.starengine.fabric.mixin.ducks;
+package com.merlinkitsune.starengine.fabric.impl;
 
 import java.util.Collection;
 import net.minecraft.world.entity.item.ItemEntity;
