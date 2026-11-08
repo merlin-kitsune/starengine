@@ -26,6 +26,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 // intermediary 并写进产物 jar 的 fabric.mod.json（accessWidener 字段）。
 loom {
     accessWidenerPath = file('../vendored/1.20.1/resources/Fabric/geckolib.aw')
+    // refmap 与 starengine.fabric.mixins.json 的 "refmap" 键对齐；Loom 会同时把 mixin 注解重射为 intermediary。
+    mixin {
+        defaultRefmapName = 'starengine.refmap.json'
+        useLegacyMixinAp = true
+    }
 }
 
 // === 共享源码目录(与另三个平台同一份) ===

@@ -1,6 +1,7 @@
 package com.merlinkitsune.starengine;
 
 import com.merlinkitsune.starengine.geckolib.GeckoLib;
+import com.merlinkitsune.starengine.platform.FabricEventBootstrap;
 import net.fabricmc.api.ModInitializer;
 
 /**
@@ -27,5 +28,7 @@ public final class StarEngineLib implements ModInitializer {
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.install();
         // 注册 /starcoin add|set|remove|get|rank（FAPI CommandRegistrationCallback）
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.registerCommands();
+        // Fabric API 监听：方块破坏（BlockEvents.BREAK）与玩家数据复制（PlayerEvents.COPY）
+        FabricEventBootstrap.register();
     }
 }

@@ -11,6 +11,9 @@
   "license": "GPL-3.0-only",
   "icon": "icon.png",
   "accessWidener": "geckolib.aw",
+  "mixins": [
+    "starengine.fabric.mixins.json"
+  ],
   "environment": "*",
   "entrypoints": {
     "main": [
