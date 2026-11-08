@@ -3,6 +3,40 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
+
+> 仅 Fabric 线。`fabric-1.21.1` 与 `fabric-1.20.1` 两个子项目接管了 Astral Dice 使用的 Puzzles Lib 事件桥
+> （及其传递前置 Forge Config API Port）。这两个平台独立升版，其余三平台仍为 `26.4-SNAPSHOT.1`；
+> 快照 `.2`–`.10` 为内部迭代，最终状态汇总于此。
+
+### 新增
+
+- `api/event/core`：`EventResult`、`MutableFloat`、`MutableInt`、`MutableValue`、`DefaultedValue`、
+  `DefaultedFloat`、`EventInvoker`。
+- `api/event/v1`：与 Astral Dice 所用 Puzzles 公开 API 对应的 living/player/level 回调
+  （伤害 / 死亡 / 掉落 / 索敌；效果施加 / 移除 / 过期 / 可施加；方块破坏；玩家克隆；
+  物品触碰 / 拾取；铁砧更新 / 使用），并为 1.21.1 与 1.20.1 分别提供 Fabric mixin。
+- 两个 Fabric 平台各自带 `starengine.fabric.mixins.json` 与生成的 refmap。
+
+### 修复
+
+- 1.21.1 `EventPoster` 改为在首个非 PASS 结果处停止，后注册的 `PASS` 不再覆盖先前的 `INTERRUPT`
+  （与 1.20.1 桥一致）。
+- 1.21.1 `ItemEntity` 的 `ALLOW` 路径在 `Player.take` 之前调用 `Inventory.add`，与原版顺序一致，
+  不再丢物品。
+- `DefaultedValue.isSet()` 可区分「显式 `accept(null)`」与「从未设置」；显式 null 时
+  `getAsOptional()` 仍为空。
+- 1.21.1 / 1.20.1 的 `removeEffect` 派发补上空实例与 `hasEffect` 守卫。
+- 1.21.1 `AnvilMenuMixin` 改为继承 `ItemCombinerMenu`（不再 shadow 继承来的 `access` / `player` /
+  `inputSlots` / `resultSlots`）；1.20.1 有对应修复。
+- 1.20.1 的 `CapturedDrops` 从 mixin 包移到 `fabric/impl`（mixin 包不能被直接引用）。
+- 1.21.1 `addEffect` 的 `@ModifyVariable` 返回被捕获的旧实例，保留原版首次施加时的 `ifnonnull` 分支。
+
+### 变更
+
+- `fabric-1.21.1` 为 `26.4-SNAPSHOT.8`、`fabric-1.20.1` 为 `26.4-SNAPSHOT.10`，均已发布到 Maven Local；
+  消费方引脚同步（`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`，上界 `<27.0.0`）。
+
 ## 26.4-SNAPSHOT.1
 
 > 开发线（`next` 分支）改版：自本版起 dev 线版本号规则改为 `<年份>.<季度>-SNAPSHOT.<序号>`（`26.4-SNAPSHOT.1` = 2026 年第 4 季度第 1 个快照），取代旧的 `2.0.0-SNAPSHOT.<序号>` 口径。

@@ -3,6 +3,43 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
+
+> Fabric-only line. The `fabric-1.21.1` and `fabric-1.20.1` subprojects took over the Puzzles Lib event
+> bridge (and its Forge Config API Port dependency) used by Astral Dice. They version independently from
+> the other three platforms, which remain at `26.4-SNAPSHOT.1`; snapshots `.2`-`.10` were internal
+> iterations, and the final state is summarized here.
+
+### New
+
+- `api/event/core`: `EventResult`, `MutableFloat`, `MutableInt`, `MutableValue`, `DefaultedValue`,
+  `DefaultedFloat`, `EventInvoker`.
+- `api/event/v1`: living/player/level callbacks mirroring the Puzzles public API used by Astral Dice
+  (hurt / death / drops / change-target; mob-effect apply / remove / expire / affects; block break;
+  player copy; item touch / pickup; anvil update / use), with Fabric mixins for both 1.21.1 and 1.20.1.
+- `starengine.fabric.mixins.json` and its generated refmap on both fabric platforms.
+
+### Fixed
+
+- 1.21.1 `EventPoster` now stops at the first non-PASS result, so a later `PASS` listener no longer
+  overwrites an earlier `INTERRUPT` (matches the 1.20.1 bridge).
+- 1.21.1 `ItemEntity` `ALLOW` path calls `Inventory.add` before `Player.take`, matching vanilla and
+  preventing item loss.
+- `DefaultedValue.isSet()` distinguishes an explicit `accept(null)` from "never set"; `getAsOptional()`
+  still returns empty for an explicit null.
+- 1.21.1 / 1.20.1 `removeEffect` dispatch now has null and `hasEffect` guards.
+- 1.21.1 `AnvilMenuMixin` extends `ItemCombinerMenu` (the inherited `access` / `player` / `inputSlots` /
+  `resultSlots` fields are no longer shadowed); 1.20.1 has the equivalent fix.
+- 1.20.1 `CapturedDrops` moved from the mixin package to `fabric/impl` (a mixin package cannot be
+  referenced directly).
+- 1.21.1 `addEffect`'s `@ModifyVariable` returns the captured old instance, preserving the vanilla
+  `ifnonnull` branch on the first application.
+
+### Changed
+
+- `fabric-1.21.1` is `26.4-SNAPSHOT.8`, `fabric-1.20.1` is `26.4-SNAPSHOT.10`; both are published to
+  Maven Local. The consumer pins follow (`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`, upper bound `<27.0.0`).
+
 ## 26.4-SNAPSHOT.1
 
 > Development-line (`next` branch) renumbering: from this version the dev line uses `<year>.<quarter>-SNAPSHOT.<n>` (`26.4-SNAPSHOT.1` = 2026 Q4, snapshot 1), replacing the old `2.0.0-SNAPSHOT.<n>` scheme.
