@@ -163,6 +163,15 @@ public abstract class LivingEntityFabricMixin {
     private void starengine$onEffectRemoved(MobEffect effect, CallbackInfoReturnable<Boolean> callback) {
         LivingEntity self = (LivingEntity) (Object) this;
         MobEffectInstance effectInstance = self.getEffect(effect);
+        // 空实例守卫：没有该效果时 removeEffect 也会被调用，
+        // 照 Puzzles 语义«不派发 Remove»：直接返回。
+        if (effectInstance == null) {
+            return;
+        }
+        // 第二道守卫：实例表与 hasEffect 不一致时同样不派发。
+        if (!self.hasEffect(effect)) {
+            return;
+        }
         if (MobEffectEvents.fireRemove(self, effectInstance).isInterrupt()) {
             callback.setReturnValue(false);
         }
