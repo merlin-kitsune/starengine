@@ -23,6 +23,7 @@ base {
     archivesName = 'starengine-fabric-1.21.1'
 }
 
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // === Access Widener（vendored GeckoLib 要放宽原版私有成员）===
@@ -31,11 +32,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // ⇒ fabric.mod.json 的 accessWidener 字段必须写 `geckolib.accesswidener`（与 1.20.1 的 geckolib.aw 不同）。
 loom {
     accessWidenerPath = file('../vendored/1.21.1-fabric/resources/geckolib.accesswidener')
-    mixin {
-        // Loom 1.14 默认关闭了 Mixin AP；这里显式打开，让构建期生成 starengine.refmap.json
-        useLegacyMixinAp = true
-        defaultRefmapName = 'starengine.refmap.json'
-    }
+    // Loom 1.14：不配置 mixin{} 块。remapJar 走「静态重映射」路径
+    //（MANIFEST 里 Fabric-Loom-Mixin-Remap-Type: static），把 @Shadow 成员名与 @Inject 选择器一并静态改写成
+    // intermediary；产物不声明、也不需要 refmap。消费方 Loom 再按 static 语义
+    // 把本 jar 整体重映射到其 dev 命名空间（与 Puzzles Lib / 本仓消费方产物形态一致）。
 }
 
 // === 共享源码目录(与其余四个平台同一份) ===
