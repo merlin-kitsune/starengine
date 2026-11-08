@@ -139,8 +139,18 @@ abstract class LivingEntityMixin {
     public void starengine$onRemoveEffect(Holder<MobEffect> effect,
             org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> callback) {
         LivingEntity self = (LivingEntity) (Object) this;
+        // 守卫 1：目标身上没有该效果时（removeEffect 会被无条件调用）
+        // getEffect(...) 返回 null，派发出去会让监听器收到 null（Rhino JavaAdapter 侧 NPE）。
+        MobEffectInstance effectInstance = this.getEffect(effect);
+        if (effectInstance == null) {
+            return;
+        }
+        // 守卫 2：与 Puzzles 一致，避免对不可取消路径派发。
+        if (!self.hasEffect(effect)) {
+            return;
+        }
         EventResult result = EventPoster.post(MobEffectEvents.REMOVE,
-                listener -> listener.onMobEffectRemove(self, this.getEffect(effect)), EventResult.PASS);
+                listener -> listener.onMobEffectRemove(self, effectInstance), EventResult.PASS);
         if (result.isInterrupt()) {
             callback.setReturnValue(false);
         }
