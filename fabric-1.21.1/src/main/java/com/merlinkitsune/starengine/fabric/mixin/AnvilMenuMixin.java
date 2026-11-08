@@ -8,12 +8,13 @@ import com.merlinkitsune.starengine.api.event.v1.entity.player.AnvilEvents;
 import com.merlinkitsune.starengine.event.EventPoster;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,27 +35,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * （{@code onTake} 单次调用内字段只写一次、只读一次）。
  */
 @Mixin(AnvilMenu.class)
-abstract class AnvilMenuMixin {
+abstract class AnvilMenuMixin extends ItemCombinerMenu {
 
-    @Shadow
-    @Final
-    private Container inputSlots;
-
-    @Shadow
-    @Final
-    private ResultContainer resultSlots;
+    /**
+     * 继承 {@link ItemCombinerMenu} 只为拿到它声明在父类上的 {@code access} / {@code player} /
+     * {@code inputSlots} / {@code resultSlots} 四个 protected 字段。Mixin 的 {@code @Shadow} 只解析
+     * 目标类<b>自身</b>声明的成员，父类成员会抛
+     * {@code @Shadow field inputSlots was not located in net.minecraft.world.inventory.AnvilMenu}，
+     * 所以这四个字段必须走继承而不是 shadow（与 Puzzles 21.1.66 的写法一致）。
+     */
+    protected AnvilMenuMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access) {
+        super(type, id, inventory, access);
+    }
 
     @Shadow
     @Final
     private DataSlot cost;
-
-    @Shadow
-    @Final
-    private Player player;
-
-    @Shadow
-    @Final
-    private ContainerLevelAccess access;
 
     @Shadow
     private String itemName;
