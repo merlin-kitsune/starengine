@@ -111,13 +111,17 @@ abstract class LivingEntityMixin {
 
     // ------------------------------------------------------------------ 状态效果
 
+    // handler 形参序 = (STORE 值, 目标方法第 1 个参数, 目标方法第 2 个参数)。
+    // ordinal = 1 命中 slot 3 的 mobEffectInstance2（activeEffects.get(...)，即旧实例，首次施加为 null），
+    // 目标方法第 1 个参数是本次传入的新实例。返回值必须原样返回捕获到的旧实例：
+    // 若返回新实例，slot 3 将非空，vanilla 的 ifnonnull 分支会把首次施加误判成 update。
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",
             at = @At("STORE"), ordinal = 1)
-    public MobEffectInstance starengine$onAddEffect(MobEffectInstance effectInstance, MobEffectInstance oldEffectInstance,
-            Entity entity) {
+    public MobEffectInstance starengine$onAddEffect(MobEffectInstance oldEffectInstance, MobEffectInstance newEffectInstance,
+            Entity source) {
         LivingEntity self = (LivingEntity) (Object) this;
-        MobEffectEvents.APPLY.post(listener -> listener.onMobEffectApply(self, oldEffectInstance, effectInstance, entity));
-        return effectInstance;
+        MobEffectEvents.APPLY.post(listener -> listener.onMobEffectApply(self, oldEffectInstance, newEffectInstance, source));
+        return oldEffectInstance;
     }
 
     @Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
