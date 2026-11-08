@@ -62,6 +62,9 @@ abstract class ItemEntityMixin {
         if (this.target != null && !this.target.equals(player.getUUID())) {
             return;
         }
+        if (!player.getInventory().add(itemStack)) {
+            return;
+        }
         player.take(self, count);
         if (itemStack.isEmpty()) {
             self.discard();

@@ -9,8 +9,10 @@ import java.util.Optional;
  * <ul>
  *   <li>{@link #getAsDefault()} —— 永远返回构造时给的默认值；</li>
  *   <li>{@link #get()} —— 返回当前值（未设置过时就是默认值）；</li>
- *   <li>{@link #getAsOptional()} —— 只有 {@link #accept(Object)} 调用过才返回非空，
- *       让调用方区分「监听器明确给了一个值」与「没人动过」。</li>
+ *   <li>{@link #getAsOptional()} —— 只有 {@link #accept(Object)} 调用过、且值非 null 才返回非空；
+ *       显式 {@code accept(null)} 仍然是空 Optional。</li>
+ *   <li>{@link #isSet()} —— 是否调用过 {@link #accept(Object)}（包括 {@code accept(null)}），
+ *       用来把「显式设成 null」与「没人动过」区分开。</li>
  * </ul>
  *
  * <p>本类型不依赖 Minecraft，五个平台子项目共用。
@@ -36,9 +38,19 @@ public class DefaultedValue<T> extends MutableValue<T> {
         return defaultValue;
     }
 
-    /** 被显式设置过的当前值；从未调用 {@link #accept(Object)} 时为空。 */
+    /**
+     * 被显式设置过的当前值；从未调用 {@link #accept(Object)} 时为空。
+     *
+     * <p>注意：显式 {@code accept(null)} 也返回空；要区分「显式 null」与「没人动过」请用
+     * {@link #isSet()}（配合 {@link #get()}）。
+     */
     public Optional<T> getAsOptional() {
         return dirty ? Optional.ofNullable(value) : Optional.empty();
+    }
+
+    /** 是否调用过 {@link #accept(Object)}（包括 {@code accept(null)}）。 */
+    public boolean isSet() {
+        return dirty;
     }
 
     /** 写入新值并标记为「已设置」。 */
