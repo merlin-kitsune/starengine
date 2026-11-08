@@ -31,5 +31,7 @@ public final class StarEngineLib implements ModInitializer {
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.install();
         // 注册 /starcoin add|set|remove|get|rank（FAPI CommandRegistrationCallback）
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.registerCommands();
+        // 平台事件桥：Fabric API 的 PlayerBlockBreakEvents.BEFORE / ServerPlayerEvents.COPY_FROM
+        com.merlinkitsune.starengine.platform.FabricEventWiring.register();
     }
 }

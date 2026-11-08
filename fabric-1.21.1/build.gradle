@@ -31,6 +31,11 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // ⇒ fabric.mod.json 的 accessWidener 字段必须写 `geckolib.accesswidener`（与 1.20.1 的 geckolib.aw 不同）。
 loom {
     accessWidenerPath = file('../vendored/1.21.1-fabric/resources/geckolib.accesswidener')
+    mixin {
+        // Loom 1.14 默认关闭了 Mixin AP；这里显式打开，让构建期生成 starengine.refmap.json
+        useLegacyMixinAp = true
+        defaultRefmapName = 'starengine.refmap.json'
+    }
 }
 
 // === 共享源码目录(与其余四个平台同一份) ===
