@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.merlinkitsune.starengine.StarEngineLib;
 
@@ -67,11 +65,7 @@ public final class FabricEconomyStorage implements EconomyStorage {
     public static final ResourceLocation COMPONENT_ID =
             new ResourceLocation(StarEngineLib.MODID, "star_coin_wallet");
 
-    // TODO(2.0.1): 删除 starengine_lib 旧键迁移
-    private static final ResourceLocation LEGACY_COMPONENT_ID =
-            new ResourceLocation("starengine_lib", "star_coin_wallet"); // TODO(2.0.1): 旧附件 id，2.0.1 删除
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(StarEngineLib.MODID + ".wallet");
 
     /**
      * 钱包载荷 = 一个只含 {@code balance} / {@code name} 的 NBT 复合标签。
@@ -90,19 +84,6 @@ public final class FabricEconomyStorage implements EconomyStorage {
             .initializer(CompoundTag::new)
             .buildAndRegister(COMPONENT_ID);
 
-    /**
-     * 2.0.0 专属：旧附件 id 的读取入口（只读回退 + 迁移；随 2.0.1 的 TODO 一并删除）。
-     *
-     * <p>注册它只是为了让 Fabric 能把旧 id 的既有持久化数据反序列化出来；
-     * 迁移后旧键保留一档，便于降级回滚。
-     */
-    // TODO(2.0.1): 删除 starengine_lib 旧键迁移
-    public static final AttachmentType<CompoundTag> LEGACY_WALLET = AttachmentRegistry
-            .<CompoundTag>builder()
-            .persistent(CompoundTag.CODEC)
-            .copyOnDeath()
-            .initializer(CompoundTag::new)
-            .buildAndRegister(LEGACY_COMPONENT_ID);
 
     /** 在库入口构造时注入本实现。 */
     public static void install() {
@@ -129,7 +110,6 @@ public final class FabricEconomyStorage implements EconomyStorage {
             return;
         }
         AttachmentTarget target = (AttachmentTarget) player;
-        walletTag(player); // 先做旧附件 id 的迁移
         CompoundTag tag = target.getAttachedOrCreate(WALLET);
         tag.putLong(BALANCE_KEY, Math.max(0L, balance));
         tag.putString(NAME_KEY, player.getName().getString());
@@ -153,26 +133,9 @@ public final class FabricEconomyStorage implements EconomyStorage {
         return name.isEmpty() ? null : name;
     }
 
-    /**
-     * 取钱包附件：新 id 无数据而旧 id 有数据时，复制到新 id 并记迁移日志。
-     *
-     * <p>旧附件保留一档（2.0.1 删除），便于降级回滚。
-     */
-    // TODO(2.0.1): 删除 starengine_lib 旧键迁移
+    /** 取钱包附件（{@code starengine:star_coin_wallet}）；未初始化时返回 {@code null}。 */
     private static CompoundTag walletTag(Player player) {
-        AttachmentTarget target = (AttachmentTarget) player;
-        CompoundTag tag = target.getAttached(WALLET);
-        if (tag != null && !tag.isEmpty()) {
-            return tag;
-        }
-        CompoundTag legacy = target.getAttached(LEGACY_WALLET);
-        if (legacy == null || legacy.isEmpty()) {
-            return tag;
-        }
-        CompoundTag migrated = legacy.copy();
-        target.setAttached(WALLET, migrated);
-        LOGGER.info("AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine");
-        return migrated;
+        return ((AttachmentTarget) player).getAttached(WALLET);
     }
 
     /**
@@ -196,12 +159,8 @@ public final class FabricEconomyStorage implements EconomyStorage {
             }
             CompoundTag attachments = root.getCompound(ATTACHMENT_ROOT);
             String key = COMPONENT_ID.toString();
-            if (!attachments.contains(key, Tag.TAG_COMPOUND) || attachments.getCompound(key).isEmpty()) {
-                // TODO(2.0.1): 删除 starengine_lib 旧键迁移（离线只回退读取，不写玩家 .dat）
-                key = LEGACY_COMPONENT_ID.toString();
-                if (!attachments.contains(key, Tag.TAG_COMPOUND)) {
-                    return null;
-                }
+            if (!attachments.contains(key, Tag.TAG_COMPOUND)) {
+                return null;
             }
             return attachments.getCompound(key);
         } catch (IOException | RuntimeException ignored) {

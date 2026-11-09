@@ -36,3 +36,6 @@ tools/
 temp/
 .workbuddy/
 build*/
+
+# 本地取证/脚本草稿（不入库）
+work/

@@ -3,6 +3,12 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.2（neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2）/ 26.4-SNAPSHOT.9（fabric-1.21.1）/ 26.4-SNAPSHOT.11（fabric-1.20.1）
+
+### 破坏性变更（用户裁决，2026-11-09）
+
+- 撤销旧 modId `starengine_lib` 的钱包兼容：Forge/NeoForge 存储移除 `LEGACY_ROOT_KEY` 与 `migrateLegacyRoot`，两条 Fabric 存储移除 `LEGACY_COMPONENT_ID`、`LEGACY_WALLET` 与离线读取回退。钱包数据现在**只**认 `starengine` 根键（Fabric 为附件 `starengine:star_coin_wallet`）；若存档仅把余额放在旧键下，将不再迁移、读作 0。之所以安全：消费方 `1.5.0` 线已完成存量存档迁移；原先「2.0.1 删除」的 TODO 按用户裁决提前关闭。消费方请改用 `26.4-SNAPSHOT.2`（Forge / NeoForge 1.21.1 / 26.1.2）、`26.4-SNAPSHOT.9`（fabric-1.21.1）、`26.4-SNAPSHOT.11`（fabric-1.20.1）。
+
 ## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
 
 > 仅 Fabric 线。`fabric-1.21.1` 与 `fabric-1.20.1` 两个子项目接管了 Astral Dice 使用的 Puzzles Lib 事件桥

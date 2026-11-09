@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.merlinkitsune.starengine.StarEngineLib;
 
@@ -38,10 +36,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ForgeEconomyStorage implements EconomyStorage {
 
     private static final String ROOT_KEY = "starengine";
-    // TODO(2.0.1): 删除 starengine_lib 旧键迁移
-    private static final String LEGACY_ROOT_KEY = "starengine_lib"; // TODO(2.0.1): 旧键，2.0.1 删除
     private static final String WALLET_KEY = "star_coin_wallet";
-    private static final Logger LOGGER = LoggerFactory.getLogger(StarEngineLib.MODID + ".wallet");
     private static final String BALANCE_KEY = "balance";
     private static final String NAME_KEY = "name";
     /** 玩家 {@code .dat} 中「实体持久化数据」所在的根段（Forge 侧命名）。 */
@@ -85,33 +80,11 @@ public final class ForgeEconomyStorage implements EconomyStorage {
 
     private static CompoundTag walletTag(Player player, boolean create) {
         CompoundTag persistent = player.getPersistentData();
-        migrateLegacyRoot(persistent);
         if (!create && !persistent.contains(ROOT_KEY, Tag.TAG_COMPOUND)) {
             return new CompoundTag();
         }
         CompoundTag mod = nested(persistent, ROOT_KEY, create);
         return nested(mod, WALLET_KEY, create);
-    }
-
-    /**
-     * 2.0.0 专属：旧根键（{@link #LEGACY_ROOT_KEY}）→ 新根键的一次性迁移。
-     *
-     * <p>新键已有数据时不迁移；旧键保留一档（2.0.1 删除），便于降级回滚。
-     */
-    // TODO(2.0.1): 删除 starengine_lib 旧键迁移
-    private static void migrateLegacyRoot(CompoundTag persistent) {
-        if (persistent.contains(ROOT_KEY, Tag.TAG_COMPOUND) && !persistent.getCompound(ROOT_KEY).isEmpty()) {
-            return;
-        }
-        if (!persistent.contains(LEGACY_ROOT_KEY, Tag.TAG_COMPOUND)) {
-            return;
-        }
-        CompoundTag legacy = persistent.getCompound(LEGACY_ROOT_KEY);
-        if (legacy.isEmpty()) {
-            return;
-        }
-        persistent.put(ROOT_KEY, legacy.copy());
-        LOGGER.info("AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine");
     }
 
     private static CompoundTag nested(CompoundTag parent, String key, boolean create) {
@@ -134,10 +107,9 @@ public final class ForgeEconomyStorage implements EconomyStorage {
             CompoundTag root = NbtIo.readCompressed(dataFile);
             if (!root.contains(PERSISTENT_ROOT, Tag.TAG_COMPOUND)) return null;
             CompoundTag mod = root.getCompound(PERSISTENT_ROOT);
-            CompoundTag wallet = mod.contains(ROOT_KEY, Tag.TAG_COMPOUND) && !mod.getCompound(ROOT_KEY).isEmpty()
-                    ? mod.getCompound(ROOT_KEY)
-                    : mod.contains(LEGACY_ROOT_KEY, Tag.TAG_COMPOUND) ? mod.getCompound(LEGACY_ROOT_KEY) : null;
-            if (wallet == null) return null;
+            if (!mod.contains(ROOT_KEY, Tag.TAG_COMPOUND)) return null;
+            CompoundTag wallet = mod.getCompound(ROOT_KEY);
+            if (wallet.isEmpty()) return null;
             return wallet.contains(WALLET_KEY, Tag.TAG_COMPOUND) ? wallet.getCompound(WALLET_KEY) : null;
         } catch (IOException | RuntimeException ignored) {
             return null;

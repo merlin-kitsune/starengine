@@ -3,6 +3,12 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.2 (neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2) / 26.4-SNAPSHOT.9 (fabric-1.21.1) / 26.4-SNAPSHOT.11 (fabric-1.20.1)
+
+### Breaking (user-authorized, 2026-11-09)
+
+- Removed the legacy `starengine_lib` modId wallet compatibility: `LEGACY_ROOT_KEY` + `migrateLegacyRoot` on the Forge/NeoForge storages, and `LEGACY_COMPONENT_ID` / `LEGACY_WALLET` + the offline read fallback on both Fabric storages. Wallet data is now read **only** from the `starengine` root key (Fabric: attachment `starengine:star_coin_wallet`); a save that keeps its wallet solely under the legacy key no longer migrates and reads as zero. This is safe because the consumer `1.5.0` line had already migrated live saves; the old "delete in 2.0.1" TODO is closed early by explicit user decision. Consumers move to `26.4-SNAPSHOT.2` (Forge / NeoForge 1.21.1 / 26.1.2), `26.4-SNAPSHOT.9` (fabric-1.21.1) and `26.4-SNAPSHOT.11` (fabric-1.20.1).
+
 ## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
 
 > Fabric-only line. The `fabric-1.21.1` and `fabric-1.20.1` subprojects took over the Puzzles Lib event
