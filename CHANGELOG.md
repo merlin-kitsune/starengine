@@ -3,6 +3,15 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.13 (all five platforms)
+
+### Changed
+
+- `api/content/dice`: `DiceTier#targetChipSlots` now returns the **absolute** chip-slot count for the star level. The old implementation added `cardSlots` to `chipBonus`, which double-counted slots for consumers that store absolute values.
+- Added `DiceTier#chipSlots(int)` as the unambiguous accessor; the old `chipBonus(int)` stays as a deprecated alias.
+- `DiceTiers.register` parameter renamed from `chipBonus` to `chipSlots`; the registration shape is unchanged.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.13` on all five platforms; consumers must sync their pins to this version.
+
 ## 26.4-SNAPSHOT.12 (all five platforms)
 
 ### New

@@ -3,6 +3,15 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.13（五平台）
+
+### 变更
+
+- `api/content/dice`：`DiceTier#targetChipSlots` 改为返回该星级下的**绝对**筹码格数。旧实现会把 `cardSlots` 加到 `chipBonus` 上，对按绝对值登记的消费方会重复计数。
+- 新增 `DiceTier#chipSlots(int)` 作为语义明确的取值入口；旧 `chipBonus(int)` 保留为 `@Deprecated` 同义别名。
+- `DiceTiers.register` 的参数名由 `chipBonus` 改为 `chipSlots`，注册形状不变。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.13`；消费方请同步 pin 到该版本。
+
 ## 26.4-SNAPSHOT.12（五平台）
 
 ### 新增

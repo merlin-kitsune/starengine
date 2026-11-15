@@ -14,8 +14,8 @@ public final class DiceTiers {
     private DiceTiers() {
     }
 
-    public static DiceTier register(String id, int cardSlots, IntUnaryOperator chipBonus) {
-        return REGISTRY.register(new DiceTier(id, cardSlots, chipBonus));
+    public static DiceTier register(String id, int cardSlots, IntUnaryOperator chipSlots) {
+        return REGISTRY.register(new DiceTier(id, cardSlots, chipSlots));
     }
 
     public static DiceTier register(DiceTier tier) {
