@@ -3,6 +3,19 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.12 (all five platforms)
+
+### New
+
+- `api/content`: `ContentDescriptor` / `ContentRegistry`, plus `DiceTier` + `DiceTiers`, `SignDescriptor` + `Signs`, and `ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`.
+- `api/economy`: `EntityWallet` / `PlayerWallet` / `WalletRegistry`; players always resolve through `StarEngineEconomy`, other entities by registration order.
+- `api/combat/damage`: `DamagePhase` (INCOMING / AFTER_ARMOR / POST / DEATH), `DamageContext`, `DamageHook`, `HookHandle`, `DamageHooks` (descending priority, exception isolation, first non-PASS short-circuit).
+- `platform`: `StarEnginePlatform` / `StarEnginePlatforms`; all five entrypoints now install the wallet storage through the factory.
+
+### Changed
+
+- `lib_version` / `mod_version` are unified at `26.4-SNAPSHOT.12` on all five platforms; consumers must sync their pins to this version.
+
 ## 26.4-SNAPSHOT.2 (neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2) / 26.4-SNAPSHOT.9 (fabric-1.21.1) / 26.4-SNAPSHOT.11 (fabric-1.20.1)
 
 ### Breaking (user-authorized, 2026-11-09)

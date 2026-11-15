@@ -19,7 +19,8 @@ public final class StarEngineLib {
     public StarEngineLib(IEventBus modBus) {
         // vendored GeckoLib：注册数据组件 / 网络 payload / 客户端缓存重载监听
         GeckoLib.init(modBus);
-        // 注入 NeoForge 钱包存储实现（玩家持久化 NBT）
-        com.merlinkitsune.starengine.economy.NeoForgeEconomyStorage.install();
+        // 平台工厂：安装 NeoForge 钱包存储
+        com.merlinkitsune.starengine.platform.StarEnginePlatforms.install(
+                new com.merlinkitsune.starengine.platform.NeoForgePlatform());
     }
 }

@@ -3,6 +3,19 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.12（五平台）
+
+### 新增
+
+- `api/content`：`ContentDescriptor` / `ContentRegistry`，以及 `DiceTier` + `DiceTiers`、`SignDescriptor` + `Signs`、`ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`。
+- `api/economy`：`EntityWallet` / `PlayerWallet` / `WalletRegistry`；玩家恒走 `StarEngineEconomy`，其他实体按注册顺序解析。
+- `api/combat/damage`：`DamagePhase`（INCOMING / AFTER_ARMOR / POST / DEATH）、`DamageContext`、`DamageHook`、`HookHandle`、`DamageHooks`（优先级降序、异常隔离、首个非 PASS 短路）。
+- `platform`：`StarEnginePlatform` / `StarEnginePlatforms`；五平台入口改为工厂安装钱包存储。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 统一为 `26.4-SNAPSHOT.12`；消费方请同步 pin 到该版本。
+
 ## 26.4-SNAPSHOT.2（neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2）/ 26.4-SNAPSHOT.9（fabric-1.21.1）/ 26.4-SNAPSHOT.11（fabric-1.20.1）
 
 ### 破坏性变更（用户裁决，2026-11-09）

@@ -24,8 +24,9 @@ public final class StarEngineLib implements ModInitializer {
     public void onInitialize() {
         // vendored GeckoLib：客户端资源重载监听（模型/动画缓存）
         GeckoLib.initialize();
-        // 注入 Fabric 钱包存储实现（Fabric API 附件 + copyOnDeath 死亡复制）
-        com.merlinkitsune.starengine.economy.FabricEconomyStorage.install();
+        // 平台工厂：安装 Fabric 钱包存储（Fabric API 附件 + copyOnDeath 死亡复制）
+        com.merlinkitsune.starengine.platform.StarEnginePlatforms.install(
+                new com.merlinkitsune.starengine.platform.FabricPlatform());
         // 注册 /starcoin add|set|remove|get|rank（FAPI CommandRegistrationCallback）
         com.merlinkitsune.starengine.economy.FabricEconomyStorage.registerCommands();
         // Fabric API 监听：方块破坏（BlockEvents.BREAK）与玩家数据复制（PlayerEvents.COPY）

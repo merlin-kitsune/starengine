@@ -18,7 +18,8 @@ public final class StarEngineLib {
     public StarEngineLib() {
         // vendored GeckoLib：客户端缓存重载监听 + 网络通道 starengine:main
         GeckoLib.initialize();
-        // 注入 Forge 钱包存储实现（玩家持久化 NBT）
-        com.merlinkitsune.starengine.economy.ForgeEconomyStorage.install();
+        // 平台工厂：安装 Forge 钱包存储
+        com.merlinkitsune.starengine.platform.StarEnginePlatforms.install(
+                new com.merlinkitsune.starengine.platform.ForgePlatform());
     }
 }
