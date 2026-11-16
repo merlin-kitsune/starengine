@@ -1,5 +1,7 @@
 package com.merlinkitsune.starengine;
 
+import com.merlinkitsune.starengine.geckolib.GeckoLib;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 
 /**
@@ -14,10 +16,11 @@ import net.neoforged.fml.common.Mod;
 public final class StarEngineLib {
     public static final String MODID = "starengine";
 
-    public StarEngineLib() {
-        // 注入 NeoForge 钱包存储实现（玩家持久化 NBT）——与 1.21.1 / 1.20.1 同构
-        // 2026-09-22 补齐：本线此前漏移植该类 ⇒ StarEngineEconomy.isAvailable() 恒 false，
-        // /starcoin 命令不注册、拾取星币不吸收、余额条恒 0（消费方代码本身是对的）。
-        com.merlinkitsune.starengine.economy.NeoForgeEconomyStorage.install();
+    public StarEngineLib(IEventBus modBus) {
+        // vendored GeckoLib：注册数据组件 / 网络 payload / 客户端缓存重载监听
+        GeckoLib.init(modBus);
+        // 平台工厂：安装 NeoForge 钱包存储（与 1.21.1 / 1.20.1 同构）
+        com.merlinkitsune.starengine.platform.StarEnginePlatforms.install(
+                new com.merlinkitsune.starengine.platform.NeoForgePlatform());
     }
 }

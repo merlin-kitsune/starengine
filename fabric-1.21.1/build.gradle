@@ -1,0 +1,141 @@
+// StarEngine / Fabric 1.21.1 平台子项目
+// Java 21 · Mojang 官方映射(officialMojangMappings)· Fabric Loom 1.14.10
+//
+// 源码 = 本子项目 src/main/java(平台专有) + ../../common/src/main/java(共享)
+//
+// ⚠️ Loom 版本**必须 ≤ 1.17.21**:消费方 astral_dice 的 fabric-1.21.1 线用 Loom 1.17.21,
+//    它读产物 jar manifest 的 Fabric-Loom-Version,比它新就直接抛
+//    `Mod was built with a newer version of Loom`。
+// ⚠️ 本线钉 1.14.10（与同仓 fabric-1.20.1 同版本）而不是 1.17.21:后者由 Gradle 9.5 构建,
+//    其 module 元数据带 `org.gradle.plugin.api-version = 9.5.0`,而本仓 wrapper 是 Gradle 9.2.1,
+//    解析即报 No matching variant（实测）。1.14.10 的 manifest 值 1.14.10 ≤ 消费方 1.17.21,
+//    消费方 Loom 不会拒收 —— 约束满足。
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'fabric-loom' version '1.14.10'
+}
+
+version = lib_version
+group = mod_group_id
+
+base {
+    archivesName = 'starengine-fabric-1.21.1'
+}
+
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// === Access Widener（vendored GeckoLib 要放宽原版私有成员）===
+// 上游 1.21.1 fabric 模块的 AW 文件名是 geckolib.accesswidener（首行 `accessWidener v1 named`），
+// 内容全是 Mojmap 名，与本子项目映射一致；Loom 负责重映射成 intermediary 并写进产物 jar。
+// ⇒ fabric.mod.json 的 accessWidener 字段必须写 `geckolib.accesswidener`（与 1.20.1 的 geckolib.aw 不同）。
+loom {
+    accessWidenerPath = file('../vendored/1.21.1-fabric/resources/geckolib.accesswidener')
+    // Loom 1.14：不配置 mixin{} 块。remapJar 走「静态重映射」路径
+    //（MANIFEST 里 Fabric-Loom-Mixin-Remap-Type: static），把 @Shadow 成员名与 @Inject 选择器一并静态改写成
+    // intermediary；产物不声明、也不需要 refmap。消费方 Loom 再按 static 语义
+    // 把本 jar 整体重映射到其 dev 命名空间（与 Puzzles Lib / 本仓消费方产物形态一致）。
+}
+
+// === 共享源码目录(与其余四个平台同一份) ===
+sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
+
+// === vendored GeckoLib 1.21.1 fabric 线（common + fabric 平台引擎 + mclib）===
+// 生成物，**不要手改**。重新生成：
+//   python tools/vendor_geckolib.py --profile 1.21.1-fabric --src <upstream geckolib-1.21.1> --out vendored/1.21.1-fabric
+//   python tools/vendor_geckolib.py --profile mclib --src <mclib decompiled> --out vendored/mclib
+// ⚠️ 与 neoforge-1.21.1 用的 vendored/1.21.1 是**两个目录**:那个含 neoforge 平台层与 accesstransformer.cfg,
+//    本目录是 common + fabric 平台层 + geckolib.accesswidener。
+sourceSets.main.java.srcDirs += [
+        project.file('../vendored/1.21.1-fabric/common/java'),
+        project.file('../vendored/1.21.1-fabric/fabric/java'),
+        project.file('../vendored/mclib/mclib/java'),
+]
+sourceSets.main.resources.srcDir(project.file('../vendored/1.21.1-fabric/resources'))
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven' }   // Trinkets(Modrinth Maven)
+    // ⚠️ 仅 **编译期** 需要:Trinkets 3.10.0 的 TrinketComponent 继承 CCA 的 ComponentV3(见 dependencies 注释)
+    maven { url = 'https://maven.ladysnake.org/releases' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    // 钱包余额的持久化后端 = Fabric API 自带的 fabric-data-attachment-api-v1（随 fabric-api 分发）。
+    //
+    // ⚠️ CCA 仍在**编译期**必要:Trinkets 3.10.0 的 `TrinketComponent extends org.ladysnake.cca.api.v3.component.ComponentV3`
+    //    (javap 实证),解析 `TrinketsApi#getTrinketComponent` 的签名时 javac 必须能加载 CCA 类型。
+    //    1.21.1 起 CCA 的 maven group 由 `dev.onyxstudios.cardinal-components-api`(5.x)
+    //    改为 `org.ladysnake.cardinal-components-api`(6.x) ⇒ 坐标随版本一起换。
+    //    用 modCompileOnly(不进运行前置、不写进 fabric.mod.json);运行期 CCA 由 Trinkets 自己声明。
+    modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:${cca_version}"
+
+    // Trinkets —— **仅编译期**(modCompileOnly),与 Forge 侧 CuriosCompat 的口径一致:
+    // 库自身零调用(TrinketsCompat 只是给消费方用的 shim)⇒ 运行期既不需要 Trinkets,
+    // 也不该让本库的 fabric.mod.json 替消费方强制它。
+    modCompileOnly "maven.modrinth:trinkets:${trinkets_version}"
+
+    // vendored GeckoLib 用 org.jetbrains.annotations.@Nullable/@NotNull/@ApiStatus 标注;
+    // Loom 不保证透传 ⇒ 显式 compileOnly(CLASS 保留,不进运行期)。
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+}
+
+// fabric.mod.json 的版本号占位符展开
+// ⚠️ 属性必须在**配置期**取到本地变量:在任务闭包里引用 `project` 会让 configuration cache 失效。
+def templateProps = [
+        version                : project.version.toString(),
+        loader_version         : project.loader_version.toString(),
+        minecraft_version_range: project.minecraft_version_range.toString(),
+]
+processResources {
+    inputs.properties(templateProps)
+    filesMatching('fabric.mod.json') {
+        expand(templateProps)
+    }
+}
+
+// === 发布 ===
+// Fabric 消费方通过 modImplementation 引入库时,会把「生产 intermediary jar」重映射为 dev 命名。
+// 因此本地 maven 必须发布 remapJar(intermediary 产物),而不是 dev jar。
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = 'starengine-fabric-1.21.1'
+            artifact tasks.named('remapJar')
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// === 根目录产物固化 ===
+// `build` 结束后把本平台产物复制到仓库根 `build/libs`，并删除同 artifactId 的旧版本 jar。
+tasks.register('pushToRootBuild') {
+    group = 'build'
+    description = 'Copy this platform jar to <repo>/build/libs and remove older jars of the same artifact.'
+    def jarTaskProvider = tasks.named('remapJar')
+    dependsOn jarTaskProvider
+    def archiveProvider = jarTaskProvider.flatMap { it.archiveFile }
+    def outDir = rootProject.layout.projectDirectory.dir('build/libs').asFile
+    def artifactId = base.archivesName.get()
+    doLast {
+        def archive = archiveProvider.get().asFile
+        outDir.mkdirs()
+        def stale = (outDir.listFiles() ?: []).findAll {
+            it.isFile() && it.name.startsWith(artifactId + '-') && it.name.endsWith('.jar') && it.name != archive.name
+        }
+        stale.each { it.delete() }
+        new File(outDir, archive.name).bytes = archive.bytes
+        println("pushToRootBuild: ${archive.name} -> ${outDir}" + (stale ? " (removed ${stale.size()} old)" : ''))
+    }
+}
+tasks.named('build') { finalizedBy 'pushToRootBuild' }

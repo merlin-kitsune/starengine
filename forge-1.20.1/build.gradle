@@ -21,6 +21,19 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 // === 共享源码目录(与 NeoForge 侧同一份) ===
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 
+// === vendored GeckoLib 4.8.x 源码（1.20.1: core + 平台引擎 + mclib）===
+// 生成物，**不要手改**。重新生成：
+//   python tools/vendor_geckolib.py --profile 1.20.1 --src <upstream> --out vendored/1.20.1
+//   python tools/vendor_geckolib.py --profile mclib  --src <mclib decompiled> --out vendored/mclib
+// 校验：在每条命令后加 --check。
+sourceSets.main.java.srcDirs += [
+        project.file('../vendored/1.20.1/core/java'),
+        project.file('../vendored/1.20.1/forge/java'),
+        project.file('../vendored/mclib/mclib/java'),
+]
+// 资源按平台分目录：vendored/1.20.1/resources/Forge 只含 accesstransformer.cfg(SRG 名)
+sourceSets.main.resources.srcDir(project.file('../vendored/1.20.1/resources/Forge'))
+
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.neoforged.net/releases') }
@@ -41,6 +54,12 @@ legacyForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // AT：vendored GeckoLib 的渲染/缓存层要读原版私有成员（ModelPart.cubes、
+    // BufferBuilder.building、RenderStateShard 内部类……）。上游 1.20.1 的 AT 文件写的是
+    // **SRG 名**（Forge 要求），由 MDG legacy 在 dev 工作区重映射为 Mojmap。
+    // 同一份文件随 resources 进 jar，生产环境由 Forge 从 META-INF/accesstransformer.cfg 自动读取。
+    accessTransformers.from(project.file('../vendored/1.20.1/resources/Forge/META-INF/accesstransformer.cfg'))
 }
 
 dependencies {

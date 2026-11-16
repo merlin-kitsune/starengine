@@ -19,6 +19,11 @@ description='''
 A common library for the Astral Dice mod. It includes cross-platform implementations and supports functional integration with other mods.
 '''
 
+# Mixin 配置（vendored GeckoLib 5 的渲染状态鸭子类型，见 build.gradle 的 dependencies 注释）。
+# 文件名与 vendored/26.1.2/resources/ 下的生成物一致；生成器改配置名时这里必须同步。
+[[mixins]]
+config="starengine.geckolib.mixins.json"
+
 # NeoForge 依赖区间:26.1.x.y 全接纳(二号位 band,与 1.21.1 侧 [21.1,21.2) 同构),
 # 26.2 / 26.3 一律拒绝。此处按 26.1.2 线的实际取值硬编码,不用属性占位(与 1.21.1 侧一致)。
 [[dependencies.${mod_id}]]

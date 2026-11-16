@@ -3,19 +3,89 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## 1.1.1
+## 26.4-SNAPSHOT.13 (all five platforms)
 
-> Compatibility patch: lowers the Forge 1.20.1 runtime floor from `47.4.10` to `47.1.47` so consumers can run inside
-> packs still pinned to Forge 47.1.x. No source changes on the other platforms.
+### Changed
 
-### Changes
+- `api/content/dice`: `DiceTier#targetChipSlots` now returns the **absolute** chip-slot count for the star level. The old implementation added `cardSlots` to `chipBonus`, which double-counted slots for consumers that store absolute values.
+- Added `DiceTier#chipSlots(int)` as the unambiguous accessor; the old `chipBonus(int)` stays as a deprecated alias.
+- `DiceTiers.register` parameter renamed from `chipBonus` to `chipSlots`; the registration shape is unchanged.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.13` on all five platforms; consumers must sync their pins to this version.
 
-- Versions: all four platforms use `lib_version = 1.1.1`, `mod_version = 1.1.1+neoforge_1.21.1` / `+forge_1.20.1` /
-  `+neoforge_26.1.2` / `+fabric_1.20.1`; consumers pin `starengine_version = 1.1.1`.
-- Forge 1.20.1: `forge_version` moves from `1.20.1-47.4.10` to `1.20.1-47.1.47`, so the derived `modId="forge"`
-  dependency range in `mods.toml` becomes `[47.1.47,48)`; `loaderVersion` stays on the major series `[47,48)`.
-- `platform/LoaderTags`: `ResourceLocation.fromNamespaceAndPath(c, "bosses")` becomes `new ResourceLocation(c, "bosses")`,
-  because the former is a Forge 47.4.x backport that does not exist in 47.1.x (it would raise `NoSuchMethodError`).
+## 26.4-SNAPSHOT.12 (all five platforms)
+
+### New
+
+- `api/content`: `ContentDescriptor` / `ContentRegistry`, plus `DiceTier` + `DiceTiers`, `SignDescriptor` + `Signs`, and `ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`.
+- `api/economy`: `EntityWallet` / `PlayerWallet` / `WalletRegistry`; players always resolve through `StarEngineEconomy`, other entities by registration order.
+- `api/combat/damage`: `DamagePhase` (INCOMING / AFTER_ARMOR / POST / DEATH), `DamageContext`, `DamageHook`, `HookHandle`, `DamageHooks` (descending priority, exception isolation, first non-PASS short-circuit).
+- `platform`: `StarEnginePlatform` / `StarEnginePlatforms`; all five entrypoints now install the wallet storage through the factory.
+
+### Changed
+
+- `lib_version` / `mod_version` are unified at `26.4-SNAPSHOT.12` on all five platforms; consumers must sync their pins to this version.
+
+## 26.4-SNAPSHOT.2 (neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2) / 26.4-SNAPSHOT.9 (fabric-1.21.1) / 26.4-SNAPSHOT.11 (fabric-1.20.1)
+
+### Breaking (user-authorized, 2026-11-09)
+
+- Removed the legacy `starengine_lib` modId wallet compatibility: `LEGACY_ROOT_KEY` + `migrateLegacyRoot` on the Forge/NeoForge storages, and `LEGACY_COMPONENT_ID` / `LEGACY_WALLET` + the offline read fallback on both Fabric storages. Wallet data is now read **only** from the `starengine` root key (Fabric: attachment `starengine:star_coin_wallet`); a save that keeps its wallet solely under the legacy key no longer migrates and reads as zero. This is safe because the consumer `1.5.0` line had already migrated live saves; the old "delete in 2.0.1" TODO is closed early by explicit user decision. Consumers move to `26.4-SNAPSHOT.2` (Forge / NeoForge 1.21.1 / 26.1.2), `26.4-SNAPSHOT.9` (fabric-1.21.1) and `26.4-SNAPSHOT.11` (fabric-1.20.1).
+
+## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
+
+> Fabric-only line. The `fabric-1.21.1` and `fabric-1.20.1` subprojects took over the Puzzles Lib event
+> bridge (and its Forge Config API Port dependency) used by Astral Dice. They version independently from
+> the other three platforms, which remain at `26.4-SNAPSHOT.1`; snapshots `.2`-`.10` were internal
+> iterations, and the final state is summarized here.
+
+### New
+
+- `api/event/core`: `EventResult`, `MutableFloat`, `MutableInt`, `MutableValue`, `DefaultedValue`,
+  `DefaultedFloat`, `EventInvoker`.
+- `api/event/v1`: living/player/level callbacks mirroring the Puzzles public API used by Astral Dice
+  (hurt / death / drops / change-target; mob-effect apply / remove / expire / affects; block break;
+  player copy; item touch / pickup; anvil update / use), with Fabric mixins for both 1.21.1 and 1.20.1.
+- `starengine.fabric.mixins.json` and its generated refmap on both fabric platforms.
+
+### Fixed
+
+- 1.21.1 `EventPoster` now stops at the first non-PASS result, so a later `PASS` listener no longer
+  overwrites an earlier `INTERRUPT` (matches the 1.20.1 bridge).
+- 1.21.1 `ItemEntity` `ALLOW` path calls `Inventory.add` before `Player.take`, matching vanilla and
+  preventing item loss.
+- `DefaultedValue.isSet()` distinguishes an explicit `accept(null)` from "never set"; `getAsOptional()`
+  still returns empty for an explicit null.
+- 1.21.1 / 1.20.1 `removeEffect` dispatch now has null and `hasEffect` guards.
+- 1.21.1 `AnvilMenuMixin` extends `ItemCombinerMenu` (the inherited `access` / `player` / `inputSlots` /
+  `resultSlots` fields are no longer shadowed); 1.20.1 has the equivalent fix.
+- 1.20.1 `CapturedDrops` moved from the mixin package to `fabric/impl` (a mixin package cannot be
+  referenced directly).
+- 1.21.1 `addEffect`'s `@ModifyVariable` returns the captured old instance, preserving the vanilla
+  `ifnonnull` branch on the first application.
+
+### Changed
+
+- `fabric-1.21.1` is `26.4-SNAPSHOT.8`, `fabric-1.20.1` is `26.4-SNAPSHOT.10`; both are published to
+  Maven Local. The consumer pins follow (`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`, upper bound `<27.0.0`).
+
+## 26.4-SNAPSHOT.1
+
+> Development-line (`next` branch) renumbering: from this version the dev line uses `<year>.<quarter>-SNAPSHOT.<n>` (`26.4-SNAPSHOT.1` = 2026 Q4, snapshot 1), replacing the old `2.0.0-SNAPSHOT.<n>` scheme.
+> The content is **identical** to `1.1.0` (zero Java source changes) - only the version numbers and documentation change.
+
+### Changed
+
+- Version numbers: all four platforms are `lib_version = 26.4-SNAPSHOT.1` and `mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` /
+  `+forge_1.20.1` / `+neoforge_26.1.2` / `+fabric_1.20.1`; the `multi-dev-next` consumer pins
+  `starengine_version = 26.4-SNAPSHOT.1`, and its loader-side range upper bound moves from `2.0.0` to `27.0.0`
+  (the major digit is the year, so only a breaking change bumps it to `27.x`).
+
+### Fixed
+
+- The four `gradle.properties` still carried `mod_version = 1.1.0+<platform>` (only `lib_version` had been bumped), so a
+  consumer's loader-side check — `astra` declares `starengine` as `[26.4-SNAPSHOT.1,27.0.0)` against the **mod** version —
+  rejected the library during pre-loading (`Currently, starengine is 1.1.0+neoforge_1.21.1`). `mod_version` is now really
+  `26.4-SNAPSHOT.1+<platform>` on all four platforms, matching the entry above; artefacts republished to Maven Local (2026-10-27).
 
 ## 1.1.0
 

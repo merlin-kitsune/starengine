@@ -26,6 +26,16 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // === 共享源码目录 ===
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
+
+// === vendored GeckoLib 5.5.x 源码（26.1.2: common + neoforge）===
+// 生成物，**不要手改**。重新生成：
+//   python tools/vendor_geckolib.py --profile 26.1.2 --src <upstream> --out vendored/26.1.2
+// 校验：在命令后加 --check。
+sourceSets.main.java.srcDirs += [
+        project.file('../vendored/26.1.2/common/java'),
+        project.file('../vendored/26.1.2/neoforge/java'),
+]
+sourceSets.main.resources.srcDir(project.file('../vendored/26.1.2/resources'))
 // 注:此处曾有一条 `sourceSets.main.java.exclude 'com/merlinkitsune/starengine/event/AstralEventType.java'`
 //    —— 26.1 起 net.minecraft.resources.ResourceLocation 已改名为 Identifier,而该 record 的组件类型
 //    直接用旧名、Java 又无类型别名可言,故当时只能把该文件排除在 26.1.2 编译之外(三线唯一无法同源者)。
@@ -35,6 +45,9 @@ sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.neoforged.net/releases') }
+    // Mixin 注解类：26.1.2 的 NeoForge 运行时自带的是 Fabric 分支 sponge-mixin，
+    // 编译期只需要注解类（与消费方 neoforge-26.1.2/build.gradle 同一坐标）。
+    maven { url = uri('https://maven.fabricmc.net/') }
 }
 
 neoForge {
@@ -44,15 +57,33 @@ neoForge {
     // 原版写法一律以本版本反编译源码为准:
     //   neoforge-26.1.2/build/moddev/artifacts/neoforge-26.1.2.109-sources.jar
 
-    // 本库不注册任何东西,也没有 mixin / AT;runs 留空,库由消费方 mod 的 run 加载。
+    // runs 留空,库由消费方 mod 的 run 加载。
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
     }
+
+    // AT：vendored GeckoLib 5 的渲染层要读原版私有成员(LevelRenderer.levelRenderState、
+    // RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET、PoseStack$Pose.set ……)。
+    // 上游 26.1 的 AT 文件写的是 Mojmap 名(与本子项目映射一致)。
+    accessTransformers.from(project.file('../vendored/26.1.2/resources/META-INF/accesstransformer.cfg'))
+
+    // 接口注入：v5 把 GeoRenderState 注进原版 EntityRenderState / BlockEntityRenderState，
+    // 渲染层用 instanceof GeoRenderState 判断状态类型。dev 工作区需要同一份声明才编译得过；
+    // 产物 jar 里带着同一个 META-INF/interface_injections.json，生产由 FML 应用。
+    interfaceInjectionData.from(project.file('../vendored/26.1.2/resources/META-INF/interface_injections.json'))
 }
 
 dependencies {
+    // Mixin 注解（compileOnly，不进运行期）。vendored GeckoLib 5 的 renderer/base 用
+    // "implements GeoRenderState + 数据表" 的**鸭子类型**做渲染状态扩展：其中
+    // META-INF/interface_injections.json 只在**开发期**由 NFRT/JST 把接口写进 patched MC，
+    // 生产/依赖 jar 场景根本不会生效；真正在运行时补上 implements 与数据表的是
+    // mixin/client/{EntityRenderState,BlockEntityRenderState}Mixin（见
+    // vendored/26.1.2/resources/starengine.geckolib.mixins.json）。
+    compileOnly 'net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7'
+
     // 本库不引入任何第三方模组依赖(与 neoforge-1.21.1 侧一致:配置已回归消费方 TOML,
     // 库内只保留平台无关的 GameplayConfigValues 值快照 + GameplayConstants.applyConfig(...))。
 }

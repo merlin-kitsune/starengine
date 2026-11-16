@@ -3,19 +3,85 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
-## 1.1.1
-
-> 兼容性补丁版：把 Forge 1.20.1 侧的可运行下限从 `47.4.10` 下探到 `47.1.47`，以便消费方在仍停留于
-> Forge 47.1.x 的整合包里运行。其余平台无源码变更。
+## 26.4-SNAPSHOT.13（五平台）
 
 ### 变更
 
-- 版本号：四平台统一 `lib_version = 1.1.1`、`mod_version = 1.1.1+neoforge_1.21.1` / `+forge_1.20.1` /
-  `+neoforge_26.1.2` / `+fabric_1.20.1`；消费方 `starengine_version` 钉 `1.1.1`。
-- Forge 1.20.1：`forge_version` 由 `1.20.1-47.4.10` 改为 `1.20.1-47.1.47`，`mods.toml` 里由它派生的
-  `modId="forge"` 依赖区间随之从 `[47.4.10,48)` 变为 `[47.1.47,48)`；`loaderVersion` 仍为主系列 `[47,48)`。
-- `platform/LoaderTags`：`ResourceLocation.fromNamespaceAndPath(c, "bosses")` 改为 `new ResourceLocation(c, "bosses")`
-  —— 前者是 Forge 47.4.x 对 1.20.1 的回移补丁，47.1.x 不存在（不改会在类加载/使用时 `NoSuchMethodError`）。
+- `api/content/dice`：`DiceTier#targetChipSlots` 改为返回该星级下的**绝对**筹码格数。旧实现会把 `cardSlots` 加到 `chipBonus` 上，对按绝对值登记的消费方会重复计数。
+- 新增 `DiceTier#chipSlots(int)` 作为语义明确的取值入口；旧 `chipBonus(int)` 保留为 `@Deprecated` 同义别名。
+- `DiceTiers.register` 的参数名由 `chipBonus` 改为 `chipSlots`，注册形状不变。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.13`；消费方请同步 pin 到该版本。
+
+## 26.4-SNAPSHOT.12（五平台）
+
+### 新增
+
+- `api/content`：`ContentDescriptor` / `ContentRegistry`，以及 `DiceTier` + `DiceTiers`、`SignDescriptor` + `Signs`、`ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`。
+- `api/economy`：`EntityWallet` / `PlayerWallet` / `WalletRegistry`；玩家恒走 `StarEngineEconomy`，其他实体按注册顺序解析。
+- `api/combat/damage`：`DamagePhase`（INCOMING / AFTER_ARMOR / POST / DEATH）、`DamageContext`、`DamageHook`、`HookHandle`、`DamageHooks`（优先级降序、异常隔离、首个非 PASS 短路）。
+- `platform`：`StarEnginePlatform` / `StarEnginePlatforms`；五平台入口改为工厂安装钱包存储。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 统一为 `26.4-SNAPSHOT.12`；消费方请同步 pin 到该版本。
+
+## 26.4-SNAPSHOT.2（neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2）/ 26.4-SNAPSHOT.9（fabric-1.21.1）/ 26.4-SNAPSHOT.11（fabric-1.20.1）
+
+### 破坏性变更（用户裁决，2026-11-09）
+
+- 撤销旧 modId `starengine_lib` 的钱包兼容：Forge/NeoForge 存储移除 `LEGACY_ROOT_KEY` 与 `migrateLegacyRoot`，两条 Fabric 存储移除 `LEGACY_COMPONENT_ID`、`LEGACY_WALLET` 与离线读取回退。钱包数据现在**只**认 `starengine` 根键（Fabric 为附件 `starengine:star_coin_wallet`）；若存档仅把余额放在旧键下，将不再迁移、读作 0。之所以安全：消费方 `1.5.0` 线已完成存量存档迁移；原先「2.0.1 删除」的 TODO 按用户裁决提前关闭。消费方请改用 `26.4-SNAPSHOT.2`（Forge / NeoForge 1.21.1 / 26.1.2）、`26.4-SNAPSHOT.9`（fabric-1.21.1）、`26.4-SNAPSHOT.11`（fabric-1.20.1）。
+
+## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
+
+> 仅 Fabric 线。`fabric-1.21.1` 与 `fabric-1.20.1` 两个子项目接管了 Astral Dice 使用的 Puzzles Lib 事件桥
+> （及其传递前置 Forge Config API Port）。这两个平台独立升版，其余三平台仍为 `26.4-SNAPSHOT.1`；
+> 快照 `.2`–`.10` 为内部迭代，最终状态汇总于此。
+
+### 新增
+
+- `api/event/core`：`EventResult`、`MutableFloat`、`MutableInt`、`MutableValue`、`DefaultedValue`、
+  `DefaultedFloat`、`EventInvoker`。
+- `api/event/v1`：与 Astral Dice 所用 Puzzles 公开 API 对应的 living/player/level 回调
+  （伤害 / 死亡 / 掉落 / 索敌；效果施加 / 移除 / 过期 / 可施加；方块破坏；玩家克隆；
+  物品触碰 / 拾取；铁砧更新 / 使用），并为 1.21.1 与 1.20.1 分别提供 Fabric mixin。
+- 两个 Fabric 平台各自带 `starengine.fabric.mixins.json` 与生成的 refmap。
+
+### 修复
+
+- 1.21.1 `EventPoster` 改为在首个非 PASS 结果处停止，后注册的 `PASS` 不再覆盖先前的 `INTERRUPT`
+  （与 1.20.1 桥一致）。
+- 1.21.1 `ItemEntity` 的 `ALLOW` 路径在 `Player.take` 之前调用 `Inventory.add`，与原版顺序一致，
+  不再丢物品。
+- `DefaultedValue.isSet()` 可区分「显式 `accept(null)`」与「从未设置」；显式 null 时
+  `getAsOptional()` 仍为空。
+- 1.21.1 / 1.20.1 的 `removeEffect` 派发补上空实例与 `hasEffect` 守卫。
+- 1.21.1 `AnvilMenuMixin` 改为继承 `ItemCombinerMenu`（不再 shadow 继承来的 `access` / `player` /
+  `inputSlots` / `resultSlots`）；1.20.1 有对应修复。
+- 1.20.1 的 `CapturedDrops` 从 mixin 包移到 `fabric/impl`（mixin 包不能被直接引用）。
+- 1.21.1 `addEffect` 的 `@ModifyVariable` 返回被捕获的旧实例，保留原版首次施加时的 `ifnonnull` 分支。
+
+### 变更
+
+- `fabric-1.21.1` 为 `26.4-SNAPSHOT.8`、`fabric-1.20.1` 为 `26.4-SNAPSHOT.10`，均已发布到 Maven Local；
+  消费方引脚同步（`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`，上界 `<27.0.0`）。
+
+## 26.4-SNAPSHOT.1
+
+> 开发线（`next` 分支）改版：自本版起 dev 线版本号规则改为 `<年份>.<季度>-SNAPSHOT.<序号>`（`26.4-SNAPSHOT.1` = 2026 年第 4 季度第 1 个快照），取代旧的 `2.0.0-SNAPSHOT.<序号>` 口径。
+> 本版内容与 `1.1.0` **完全一致**（库内 Java 源码零改动），只改版本号与文档。
+
+### 变更
+
+- 版本号：四平台统一 `lib_version = 26.4-SNAPSHOT.1`、`mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` / `+forge_1.20.1` /
+  `+neoforge_26.1.2` / `+fabric_1.20.1`；消费方 `multi-dev-next` 线把 `starengine_version` 钉 `26.4-SNAPSHOT.1`，
+  加载器侧依赖区间上界随之从 `2.0.0` 抬到 `27.0.0`（版本号首位 = 年份，破坏性更新才进位到 `27.x`）。
+
+### 修复
+
+- 四平台 `gradle.properties` 实际仍写着 `mod_version = 1.1.0+<平台>`（只 bump 了 `lib_version`），而消费方
+  （`astra`）在加载器侧把 `starengine` 声明成 `[26.4-SNAPSHOT.1,27.0.0)`，比的正是**模组版本**，于是在 pre-loading 阶段
+  直接拒载（`Currently, starengine is 1.1.0+neoforge_1.21.1`）。现四平台 `mod_version` 真正改为
+  `26.4-SNAPSHOT.1+<平台>`，与上方条目一致；产物已重新发布到 Maven Local（2026-10-27）。
 
 ## 1.1.0
 

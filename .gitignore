@@ -45,3 +45,6 @@ build*/
 tools/*
 !tools/curseforge.json
 !tools/curseforge_upload.py
+
+# 本地取证/脚本草稿（不入库）
+work/
