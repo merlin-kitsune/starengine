@@ -22,7 +22,7 @@ Fabric is the one platform with a library-owned attachment: `FabricEconomyStorag
 
 ### 1.2 Across MC versions, share source, not artifacts
 
-1.20.1 Forge (SRG member names / Java 17), 1.20.1 Fabric (Mojmap / Java 17), 1.21.1 NeoForge (Mojmap / Java 21) and 26.1.2 NeoForge (Mojmap / Java 25) cannot share one compiled artifact. The project has no `common` Gradle subproject. Instead:
+1.20.1 Forge (SRG member names / Java 17), 1.20.1 Fabric (Mojmap / Java 17), 1.21.1 NeoForge (Mojmap / Java 21), 1.21.1 Fabric (Mojmap / Java 21) and 26.1.2 NeoForge (Mojmap / Java 25) cannot share one compiled artifact. The project has no `common` Gradle subproject. Instead:
 
 ```
 common/src/main/java        <- shared source directory (NOT a Gradle subproject)
@@ -30,9 +30,10 @@ neoforge-1.21.1/            <- platform subproject: Java 21 - Mojmap + Parchment
 forge-1.20.1/               <- platform subproject: Java 17 - reobf(SRG) - ModDevGradle Legacy 2.0.144
 neoforge-26.1.2/            <- platform subproject: Java 25 - Mojmap (no Parchment) - ModDevGradle 2.0.147
 fabric-1.20.1/              <- platform subproject: Java 17 - Mojmap - Fabric Loom 1.14.10 (Loader 0.19.5, Fabric API 0.92.12+1.20.1)
+fabric-1.21.1/              <- platform subproject: Java 21 - Mojmap - Fabric Loom (Loader 0.19.x, Fabric API 0.116.x+1.21.1)
 ```
 
-Every platform subproject adds `sourceSets.main.java.srcDir('../../common/src/main/java')`, so the shared source is compiled four times and each platform produces one jar.
+Every platform subproject adds `sourceSets.main.java.srcDir('../../common/src/main/java')`, so the shared source is compiled five times and each platform produces one jar.
 
 ### 1.3 Two hard constraints on the shared source
 
@@ -95,7 +96,7 @@ The library once held the config schema in `common` (Cloth Config AutoConfig, wr
 ## 4. Building and publishing
 
 ```bash
-# Build all four platforms (jar only; no automatic modpack push, see §4.3)
+# Build all five platforms (jar only; no automatic modpack push, see §4.3)
 ./gradlew build
 
 # Build a single platform
@@ -103,6 +104,7 @@ The library once held the config schema in `common` (Cloth Config AutoConfig, wr
 ./gradlew :forge-1.20.1:build
 ./gradlew :neoforge-26.1.2:build
 ./gradlew :fabric-1.20.1:build
+./gradlew :fabric-1.21.1:build
 
 # Publish to the local Maven repository so the consumer's modImplementation can resolve it
 ./gradlew publishToMavenLocal
@@ -112,12 +114,13 @@ The library once held the config schema in `common` (Cloth Config AutoConfig, wr
 
 | Platform | Coordinate | Published artifact |
 |---|---|---|
-| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.1.1` | `jar` (Mojmap; no remapping) |
-| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.1.1` | `reobfJar` (**production SRG jar**) |
-| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.1.1` | `jar` (Mojmap; no remapping) |
-| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.1.1` | `remapJar` (**production intermediary jar**) |
+| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1` | `jar` (Mojmap; no remapping) |
+| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1` | `reobfJar` (**production SRG jar**) |
+| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1` | `jar` (Mojmap; no remapping) |
+| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1` | `remapJar` (**production intermediary jar**) |
+| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1` | `remapJar` (**production intermediary jar**) |
 
-The four platforms share the same `lib_version`. On a version bump all four `gradle.properties` files change together; `mod_version` keeps its platform suffix.
+The five platforms share the same `lib_version`. On a version bump all five `gradle.properties` files change together; `mod_version` keeps its platform suffix.
 
 **Forge must publish `reobfJar`, not `jar`.** The consumer's MDG LegacyForge remaps the production SRG jar to dev Mojmap names during resolution. An un-reobfuscated dev jar makes the production environment throw `NoSuchFieldError` because the member names are Mojmap.
 
@@ -129,25 +132,31 @@ The four platforms share the same `lib_version`. On a version bump all four `gra
 // NeoForge 1.21.1
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.1.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1"
 }
 
 // Forge 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.1.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1"
 }
 
 // NeoForge 26.1.2
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.1.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1"
 }
 
 // Fabric 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.1.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1"
+}
+
+// Fabric 1.21.1
+repositories { mavenLocal() }
+dependencies {
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1"
 }
 ```
 
@@ -159,7 +168,7 @@ Dependency declarations in the consumer:
 |---|---|
 | NeoForge 1.21.1 / 26.1.2 | `neoforge.mods.toml`: `type="required"`, `ordering="AFTER"`, `side="BOTH"`; `versionRange` is omitted, so the loader checks presence only |
 | Forge 1.20.1 | `mods.toml`: `mandatory=true`, `versionRange="*"`, `ordering="AFTER"`, `side="BOTH"`. Omitting `versionRange` makes the mandatory dependency unsatisfiable |
-| Fabric 1.20.1 | `fabric.mod.json`: `"starengine": ">=1.1.0"` in `depends` |
+| Fabric 1.20.1 / 1.21.1 | `fabric.mod.json`: `"starengine": ">=1.2.0-pre.1"` in `depends` |
 
 Example (NeoForge):
 
@@ -211,6 +220,7 @@ JarJar status in the consumer (Astral Dice), from 2026-10-20:
 | forge-1.20.1 | no JarJar; `modImplementation` dependency | install `starengine-forge-1.20.1-<version>.jar` (production SRG jar) in `mods/` |
 | neoforge-26.1.2 | JarJar embedded (migration pending) | only `astral_dice-*.jar`; do not add a standalone library jar |
 | fabric-1.20.1 | Loom `include` embedded (migration pending) | only `astral_dice-*.jar`; do not add a standalone library jar |
+| fabric-1.21.1 | Loom `include` embedded (scaffold) | only the consumer jar; do not add a standalone library jar |
 
 For the two embedded lines, FML and Fabric Loader de-duplicate by modId. A standalone library jar takes precedence over the nested copy; when it is older, the result is `NoSuchMethodError` or `NoClassDefFoundError`, and the symptom looks like "the library did not ship with the mod". Keep only the consumer jar in `mods/` for those lines.
 
@@ -300,9 +310,9 @@ fabric-1.20.1/src/main/java/.../starengine/         # platform-specific (10 file
 
 ## 6. Versions and compatibility
 
-- **Compatibility contract (in force since `1.0.0`, applies to all four platforms)**: the library version follows semver, and within one major version (first digit unchanged; currently `1.x`) any breaking change is forbidden. No public type, method, field or constant may be deleted or renamed, and its visibility, signature or existing semantics may not change. Only additions (new types, new members, new optional entry points) and behaviour fixes that do not alter the contract are allowed. When a breaking change is required, the first digit must be incremented (`1.x` -> `2.x`) and the consumer's pin updated in the same release; breaking changes are not allowed in a minor or patch position.
+- **Compatibility contract (in force since `1.0.0`, applies to all five platforms)**: the library version follows semver, and within one major version (first digit unchanged; currently `1.x`) any breaking change is forbidden. No public type, method, field or constant may be deleted or renamed, and its visibility, signature or existing semantics may not change. Only additions (new types, new members, new optional entry points) and behaviour fixes that do not alter the contract are allowed. When a breaking change is required, the first digit must be incremented (`1.x` -> `2.x`) and the consumer's pin updated in the same release; breaking changes are not allowed in a minor or patch position.
   The contract is not encoded as a loader version range. Current declarations: the NeoForge lines use `type="required"` without `versionRange` (presence check); Forge uses `mandatory=true` with `versionRange="*"`; Fabric uses `depends.starengine = ">=1.1.0"`. The installed version is pinned by the consumer's `starengine_version`. `1.1.0` is the first final release of the renamed line and is **not** a drop-in replacement for `1.0.x`: the breaking rename recorded below happened inside the `1.1.0-pre.x` builds. The no-breaking rule now applies from `1.1.0` onwards.
-- **Version numbering (changed 2026-10-26, user decision)**: the development line uses `<year>.<quarter>-SNAPSHOT.<n>` instead of the old `<semver>-SNAPSHOT.<n>`. The current dev-line version is **`26.4-SNAPSHOT.1`** = 2026 Q4, snapshot 1; the four `gradle.properties` files carry it as `lib_version` and `mod_version` appends `+neoforge_1.21.1`, `+forge_1.20.1`, `+neoforge_26.1.2` or `+fabric_1.20.1`. In this scheme the **major digit is the year**, so the no-breaking rule of the previous bullet applies within one year (`26.x`): a breaking change moves it to `27.x`, and the consumer-side loader range follows (`[26.4-SNAPSHOT.1,27.0.0)`). The released `1.1.0` line is unchanged: `1.1.0` is the `1.1.0-pre.2` build finalised - **zero Java source changes** after that bump, only the license switch and documentation (2026-10-23 / 2026-10-25). `1.0.0` was the first final release, normalised from `1.0.0-SNAPSHOT.16` with zero Java source changes. **There is no `1.0.1`**; see the next bullet.
+- **Version numbering (release line 2026-11-16)**: `1.2.0-pre.1` is the pre-release that folds the `26.4-SNAPSHOT` development line into the 1.1.x release line for Astral Dice `1.6.0-pre.1`. All five `gradle.properties` files carry `lib_version=1.2.0-pre.1`; `mod_version` appends `+neoforge_1.21.1`, `+forge_1.20.1`, `+neoforge_26.1.2`, `+fabric_1.20.1`, or `+fabric_1_21_1`. Pre-release versions containing `-` are **not tagged**; the previous stable line remains `1.1.1`. `1.1.0` was the `1.1.0-pre.2` build finalised with zero Java source changes after the bump (2026-10-23 / 2026-10-25); `1.0.0` was the first final release, normalised from `1.0.0-SNAPSHOT.16` with zero Java source changes. **There is no `1.0.1`**; see the next bullet.
 - **Merged into `1.0.0` (2026-09-22): the Curios prerequisite is removed on the Forge side** (user decision). The change was briefly prepared as a separate `1.0.1` release and then folded back into `1.0.0` before it was pushed or published, so **`1.0.1` has no tag, no Release and no artefact**. The Forge `mods.toml` drops the `modId="curios"` dependency block, and that side's dependency becomes `modCompileOnly`. `item/CuriosCompat` needs Curios at compile time only, and the library itself never calls it. **None of the four platform jars declares Curios as a prerequisite.** A consumer that calls that shim declares Curios itself (`astral_dice`'s 1.20.1 side already declares `mandatory=true [5,6)`). This is a pure relaxation, so it is legal within `1.x`. The only cost: if a consumer forgets to declare Curios yet calls the shim, the failure degrades from a loader-level missing dependency error to a runtime `NoClassDefFoundError`.
 - **Merged into `1.0.0` (2026-09-23): the missing platform implementation on the `neoforge-26.1.2` line**. This too was briefly prepared as a separate `1.0.1` release and folded back into `1.0.0`. The first stable release shipped the wallet ledger's platform storage only on `forge-1.20.1` (`ForgeEconomyStorage`) and `neoforge-1.21.1` (`NeoForgeEconomyStorage`), so on 26.1.2 `StarEngineEconomy.isAvailable()` stayed `false` (no `/starcoin`, picked-up coins not absorbed, balance bar always 0). **`1.0.1` has no tag, no Release and no artefact**; the `1.0.0` tag keeps its name and its Release notes are refreshed by this push.
 - **The snapshot series (`1.0.0-SNAPSHOT.*`) is terminated and not covered by the contract above.** Snapshots were not binary compatible with each other (`.1` before the package rename, `.2` after it, `.3` missing `ReadyEffect` and with the config module removed, `.4` still carrying the transitional symbols deleted later, `.5` whose wrong `loaderVersion` got the whole jar rejected by FML), which is why consumers in the snapshot era had to pin the range lower bound to the exact number. Otherwise an older library jar was accepted by the loose range and produced `NoClassDefFoundError`, a compile-time `cannot find symbol`, or (`.5`) the loader rejecting the whole library jar. That historical wording and the measurement matrix are kept in §4.2 to interpret old pins; since the final `1.0.0` release, final `1.x` pins no longer need the exact snapshot number, while pre-release pins name the pre-release in the lower bound.

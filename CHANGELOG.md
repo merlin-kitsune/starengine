@@ -3,6 +3,25 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.0-pre.1 (all five platforms)
+
+> Pre-release that folds the `26.4-SNAPSHOT` development line into the 1.1.x release line for Astral Dice 1.6.0-pre.1. No breaking changes to the 1.1.0 API; the additions are listed below.
+
+### New
+
+- `api/content`: `ContentDescriptor` / `ContentRegistry`, plus `DiceTier` + `DiceTiers`, `SignDescriptor` + `Signs`, and `ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`.
+- `api/economy`: `EntityWallet` / `PlayerWallet` / `WalletRegistry`; players resolve through `StarEngineEconomy`, other entities by registration order.
+- `api/combat/damage`: `DamagePhase` (INCOMING / AFTER_ARMOR / POST / DEATH), `DamageContext`, `DamageHook`, `HookHandle`, `DamageHooks` (descending priority, exception isolation, first non-PASS short-circuit).
+- `api/event/core`: `EventResult`, `DefaultedValue` / `DefaultedFloat`, and mutable value holders.
+- New `fabric-1.21.1` platform (Fabric Loader 0.19.x, Fabric API, Java 21).
+- Vendored GeckoLib 4.8.x is built into all five platform jars; consumers no longer add GeckoLib separately.
+
+### Changed
+
+- `DiceTier#targetChipSlots` now returns the absolute chip-slot count; `chipSlots(int)` is the unambiguous accessor and `chipBonus(int)` is a deprecated alias.
+- All five platforms move to `lib_version=1.2.0-pre.1`; `mod_version` adds `+neoforge_1.21.1`, `+forge_1.20.1`, `+neoforge_26.1.2`, `+fabric_1.20.1`, or `+fabric_1_21_1`.
+- Forge 1.20.1 keeps the 47.1.47 runtime floor.
+
 ## 26.4-SNAPSHOT.13 (all five platforms)
 
 ### Changed

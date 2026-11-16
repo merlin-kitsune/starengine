@@ -20,7 +20,7 @@ Fabric 是唯一由库持有附件的平台：`FabricEconomyStorage` 注册 `sta
 
 ### 1.2 跨 MC 版本共享源码，不共享产物
 
-1.20.1 Forge（SRG 成员名 / Java 17）、1.20.1 Fabric（Mojmap / Java 17）、1.21.1 NeoForge（Mojmap / Java 21）与 26.1.2 NeoForge（Mojmap / Java 25）不能共用同一份编译产物。本项目没有 `common` Gradle 子项目，而是：
+1.20.1 Forge（SRG 成员名 / Java 17）、1.20.1 Fabric（Mojmap / Java 17）、1.21.1 NeoForge（Mojmap / Java 21）、1.21.1 Fabric（Mojmap / Java 21）与 26.1.2 NeoForge（Mojmap / Java 25）不能共用同一份编译产物。本项目没有 `common` Gradle 子项目，而是：
 
 ```
 common/src/main/java        <- 共享源码目录（不是 Gradle 子项目）
@@ -28,9 +28,10 @@ neoforge-1.21.1/            <- 平台子项目：Java 21 - Mojmap + Parchment - 
 forge-1.20.1/               <- 平台子项目：Java 17 - reobf(SRG) - ModDevGradle Legacy 2.0.144
 neoforge-26.1.2/            <- 平台子项目：Java 25 - Mojmap（无 Parchment）- ModDevGradle 2.0.147
 fabric-1.20.1/              <- 平台子项目：Java 17 - Mojmap - Fabric Loom 1.14.10（Loader 0.19.5，Fabric API 0.92.12+1.20.1）
+fabric-1.21.1/              <- 平台子项目：Java 21 - Mojmap - Fabric Loom（Loader 0.19.x，Fabric API 0.116.x+1.21.1）
 ```
 
-各平台子项目都加了 `sourceSets.main.java.srcDir('../../common/src/main/java')`，同一份共享源码被编译四次，各产出一个 jar。
+各平台子项目都加了 `sourceSets.main.java.srcDir('../../common/src/main/java')`，同一份共享源码被编译五次，各产出一个 jar。
 
 ### 1.3 共享源码的两条硬约束
 
@@ -93,7 +94,7 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 ## 4. 构建与发布
 
 ```bash
-# 构建四个平台（只产出 jar；不再自动推送到整合包，见 §4.3）
+# 构建五个平台（只产出 jar；不再自动推送到整合包，见 §4.3）
 ./gradlew build
 
 # 仅构建单平台
@@ -101,6 +102,7 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 ./gradlew :forge-1.20.1:build
 ./gradlew :neoforge-26.1.2:build
 ./gradlew :fabric-1.20.1:build
+./gradlew :fabric-1.21.1:build
 
 # 发布到本地 Maven，供消费方 modImplementation 解析
 ./gradlew publishToMavenLocal
@@ -110,12 +112,13 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 
 | 平台 | 坐标 | 发布产物 |
 |---|---|---|
-| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.1.1` | `jar`（Mojmap，无需重映射） |
-| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.1.1` | `reobfJar`（**生产 SRG jar**） |
-| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.1.1` | `jar`（Mojmap，无需重映射） |
-| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.1.1` | `remapJar`（**生产 intermediary jar**） |
+| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1` | `jar`（Mojmap，无需重映射） |
+| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1` | `reobfJar`（**生产 SRG jar**） |
+| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1` | `jar`（Mojmap，无需重映射） |
+| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1` | `remapJar`（**生产 intermediary jar**） |
+| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1` | `remapJar`（**生产 intermediary jar**） |
 
-四平台共用同一个 `lib_version`。升版时四份 `gradle.properties` 一起改；`mod_version` 保留各自的平台后缀。
+五平台共用同一个 `lib_version`。升版时五份 `gradle.properties` 一起改；`mod_version` 保留各自的平台后缀。
 
 **Forge 侧必须发布 `reobfJar`，不能发 `jar`。** 消费方 MDG LegacyForge 在解析期会把生产 SRG jar 重映射为 dev Mojmap 命名。发布未重混淆的 dev jar 会让生产环境因成员名为 Mojmap 而抛 `NoSuchFieldError`。
 
@@ -127,25 +130,31 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 // NeoForge 1.21.1
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.1.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1"
 }
 
 // Forge 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.1.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1"
 }
 
 // NeoForge 26.1.2
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.1.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1"
 }
 
 // Fabric 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.1.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1"
+}
+
+// Fabric 1.21.1
+repositories { mavenLocal() }
+dependencies {
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1"
 }
 ```
 
@@ -157,7 +166,7 @@ dependencies {
 |---|---|
 | NeoForge 1.21.1 / 26.1.2 | `neoforge.mods.toml`：`type="required"`、`ordering="AFTER"`、`side="BOTH"`；省略 `versionRange`，加载器只判存在 |
 | Forge 1.20.1 | `mods.toml`：`mandatory=true`、`versionRange="*"`、`ordering="AFTER"`、`side="BOTH"`。省略 `versionRange` 会让必需依赖永远无法满足 |
-| Fabric 1.20.1 | `fabric.mod.json` 的 `depends` 中写 `"starengine": ">=1.1.0"` |
+| Fabric 1.20.1 / 1.21.1 | `fabric.mod.json` 的 `depends` 中写 `"starengine": ">=1.2.0-pre.1"` |
 
 示例（NeoForge）：
 
@@ -209,6 +218,7 @@ Forge 侧改用 `mandatory=true` 与 `versionRange="*"`，不写 `type="required
 | forge-1.20.1 | 无 JarJar；`modImplementation` 依赖 | 把 `starengine-forge-1.20.1-<版本>.jar`（生产 SRG jar）放进 `mods/` |
 | neoforge-26.1.2 | JarJar 内嵌（待迁移） | 只放 `astral_dice-*.jar`；不要另加独立库 jar |
 | fabric-1.20.1 | Loom `include` 内嵌（待迁移） | 只放 `astral_dice-*.jar`；不要另加独立库 jar |
+| fabric-1.21.1 | Loom `include` 内嵌（脚手架） | 只放消费方 jar；不要另加独立库 jar |
 
 两条内嵌线由 FML 与 Fabric Loader 按 modId 去重。独立库 jar 会优先于内嵌副本；版本较旧时表现为 `NoSuchMethodError` 或 `NoClassDefFoundError`，现象与「库没随模组更新」相同。这两条线的 `mods/` 只放消费方 jar。
 
@@ -298,9 +308,9 @@ fabric-1.20.1/src/main/java/.../starengine/         # 平台专有（10 个文�
 
 ## 6. 版本与兼容
 
-- **兼容性契约（自 `1.0.0` 起生效，四平台一体适用）**：库版本遵循 semver，同一主版本号内（第一位数字不变，当前为 `1.x`）禁止任何破坏性更新。不得删除或改名任何 public 类型、方法、字段、常量，也不得改变其可见性、签名或既有语义；只允许新增（新类型、新成员、新可选入口）与不改变契约的行为修正。确需破坏性变更时，必须把第一位加一（`1.x` -> `2.x`），并在同一次发布里更新消费方 pin；破坏性变更不允许藏在次版本或补丁位里。
+- **兼容性契约（自 `1.0.0` 起生效，五平台一体适用）**：库版本遵循 semver，同一主版本号内（第一位数字不变，当前为 `1.x`）禁止任何破坏性更新。不得删除或改名任何 public 类型、方法、字段、常量，也不得改变其可见性、签名或既有语义；只允许新增（新类型、新成员、新可选入口）与不改变契约的行为修正。确需破坏性变更时，必须把第一位加一（`1.x` -> `2.x`），并在同一次发布里更新消费方 pin；破坏性变更不允许藏在次版本或补丁位里。
   契约不写进加载器版本区间。现行声明：NeoForge 两线用 `type="required"` 且省略 `versionRange`（只判存在）；Forge 用 `mandatory=true` 与 `versionRange="*"`；Fabric 用 `depends.starengine = ">=1.1.0"`。实际安装版本由消费方的 `starengine_version` 钉死。`1.1.0` 是改名后**首个正式版**，不能与 `1.0.x` 原位互换：破坏性改名发生在 `1.1.0-pre.x` 系列里（见下方记录）。禁止破坏性变更的规则自 `1.1.0` 起生效。
-- **版本号规则（2026-10-26 用户裁决变更）**：开发线改用 `<年份>.<季度>-SNAPSHOT.<序号>`，取代旧的 `<语义化版本>-SNAPSHOT.<序号>`。当前 dev 线版本 = **`26.4-SNAPSHOT.1`**（2026 年第 4 季度第 1 个快照）；四份 `gradle.properties` 的 `lib_version` 均为该值，`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2` 或 `+fabric_1.20.1`。该规则下**版本号首位 = 年份**，故上一条的「同一主版本内禁止破坏性更新」在本线读作「同一年内」（`26.x`）；破坏性更新进位到 `27.x`，消费方加载器侧区间随之变为 `[26.4-SNAPSHOT.1,27.0.0)`。已发布的 `1.1.0` 线不变：`1.1.0` 即 `1.1.0-pre.2` 的定版，该次 bump 之后**库内 Java 源码零改动**，只有许可切换与文档（2026-10-23 / 2026-10-25）；`1.0.0` 是首个正式版，由 `1.0.0-SNAPSHOT.16` 规范化而来，库内 Java 源码零改动。**不存在 `1.0.1`**，见下条。
+- **版本号规则（2026-11-16 发布线）**：`1.2.0-pre.1` 是把 `26.4-SNAPSHOT` 开发线并入 1.1.x 发布线的预发布版，用于 Astral Dice `1.6.0-pre.1`。五份 `gradle.properties` 的 `lib_version` 均为 `1.2.0-pre.1`；`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2`、`+fabric_1.20.1` 或 `+fabric_1_21_1`。含 `-` 的预发布版**不打 tag**；上一稳定线仍为 `1.1.1`。`1.1.0` 即 `1.1.0-pre.2` 的定版，该次 bump 之后**库内 Java 源码零改动**，只有许可切换与文档（2026-10-23 / 2026-10-25）；`1.0.0` 是首个正式版，由 `1.0.0-SNAPSHOT.16` 规范化而来，库内 Java 源码零改动。**不存在 `1.0.1`**，见下条。
 - **2026-09-22 并入 `1.0.0`：移除 Forge 侧的 Curios 前置**（用户裁决）。本改动原拟作为独立的 `1.0.1` 发版，在推送或发布之前已并入 `1.0.0`，因此 **`1.0.1` 无 tag、无 Release、无产物**。Forge 的 `mods.toml` 删掉 `modId="curios"` 依赖块，该侧依赖降为 `modCompileOnly`。`item/CuriosCompat` 只在编译期需要 Curios，库自身零调用。**四个平台的库 jar 都不声明 Curios 前置。** 调用该 shim 的消费方自己声明 Curios（`astral_dice` 的 1.20.1 侧已声明 `mandatory=true [5,6)`）。这是纯放宽，在 `1.x` 内合法。唯一代价：消费方漏声明却调用该 shim 时，失败形态会从加载器的缺前置报错退化为运行期 `NoClassDefFoundError`。
 - **2026-09-23 并入 `1.0.0`：补齐 `neoforge-26.1.2` 缺失的平台实现**。同样原拟作为独立的 `1.0.1` 发版，后并入 `1.0.0`。首个正式版只在 `forge-1.20.1`（`ForgeEconomyStorage`）与 `neoforge-1.21.1`（`NeoForgeEconomyStorage`）提供钱包账本的平台存储，26.1.2 的 `StarEngineEconomy.isAvailable()` 恒为 `false`（`/starcoin` 不注册、拾取星币不被吸收、余额条恒 0）。**`1.0.1` 无 tag、无 Release、无产物**；`1.0.0` tag 名称不变，其 Release 说明随本次 push 刷新。
 - **快照系列（`1.0.0-SNAPSHOT.*`）已终止，不受上述契约保护。** 快照之间二进制不兼容（改名前的 `.1`、包名改名后的 `.2`、缺 `ReadyEffect` 且已移除配置模块的 `.3`、仍带后来被删过渡符号的 `.4`、`loaderVersion` 写错导致整个 jar 被 FML 拒载的 `.5`），所以快照时代的消费方必须把区间下界精确到序号。否则宽松区间会接受旧库 jar，分别表现为 `NoClassDefFoundError`、编译期 `找不到符号`，或（`.5`）整个库 jar 被加载器拒载。该历史口径与实测矩阵保留在 §4.2，仅供解读旧 pin；自正式版 `1.0.0` 起，正式 `1.x` pin 不再需要精确到快照序号，预发布 pin 仍会在下界写出具体预发布号。

@@ -3,6 +3,25 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.0-pre.1（五平台）
+
+> 预发布版：把 `26.4-SNAPSHOT` 开发线并入 1.1.x 发布线，用于 Astral Dice 1.6.0-pre.1。对 1.1.0 API 无破坏性变更，新增内容如下。
+
+### 新增
+
+- `api/content`：`ContentDescriptor` / `ContentRegistry`，以及 `DiceTier` + `DiceTiers`、`SignDescriptor` + `Signs`、`ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`。
+- `api/economy`：`EntityWallet` / `PlayerWallet` / `WalletRegistry`；玩家恒走 `StarEngineEconomy`，其他实体按注册顺序解析。
+- `api/combat/damage`：`DamagePhase`（INCOMING / AFTER_ARMOR / POST / DEATH）、`DamageContext`、`DamageHook`、`HookHandle`、`DamageHooks`（优先级降序、异常隔离、首个非 PASS 短路）。
+- `api/event/core`：`EventResult`、`DefaultedValue` / `DefaultedFloat` 与可变值持有器。
+- 新增 `fabric-1.21.1` 平台（Fabric Loader 0.19.x、Fabric API、Java 21）。
+- vendored GeckoLib 4.8.x 已编入五平台 jar；消费方不再单独添加 GeckoLib。
+
+### 变更
+
+- `DiceTier#targetChipSlots` 改为返回绝对筹码格数；`chipSlots(int)` 为语义明确的取值入口，`chipBonus(int)` 保留为 `@Deprecated` 别名。
+- 五平台统一 `lib_version=1.2.0-pre.1`；`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2`、`+fabric_1.20.1` 或 `+fabric_1_21_1`。
+- Forge 1.20.1 保持 47.1.47 运行下限。
+
 ## 26.4-SNAPSHOT.13（五平台）
 
 ### 变更
