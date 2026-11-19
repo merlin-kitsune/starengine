@@ -24,6 +24,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // 因此 common 源码只能使用两版 MC 都存在且签名一致的 API,且不得使用 Java 21 独有语法
 // (Java 17 侧也要编译同一份)。
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
+// AstralEvent 的 id/icon 是 ResourceLocation，26.1.2 线用 Identifier 另有专用副本，故单独放 java-rl。
+sourceSets.main.java.srcDir(project.file('../common/src/main/java-rl'))
 
 // === Vendored GeckoLib core（2026-11-03 起）===
 // 由 tools/vendor_geckolib.py 从上游 GeckoLib 1.21.1 分支生成：包名重定位到
