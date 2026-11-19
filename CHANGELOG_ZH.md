@@ -3,6 +3,13 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.14（五平台）
+
+### 变更
+
+- **破坏性（包路径搬家）**：`target/TargetType` 搬到 `api/target/TargetType`，`combat/HostileTargets` 搬到 `api/combat/HostileTargets`。包声明与库内全部引用已同步改好，消费方必须改 import；旧包路径不保留 `@Deprecated` 别名。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.14`；消费方请同步 pin 到该版本。
+
 ## 26.4-SNAPSHOT.13（五平台）
 
 ### 变更

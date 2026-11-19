@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine.combat;
 
+import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import com.merlinkitsune.starengine.item.BossEntityUtil;
 import com.merlinkitsune.starengine.thirdparty.StarengineThirdParty;
 import net.minecraft.world.entity.LivingEntity;

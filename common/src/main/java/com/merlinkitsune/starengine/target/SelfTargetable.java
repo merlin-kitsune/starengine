@@ -1,5 +1,7 @@
 package com.merlinkitsune.starengine.target;
 
+import com.merlinkitsune.starengine.api.target.TargetType;
+
 /**
  * 目标选择「允许对自身使用」扩展点。
  *

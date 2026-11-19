@@ -3,6 +3,13 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.14 (all five platforms)
+
+### Changed
+
+- **Breaking (package move)**: `target/TargetType` moved to `api/target/TargetType`, and `combat/HostileTargets` moved to `api/combat/HostileTargets`. Package declarations and every in-library reference were updated; consumers must change their imports. No deprecated aliases are kept for the old package paths.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.14` on all five platforms; consumers must sync their pins to this version.
+
 ## 26.4-SNAPSHOT.13 (all five platforms)
 
 ### Changed
