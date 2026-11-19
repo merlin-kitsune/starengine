@@ -3,6 +3,20 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.0-pre.3 (all five platforms)
+
+> Content-ownership release for the Astral Dice mainline A/B migration. The 18 MobEffect classes, `Rarity`, and the five `AstralRarities` platform shims moved to the consumer. This is a pre-release breaking change; only the `1.2.0-pre.x` line is affected.
+
+### Breaking (pre-release only)
+
+- Removed `common/.../effect/*` (18 classes), `common/.../item/Rarity`, and the five `<line>/src/main/java/.../item/AstralRarities` files. Consumers must use `com.merlinkitsune.astral_dice.effect.*` and `com.merlinkitsune.astral_dice.item.{Rarity,AstralRarities}`; NeoForge consumers must retarget `META-INF/enumextensions.json` to `com/merlinkitsune/astral_dice/item/AstralRarities`.
+- The rest of the `1.2.0-pre.1` API is unchanged.
+
+### Changed
+
+- All five `lib_version` / `mod_version` move to `1.2.0-pre.3`.
+- The five jars are rebuilt and published; no old effect/Rarity/AstralRarities classes remain. Mainline consumer verification is `AB_VERIFY_OK`.
+
 ## 1.2.0-pre.2 (all five platforms)
 
 > Version-only release for the Astral Dice mainline P1 dedupe. No Java/API change; the five jars are rebuilt and republished so consumers can pin the same source state as `1.6.0-pre.2`.

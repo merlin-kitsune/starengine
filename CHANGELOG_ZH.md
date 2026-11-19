@@ -3,6 +3,20 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.0-pre.3（五平台）
+
+> A/B 内容归属发布：18 个 MobEffect 类、`Rarity` 与五线 `AstralRarities` 平台 shim 搬到消费方。属于预发布线的破坏性变更，只影响 `1.2.0-pre.x`。
+
+### 破坏性变更（仅预发布）
+
+- 删除 `common/.../effect/*`（18 个类）、`common/.../item/Rarity`，以及五线 `<line>/src/main/java/.../item/AstralRarities`。消费方改用 `com.merlinkitsune.astral_dice.effect.*` 与 `com.merlinkitsune.astral_dice.item.{Rarity,AstralRarities}`；NeoForge 消费方需把 `META-INF/enumextensions.json` 改指 `com/merlinkitsune/astral_dice/item/AstralRarities`。
+- `1.2.0-pre.1` 的其余 API 不变。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.3`。
+- 五份 jar 重新构建并发布；不再含旧 effect/Rarity/AstralRarities 类。主线消费方验收为 `AB_VERIFY_OK`。
+
 ## 1.2.0-pre.2（五平台）
 
 > 仅版本推进：供 Astral Dice 主线 P1 去重固定同一份源码状态。库内 Java / API 零改动，五份 jar 重新构建并发布。
