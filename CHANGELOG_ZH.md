@@ -3,6 +3,15 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.0-pre.2（五平台）
+
+> 仅版本推进：供 Astral Dice 主线 P1 去重固定同一份源码状态。库内 Java / API 零改动，五份 jar 重新构建并发布。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.2`。
+- 五份 `1.2.0-pre.2` jar 仍是 `combat/PartyRelations`、`event/EffectTimerGuard`、`combat/EliteTargets`、`target/HoldToSelect`、`target/SelfTargetable` 的唯一来源；源码与 `1.2.0-pre.1` 相同。
+
 ## 1.2.0-pre.1（五平台）
 
 > 预发布版：把 `26.4-SNAPSHOT` 开发线并入 1.1.x 发布线，用于 Astral Dice 1.6.0-pre.1。对 1.1.0 API 无破坏性变更，新增内容如下。

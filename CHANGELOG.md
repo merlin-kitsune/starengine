@@ -3,6 +3,15 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.0-pre.2 (all five platforms)
+
+> Version-only release for the Astral Dice mainline P1 dedupe. No Java/API change; the five jars are rebuilt and republished so consumers can pin the same source state as `1.6.0-pre.2`.
+
+### Changed
+
+- `lib_version` / `mod_version` move to `1.2.0-pre.2` on all five platforms.
+- The five `1.2.0-pre.2` jars remain the canonical home of `combat/PartyRelations`, `event/EffectTimerGuard`, `combat/EliteTargets`, `target/HoldToSelect` and `target/SelfTargetable`; source is unchanged from `1.2.0-pre.1`.
+
 ## 1.2.0-pre.1 (all five platforms)
 
 > Pre-release that folds the `26.4-SNAPSHOT` development line into the 1.1.x release line for Astral Dice 1.6.0-pre.1. No breaking changes to the 1.1.0 API; the additions are listed below.
