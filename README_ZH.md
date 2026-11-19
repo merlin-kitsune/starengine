@@ -83,6 +83,7 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 
 - 库不读配置文件、不持有配置 schema、不提供配置 GUI。它只声明哪些玩法数值可配置（record 字段）以及如何应用（`applyConfig`）。
 - 消费方注册自己的配置后，把当前值装进 `GameplayConfigValues` 推给 `GameplayConstants`。改完配置不需重启：`GameplayConstants` 的字段是非 final 的运行时读取。
+- 星骰内容常量已于 `26.4-SNAPSHOT.18` 搬回消费方：库只保留通用 seam（actionbar、队伍开关、目标半径、枪械伤害、首次加入规则书）；星光/立牌/卡牌槽位等内容数值与 `cardCostForStar` 在 `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`。
 - `common` 不含加载器 import，也不含第三方配置库。三条 FML 平台的必需前置只有加载器本身。Fabric 还需要 Fabric API（含 `fabric-data-attachment-api-v1`），库的 `fabric.mod.json` 已声明这两项。Forge 的 Curios 与 Fabric 的 Trinkets 都只是适配类的 `modCompileOnly` 依赖（`item/CuriosCompat`、`item/TrinketsCompat`），不构成前置。
 - **record 字段即契约。** 消费方按位置构造该 record，增删或改序字段会让消费方编译期失败。调整可配置项必须两侧同步。
 

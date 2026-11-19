@@ -85,6 +85,7 @@ GameplayConstants.applyConfig(GameplayConfigValues)    -> registers the config d
 
 - The library does not read the config file, hold a config schema or provide a config GUI. It declares which gameplay values are configurable (the record fields) and how to apply them (`applyConfig`).
 - After registering its own config, the consumer packs the current values into `GameplayConfigValues` and pushes them to `GameplayConstants`. No restart is needed after a config change: the `GameplayConstants` fields are non-final runtime reads.
+- Astral Dice content constants moved back to the consumer in `26.4-SNAPSHOT.18`: the library keeps only the generic seam (actionbar, team routing, target radius, firearm damage, guide-book flag); starlight/sign/card-slot content values and `cardCostForStar` live in `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`.
 - `common` contains no loader import and no third-party config library. On the three FML platforms the only required prerequisite is the loader itself. Fabric additionally requires Fabric API, including `fabric-data-attachment-api-v1`; the library's `fabric.mod.json` declares both. Curios on Forge and Trinkets on Fabric are `modCompileOnly` dependencies of the adapter classes (`item/CuriosCompat`, `item/TrinketsCompat`) and are not prerequisites.
 - **The record fields are the contract.** The consumer constructs the record positionally, so adding, removing or reordering fields fails at compile time. Adjusting configurable entries requires updating both sides.
 

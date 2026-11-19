@@ -3,6 +3,20 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.18（五平台）
+
+### 变更
+
+- **破坏性（内容常量搬出）**：`GameplayConstants` 不再持有星骰内容数值。25 个内容字段（星光、标记、效果牌冷却/层数/次数，充能/立牌上限与计时，角色数值，骰神赐福/诅咒之剑，卡牌槽位/费用，战斗/法术/治疗间隔）与 `cardCostForStar(int)` 搬到消费方主模组 `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`，均为 `public static final`；两个 tick 字段改为常量表达式。旧路径不保留别名。
+- 库内只保留通用 seam：`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`、`EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`、`ALLOW_FIREARM_DAMAGE`、`ACTIONBAR_DURATION_TICKS`、`ACTIONBAR_FADE_TICKS`、`TARGET_SELECT_RADIUS`。`applyConfig(GameplayConfigValues)` 只写这些字段，`GameplayConfigValues` 仍是 7 字段。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.18`；消费方请同步 pin。
+
+### 验证
+
+- `clean compileJava publishToMavenLocal --offline`（JDK 21）BUILD SUCCESSFUL（16 s）；五份 `starengine-*-26.4-SNAPSHOT.18.jar` 均已进 Maven Local。逐 jar 用 `javap` 查 `GameplayConstants`：通用字段齐全，内容字段与 `cardCostForStar` 均不存在。
+- 消费方 `astral_dice` `26.4-SNAPSHOT.97` 五线对 `.18` 编译通过；五份 jar 均含 `AstralGameplayConstants`（25 个 `public static final int` 字段）、未打包库侧 `GameplayConstants`，依赖区间为 `[26.4-SNAPSHOT.18,27.0.0)` / `>=26.4-SNAPSHOT.18 <27.0.0`。`work/verify_c.sh` 五个 jar 全部返回 0。
+- 诚实边界：本批未跑实机。这是编译期归属搬迁，数值未改；配置重载与 179 个被改写的消费方文件目前只有编译与字节码层取证。
+
 ## 26.4-SNAPSHOT.17（五平台）
 
 ### 变更

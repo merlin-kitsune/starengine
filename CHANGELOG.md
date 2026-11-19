@@ -3,6 +3,20 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.18 (all five platforms)
+
+### Changed
+
+- **Breaking (content constants moved out)**: `GameplayConstants` no longer holds Astral Dice content values. The 25 content fields (starlight, markers, effect-card cooldown/stacks/plays, charge/sign caps and timers, character tuning, dice-blessing/cursed-sword values, card-slot/cost values, combat/spell/healing intervals) and `cardCostForStar(int)` moved to the consumer mod as `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`, where they are `public static final`; the two derived tick fields are constant expressions. No aliases are kept.
+- The library class keeps only the generic seam: `GIVE_GUIDE_BOOK_ON_FIRST_JOIN`, `EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`, `ALLOW_FIREARM_DAMAGE`, `ACTIONBAR_DURATION_TICKS`, `ACTIONBAR_FADE_TICKS` and `TARGET_SELECT_RADIUS`. `applyConfig(GameplayConfigValues)` writes only those fields, and `GameplayConfigValues` stays at seven fields.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.18` on all five platforms; consumers must sync their pins.
+
+### Verification
+
+- `clean compileJava publishToMavenLocal --offline` with JDK 21: BUILD SUCCESSFUL in 16 s; all five `starengine-*-26.4-SNAPSHOT.18.jar` artifacts are in Maven Local. `javap` on each jar `GameplayConstants` lists every generic field and none of the content fields or `cardCostForStar`.
+- Consumer `astral_dice` `26.4-SNAPSHOT.97` compiles all five lines against `.18`; each jar carries `AstralGameplayConstants` (25 `public static final int` fields), bundles no library `GameplayConstants`, and declares `[26.4-SNAPSHOT.18,27.0.0)` / `>=26.4-SNAPSHOT.18 <27.0.0`. `work/verify_c.sh` returns 0 for all five.
+- Honest boundary: no live-game run. This is a compile-time ownership move with unchanged values; config reload and the 179 rewritten consumer files are proven only by compilation and bytecode inspection here.
+
 ## 26.4-SNAPSHOT.17 (all five platforms)
 
 ### Changed
