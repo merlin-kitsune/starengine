@@ -3,6 +3,25 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.16 (all five platforms)
+
+### Changed
+
+- **Breaking (removed type)**: `api/astral/platform/AstralDicePlatform` is gone. It was a 207-line, 29-default abstraction of the consuming mod's loader platform, described the mod's own `AstralDiceMod` wiring, and had no consumer inside this library (only two unused imports pointed at it). The interface now lives in the mod as `com.merlinkitsune.astral_dice.platform.AstralDicePlatform`; the library exposes no replacement because addons should use `AstralDiceApi`.
+- Removed the two dead imports from `api/astral/AstralDiceApi.java` and `api/astral/AstralDiceService.java`.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.16` on all five platforms; consumers must sync their pins.
+
+## 26.4-SNAPSHOT.15 (all five platforms)
+
+### New
+
+- `api/astral`: the Astral Dice contract surface now lives in this library — 36 interfaces/enums under `client`, `combat`, `data`, `event`, `choice`, `platform` and `playerlike`, plus `AstralDiceApi` (100 static facade methods) over the new `AstralDiceService` SPI. The consuming mod installs its implementation during construction.
+- `AstralEvent` uses `ResourceLocation` on four lines but `Identifier` on 26.1.2, so it ships from `common/src/main/java-rl` for those four lines and as a 26.1.2-only copy; the four platform projects add that source directory.
+
+### Changed
+
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.15`; consumers must sync their pins.
+
 ## 26.4-SNAPSHOT.14 (all five platforms)
 
 ### Changed

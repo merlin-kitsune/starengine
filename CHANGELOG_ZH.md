@@ -3,6 +3,25 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.16（五平台）
+
+### 变更
+
+- **破坏性（删除类型）**：`api/astral/platform/AstralDicePlatform` 已移除。它是消费方加载器平台的抽象（207 行、29 个 default），描述的是主模组自己的 `AstralDiceMod` 接线，库内没有任何消费者（只有两条未使用 import 指向它）。该接口现归主模组 `com.merlinkitsune.astral_dice.platform.AstralDicePlatform`；库侧不提供替代类型，附属应使用 `AstralDiceApi`。
+- 删除 `api/astral/AstralDiceApi.java` 与 `api/astral/AstralDiceService.java` 里的两条死 import。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.16`；消费方请同步 pin。
+
+## 26.4-SNAPSHOT.15（五平台）
+
+### 新增
+
+- `api/astral`：星骰契约面整体进库 —— `client`、`combat`、`data`、`event`、`choice`、`platform`、`playerlike` 下共 36 个接口/枚举，加 `AstralDiceApi`（100 个静态门面方法）与新的 `AstralDiceService` SPI；消费方在构造期装入实现。
+- `AstralEvent` 在四条线用 `ResourceLocation`、26.1.2 用 `Identifier`，因此四条线从 `common/src/main/java-rl` 编译，26.1.2 用专用副本；四个平台子项目已加该源码目录。
+
+### 变更
+
+- `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.15`；消费方请同步 pin。
+
 ## 26.4-SNAPSHOT.14（五平台）
 
 ### 变更
