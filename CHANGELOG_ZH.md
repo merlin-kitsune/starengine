@@ -3,6 +3,21 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.0-pre.4（五平台）
+
+> C 常量拆分发布：25 个星骰内容字段与 `cardCostForStar` 搬到消费方 `AstralGameplayConstants`；`GameplayConstants` 只保留 8 个通用配置/seam 字段。
+
+### 破坏性变更（仅预发布）
+
+- 从 `GameplayConstants` 删除 25 个内容字段（`MAX_STARLIGHT` ... `HEALING_TIMER_TICKS`）与 `cardCostForStar(int)`。消费方改用 `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`。
+- `GameplayConfigValues` 不变（7 字段）。`applyConfig` 只写通用字段，不再派生 `SIGN_ACTIVE_COOLDOWN_TICKS` / `DICE_BLESSING_DURATION_TICKS`，这两个值已是消费方类里的编译期常量。
+- 保留 8 个通用字段（`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`、`EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`、`ALLOW_FIREARM_DAMAGE`、`ACTIONBAR_DURATION_TICKS`、`ACTIONBAR_FADE_TICKS`、`TARGET_SELECT_RADIUS`）。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.4`。
+- 五份 jar 重新构建并发布；`GameplayConstants` 不再含内容字段。主线消费方验收为 `C_VERIFY_OK`。
+
 ## 1.2.0-pre.3（五平台）
 
 > A/B 内容归属发布：18 个 MobEffect 类、`Rarity` 与五线 `AstralRarities` 平台 shim 搬到消费方。属于预发布线的破坏性变更，只影响 `1.2.0-pre.x`。

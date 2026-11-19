@@ -3,6 +3,21 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.0-pre.4 (all five platforms)
+
+> Content-constant release for the Astral Dice mainline C split. The 25 Astral Dice content fields and `cardCostForStar` moved to the consumer `AstralGameplayConstants`; `GameplayConstants` keeps only the eight generic config/seam fields.
+
+### Breaking (pre-release only)
+
+- Removed the 25 content fields (`MAX_STARLIGHT` ... `HEALING_TIMER_TICKS`) and `cardCostForStar(int)` from `GameplayConstants`. Consumers must use `com.merlinkitsune.astral_dice.component.AstralGameplayConstants` for those names.
+- `GameplayConfigValues` is unchanged (7 fields). `applyConfig` now only writes the generic fields; it no longer derives `SIGN_ACTIVE_COOLDOWN_TICKS` or `DICE_BLESSING_DURATION_TICKS` because both are compile-time constants in the consumer class.
+- The eight generic fields (`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`, `EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`, `ALLOW_FIREARM_DAMAGE`, `ACTIONBAR_DURATION_TICKS`, `ACTIONBAR_FADE_TICKS`, `TARGET_SELECT_RADIUS`) remain.
+
+### Changed
+
+- All five `lib_version` / `mod_version` move to `1.2.0-pre.4`.
+- The five jars are rebuilt and published; `GameplayConstants` no longer carries content fields. Mainline consumer verification is `C_VERIFY_OK`.
+
 ## 1.2.0-pre.3 (all five platforms)
 
 > Content-ownership release for the Astral Dice mainline A/B migration. The 18 MobEffect classes, `Rarity`, and the five `AstralRarities` platform shims moved to the consumer. This is a pre-release breaking change; only the `1.2.0-pre.x` line is affected.
