@@ -3,7 +3,28 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
-## 1.2.0-pre.4（五平台）
+## 1.2.0-pre.2（五平台）
+
+> 主线全量对齐的最终预发布：补齐 `api.astral` 全量面，把 `TargetType` / `HostileTargets` 迁到 `api.*`，并把内容归属与 C 拆分并入本版本。`pre.3` / `pre.4` 是内部迭代号。
+
+### 破坏性变更（仅预发布）
+
+- `TargetType` 从 `com.merlinkitsune.starengine.target` 迁到 `com.merlinkitsune.starengine.api.target`；`HostileTargets` 从 `...starengine.combat` 迁到 `...starengine.api.combat`。
+- 18 个 effect 类、`Rarity` 与五线 `AstralRarities` shim 已归消费方；25 个内容字段与 `cardCostForStar` 已拆到 `AstralGameplayConstants`，`GameplayConstants` 只留 8 个通用字段。详见下方内部记录。
+- `AstralEvent` 以两份源文件交付：`common/src/main/java-rl`（`ResourceLocation`）与 `neoforge-26.1.2`（`Identifier`）。逻辑上是同一类型，不要同时放进同一 classpath。
+
+### 新增
+
+- `com.merlinkitsune.starengine.api.astral` 共 37 个逻辑类（38 个物理文件）：根 2、combat 20、choice 1、client 3、data 3、event 5、playerlike 3。
+- `AstralDiceApi` 103 个 `public static` 方法；`AstralDiceService` 101 个。
+- 四条旧版线 build.gradle 纳入 `common/src/main/java-rl`；NeoForge 26.1.2 使用自己的 `Identifier` 变体。
+
+### 变更
+
+- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.2`。
+- 五份 jar 重新构建并发布，每份 47 个 `api/astral` 条目。主线五线 `clean assemble` 与 jar 类清单校验通过。
+
+**Internal pre.4（已并入 pre.2）：C 常量拆分**
 
 > C 常量拆分发布：25 个星骰内容字段与 `cardCostForStar` 搬到消费方 `AstralGameplayConstants`；`GameplayConstants` 只保留 8 个通用配置/seam 字段。
 
@@ -18,7 +39,7 @@
 - 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.4`。
 - 五份 jar 重新构建并发布；`GameplayConstants` 不再含内容字段。主线消费方验收为 `C_VERIFY_OK`。
 
-## 1.2.0-pre.3（五平台）
+**Internal pre.3（已并入 pre.2）：A/B 内容归属**
 
 > A/B 内容归属发布：18 个 MobEffect 类、`Rarity` 与五线 `AstralRarities` 平台 shim 搬到消费方。属于预发布线的破坏性变更，只影响 `1.2.0-pre.x`。
 
@@ -32,7 +53,7 @@
 - 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.3`。
 - 五份 jar 重新构建并发布；不再含旧 effect/Rarity/AstralRarities 类。主线消费方验收为 `AB_VERIFY_OK`。
 
-## 1.2.0-pre.2（五平台）
+**P1 去重基线（pre.2）**
 
 > 仅版本推进：供 Astral Dice 主线 P1 去重固定同一份源码状态。库内 Java / API 零改动，五份 jar 重新构建并发布。
 

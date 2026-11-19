@@ -112,11 +112,11 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 
 | 平台 | 坐标 | 发布产物 |
 |---|---|---|
-| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1` | `jar`（Mojmap，无需重映射） |
-| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1` | `reobfJar`（**生产 SRG jar**） |
-| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1` | `jar`（Mojmap，无需重映射） |
-| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1` | `remapJar`（**生产 intermediary jar**） |
-| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1` | `remapJar`（**生产 intermediary jar**） |
+| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.2` | `jar`（Mojmap，无需重映射） |
+| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.2` | `reobfJar`（**生产 SRG jar**） |
+| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.2` | `jar`（Mojmap，无需重映射） |
+| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.2` | `remapJar`（**生产 intermediary jar**） |
+| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.2` | `remapJar`（**生产 intermediary jar**） |
 
 五平台共用同一个 `lib_version`。升版时五份 `gradle.properties` 一起改；`mod_version` 保留各自的平台后缀。
 
@@ -130,31 +130,31 @@ GameplayConstants.applyConfig(GameplayConfigValues)   -> @Mod 构造期注册配
 // NeoForge 1.21.1
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.2"
 }
 
 // Forge 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.2"
 }
 
 // NeoForge 26.1.2
 repositories { mavenLocal() }
 dependencies {
-    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.1"
+    implementation "com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.2"
 }
 
 // Fabric 1.20.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.2"
 }
 
 // Fabric 1.21.1
 repositories { mavenLocal() }
 dependencies {
-    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.1"
+    modImplementation "com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.2"
 }
 ```
 
@@ -166,7 +166,7 @@ dependencies {
 |---|---|
 | NeoForge 1.21.1 / 26.1.2 | `neoforge.mods.toml`：`type="required"`、`ordering="AFTER"`、`side="BOTH"`；省略 `versionRange`，加载器只判存在 |
 | Forge 1.20.1 | `mods.toml`：`mandatory=true`、`versionRange="*"`、`ordering="AFTER"`、`side="BOTH"`。省略 `versionRange` 会让必需依赖永远无法满足 |
-| Fabric 1.20.1 / 1.21.1 | `fabric.mod.json` 的 `depends` 中写 `"starengine": ">=1.2.0-pre.1"` |
+| Fabric 1.20.1 / 1.21.1 | `fabric.mod.json` 的 `depends` 中写 `"starengine": ">=1.2.0-pre.2"` |
 
 示例（NeoForge）：
 
@@ -310,7 +310,7 @@ fabric-1.20.1/src/main/java/.../starengine/         # 平台专有（10 个文�
 
 - **兼容性契约（自 `1.0.0` 起生效，五平台一体适用）**：库版本遵循 semver，同一主版本号内（第一位数字不变，当前为 `1.x`）禁止任何破坏性更新。不得删除或改名任何 public 类型、方法、字段、常量，也不得改变其可见性、签名或既有语义；只允许新增（新类型、新成员、新可选入口）与不改变契约的行为修正。确需破坏性变更时，必须把第一位加一（`1.x` -> `2.x`），并在同一次发布里更新消费方 pin；破坏性变更不允许藏在次版本或补丁位里。
   契约不写进加载器版本区间。现行声明：NeoForge 两线用 `type="required"` 且省略 `versionRange`（只判存在）；Forge 用 `mandatory=true` 与 `versionRange="*"`；Fabric 用 `depends.starengine = ">=1.1.0"`。实际安装版本由消费方的 `starengine_version` 钉死。`1.1.0` 是改名后**首个正式版**，不能与 `1.0.x` 原位互换：破坏性改名发生在 `1.1.0-pre.x` 系列里（见下方记录）。禁止破坏性变更的规则自 `1.1.0` 起生效。
-- **版本号规则（2026-11-16 发布线）**：`1.2.0-pre.1` 是把 `26.4-SNAPSHOT` 开发线并入 1.1.x 发布线的预发布版，用于 Astral Dice `1.6.0-pre.1`。五份 `gradle.properties` 的 `lib_version` 均为 `1.2.0-pre.1`；`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2`、`+fabric_1.20.1` 或 `+fabric_1_21_1`。含 `-` 的预发布版**不打 tag**；上一稳定线仍为 `1.1.1`。`1.1.0` 即 `1.1.0-pre.2` 的定版，该次 bump 之后**库内 Java 源码零改动**，只有许可切换与文档（2026-10-23 / 2026-10-25）；`1.0.0` 是首个正式版，由 `1.0.0-SNAPSHOT.16` 规范化而来，库内 Java 源码零改动。**不存在 `1.0.1`**，见下条。
+- **版本号规则（2026-11-19 发布线）**：`1.2.0-pre.2` 是当前预发布版，也是首个带完整 `api.astral` 面的版本（37 个逻辑类 / 38 个物理文件；`AstralDiceApi` 103 个 `public static`，`AstralDiceService` 101 个）。同时并入 P1 去重、A/B 内容归属与 C 拆分；`pre.3` / `pre.4` 只是内部迭代号。五份 `gradle.properties` 的 `lib_version` 均为 `1.2.0-pre.2`；`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2`、`+fabric_1.20.1` 或 `+fabric_1_21_1`。含 `-` 的预发布版**不打 tag**；上一稳定线仍为 `1.1.1`。`1.1.0` 即 `1.1.0-pre.2` 的定版，该次 bump 之后**库内 Java 源码零改动**，只有许可切换与文档（2026-10-23 / 2026-10-25）；`1.0.0` 是首个正式版，由 `1.0.0-SNAPSHOT.16` 规范化而来，库内 Java 源码零改动。**不存在 `1.0.1`**，见下条。
 - **2026-09-22 并入 `1.0.0`：移除 Forge 侧的 Curios 前置**（用户裁决）。本改动原拟作为独立的 `1.0.1` 发版，在推送或发布之前已并入 `1.0.0`，因此 **`1.0.1` 无 tag、无 Release、无产物**。Forge 的 `mods.toml` 删掉 `modId="curios"` 依赖块，该侧依赖降为 `modCompileOnly`。`item/CuriosCompat` 只在编译期需要 Curios，库自身零调用。**四个平台的库 jar 都不声明 Curios 前置。** 调用该 shim 的消费方自己声明 Curios（`astral_dice` 的 1.20.1 侧已声明 `mandatory=true [5,6)`）。这是纯放宽，在 `1.x` 内合法。唯一代价：消费方漏声明却调用该 shim 时，失败形态会从加载器的缺前置报错退化为运行期 `NoClassDefFoundError`。
 - **2026-09-23 并入 `1.0.0`：补齐 `neoforge-26.1.2` 缺失的平台实现**。同样原拟作为独立的 `1.0.1` 发版，后并入 `1.0.0`。首个正式版只在 `forge-1.20.1`（`ForgeEconomyStorage`）与 `neoforge-1.21.1`（`NeoForgeEconomyStorage`）提供钱包账本的平台存储，26.1.2 的 `StarEngineEconomy.isAvailable()` 恒为 `false`（`/starcoin` 不注册、拾取星币不被吸收、余额条恒 0）。**`1.0.1` 无 tag、无 Release、无产物**；`1.0.0` tag 名称不变，其 Release 说明随本次 push 刷新。
 - **快照系列（`1.0.0-SNAPSHOT.*`）已终止，不受上述契约保护。** 快照之间二进制不兼容（改名前的 `.1`、包名改名后的 `.2`、缺 `ReadyEffect` 且已移除配置模块的 `.3`、仍带后来被删过渡符号的 `.4`、`loaderVersion` 写错导致整个 jar 被 FML 拒载的 `.5`），所以快照时代的消费方必须把区间下界精确到序号。否则宽松区间会接受旧库 jar，分别表现为 `NoClassDefFoundError`、编译期 `找不到符号`，或（`.5`）整个库 jar 被加载器拒载。该历史口径与实测矩阵保留在 §4.2，仅供解读旧 pin；自正式版 `1.0.0` 起，正式 `1.x` pin 不再需要精确到快照序号，预发布 pin 仍会在下界写出具体预发布号。

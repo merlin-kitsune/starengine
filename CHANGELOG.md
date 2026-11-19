@@ -3,7 +3,28 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## 1.2.0-pre.4 (all five platforms)
+## 1.2.0-pre.2 (all five platforms)
+
+> Final parity release for the Astral Dice mainline alignment. Adds the complete `api.astral` surface, moves `TargetType` / `HostileTargets` under `api.*`, and folds the content-ownership and C-split changes into this version. `pre.3` / `pre.4` were internal iterations.
+
+### Breaking (pre-release only)
+
+- `TargetType` moved from `com.merlinkitsune.starengine.target` to `com.merlinkitsune.starengine.api.target`; `HostileTargets` moved from `...starengine.combat` to `...starengine.api.combat`.
+- The 18 effect classes, `Rarity`, and the five `AstralRarities` shims now live in the consumer. The 25 content fields and `cardCostForStar` moved to `AstralGameplayConstants`; `GameplayConstants` keeps only the eight generic fields. See the internal notes below.
+- `AstralEvent` ships as two source variants: `common/src/main/java-rl` (`ResourceLocation`) and `neoforge-26.1.2` (`Identifier`). Both are one logical type; do not put both on one classpath.
+
+### Added
+
+- 37 logical API classes (38 physical files) under `com.merlinkitsune.starengine.api.astral`: root 2, combat 20, choice 1, client 3, data 3, event 5, playerlike 3.
+- `AstralDiceApi` exposes 103 `public static` methods; `AstralDiceService` exposes 101.
+- Four legacy build files include `common/src/main/java-rl`; NeoForge 26.1.2 uses its own `Identifier` variant.
+
+### Changed
+
+- All five `lib_version` / `mod_version` move to `1.2.0-pre.2`.
+- Five jars rebuilt and published; each carries 47 `api/astral` entries. Mainline five-line `clean assemble` and jar class checks passed.
+
+**Internal pre.4 (folded into pre.2): C split**
 
 > Content-constant release for the Astral Dice mainline C split. The 25 Astral Dice content fields and `cardCostForStar` moved to the consumer `AstralGameplayConstants`; `GameplayConstants` keeps only the eight generic config/seam fields.
 
@@ -18,7 +39,7 @@
 - All five `lib_version` / `mod_version` move to `1.2.0-pre.4`.
 - The five jars are rebuilt and published; `GameplayConstants` no longer carries content fields. Mainline consumer verification is `C_VERIFY_OK`.
 
-## 1.2.0-pre.3 (all five platforms)
+**Internal pre.3 (folded into pre.2): A/B content ownership**
 
 > Content-ownership release for the Astral Dice mainline A/B migration. The 18 MobEffect classes, `Rarity`, and the five `AstralRarities` platform shims moved to the consumer. This is a pre-release breaking change; only the `1.2.0-pre.x` line is affected.
 
@@ -32,7 +53,7 @@
 - All five `lib_version` / `mod_version` move to `1.2.0-pre.3`.
 - The five jars are rebuilt and published; no old effect/Rarity/AstralRarities classes remain. Mainline consumer verification is `AB_VERIFY_OK`.
 
-## 1.2.0-pre.2 (all five platforms)
+**P1 dedupe baseline (pre.2)**
 
 > Version-only release for the Astral Dice mainline P1 dedupe. No Java/API change; the five jars are rebuilt and republished so consumers can pin the same source state as `1.6.0-pre.2`.
 
