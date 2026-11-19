@@ -1,5 +1,6 @@
-package com.merlinkitsune.starengine.combat;
+package com.merlinkitsune.starengine.api.combat;
 
+import com.merlinkitsune.starengine.combat.PlayerHostilityTracker;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;

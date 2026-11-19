@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine.combat;
 
+import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import com.merlinkitsune.starengine.component.GameplayConstants;
 import com.merlinkitsune.starengine.event.EventTargetCollector;
 import net.minecraft.server.level.ServerLevel;

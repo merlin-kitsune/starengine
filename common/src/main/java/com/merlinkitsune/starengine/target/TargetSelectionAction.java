@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine.target;
 
+import com.merlinkitsune.starengine.api.target.TargetType;
 import com.merlinkitsune.starengine.component.GameplayConstants;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;

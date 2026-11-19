@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine.combat;
 
+import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.OwnableEntity;

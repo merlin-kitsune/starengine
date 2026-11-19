@@ -1,0 +1,179 @@
+package com.merlinkitsune.starengine.api.astral;
+
+import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
+import com.merlinkitsune.starengine.api.astral.combat.AttackPowerModifier;
+import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListener;
+import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListeners;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStat;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStatContext;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStatHandle;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStatHook;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStatHooks;
+import com.merlinkitsune.starengine.api.astral.combat.CombatStatStage;
+import com.merlinkitsune.starengine.api.astral.combat.DamageCategory;
+import com.merlinkitsune.starengine.api.astral.combat.DamageCategoryResolver;
+import com.merlinkitsune.starengine.api.astral.combat.DefensePowerModifier;
+import com.merlinkitsune.starengine.api.astral.combat.DiceCombatFactor;
+import com.merlinkitsune.starengine.api.astral.combat.ExtraDamageModifier;
+import com.merlinkitsune.starengine.api.astral.combat.SpellDamageMatcher;
+import com.merlinkitsune.starengine.api.astral.combat.SpellDamageModifier;
+import com.merlinkitsune.starengine.api.astral.combat.VictimDamageModifier;
+import com.merlinkitsune.starengine.api.astral.data.DiceLoadout;
+import com.merlinkitsune.starengine.api.astral.data.DiceTierView;
+import com.merlinkitsune.starengine.api.astral.event.AstralEvent;
+import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
+import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
+import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
+import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
+import com.merlinkitsune.starengine.api.combat.HostileTargets;
+import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
+import com.merlinkitsune.starengine.api.combat.damage.DamageHooks;
+import com.merlinkitsune.starengine.api.combat.damage.DamagePhase;
+import com.merlinkitsune.starengine.api.combat.damage.HookHandle;
+import com.merlinkitsune.starengine.api.content.chip.ChipCategory;
+import com.merlinkitsune.starengine.api.content.chip.ChipDescriptor;
+import com.merlinkitsune.starengine.api.content.chip.ChipSchool;
+import com.merlinkitsune.starengine.api.content.chip.Chips;
+import com.merlinkitsune.starengine.api.content.dice.DiceTier;
+import com.merlinkitsune.starengine.api.content.dice.DiceTiers;
+import com.merlinkitsune.starengine.api.content.sign.SignDescriptor;
+import com.merlinkitsune.starengine.api.content.sign.Signs;
+import com.merlinkitsune.starengine.api.economy.EntityWallet;
+import com.merlinkitsune.starengine.api.economy.WalletRegistry;
+import com.merlinkitsune.starengine.api.event.core.EventResult;
+import com.merlinkitsune.starengine.api.target.TargetType;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Astral Dice 门面的实现契约（SPI）。
+ *
+ * <p>由主模组实现并在初始化期安装；附属模组<b>不应实现本接口</b>，只调用 {@link AstralDiceApi}。
+ * 每个方法的语义、副作用与侧别约束与门面同名方法一致。
+ **/
+public interface AstralDiceService {
+
+    DiceTierView registerDiceTierView(
+            String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots);
+    DiceTier registerDiceTier(String id, int cardSlots, IntUnaryOperator chipSlots);
+    DiceTierView diceTierView(String id);
+    List<DiceTierView> diceTierViews();
+    DiceTier diceTier(String id);
+    List<DiceTier> diceTiers();
+    SignDescriptor registerSign(String id, String school, int activeCooldownTicks);
+    SignDescriptor sign(String id);
+    ChipDescriptor registerChip(String id, ChipSchool school, ChipCategory category,
+                                              int price, int weight);
+    ChipDescriptor chip(String id);
+    void registerWallet(String id, Predicate<LivingEntity> matches, EntityWallet wallet);
+    HookHandle registerDamageHook(DamagePhase phase, int priority, DamageHook hook);
+    List<SignDescriptor> signs();
+    List<ChipDescriptor> chips();
+    List<String> signIds();
+    List<String> chipIds();
+    List<String> diceTierIds();
+    boolean isContentFrozen();
+    boolean walletAvailable(LivingEntity entity);
+    long walletBalance(LivingEntity entity);
+    boolean walletHasBalance(LivingEntity entity, long amount);
+    boolean walletDeposit(LivingEntity entity, long amount);
+    boolean walletWithdraw(LivingEntity entity, long amount);
+    boolean walletTransfer(LivingEntity from, LivingEntity to, long amount);
+    void installDamageCategoryResolver(DamageCategoryResolver resolver);
+    boolean isDamageCategorySupported();
+    DamageCategory damageCategory(DamageSource source);
+    HookHandle registerDamageHook(DamageCategory category, DamagePhase phase, int priority,
+                                                DamageHook hook);
+    void installCombatStatSupport();
+    boolean isCombatStatSupported();
+    CombatStatHandle registerCombatStatHook(CombatStat stat, CombatStatStage stage, int priority,
+                                                         CombatStatHook hook);
+    void registerPlayerLike(String id, PlayerLikeHandler handler);
+    void registerPlayerLike(String namespace, String path, PlayerLikeHandler handler);
+    boolean isPlayerLike(LivingEntity entity);
+    boolean matchesPlayerSelection(TargetType type, Player selector, LivingEntity target);
+    boolean supportsPlayerLikeCapability(LivingEntity entity, PlayerLikeCapability capability);
+    boolean giveCardTo(ServerPlayer giver, LivingEntity receiver, ItemStack card);
+    boolean giveItemTo(LivingEntity receiver, ItemStack stack);
+    boolean isDiceItem(ItemStack stack);
+    boolean isCardItem(ItemStack stack);
+    int diceStarLevel(ItemStack stack);
+    int diceCardSlots(ItemStack stack);
+    int diceChipSlots(ItemStack stack);
+    boolean hasDiceTier(ItemStack stack);
+    DiceLoadout diceLoadout(ItemStack dice);
+    boolean equipCard(ItemStack dice, ItemStack card, Player owner);
+    boolean canEquipCard(ItemStack dice, ItemStack card, Player owner);
+    int unequipAllCards(ItemStack dice, LivingEntity holder);
+    boolean useCardOn(LivingEntity user, ItemStack card);
+    boolean openCardInventory(ServerPlayer player);
+    void refreshDiceChipSlots(LivingEntity holder);
+    boolean isSignItem(ItemStack stack);
+    boolean activateSign(ItemStack stack, LivingEntity holder);
+    boolean hasDiceBlessing(LivingEntity entity);
+    void registerDiceCombatParticipant(String owner, Predicate<LivingEntity> predicate);
+    boolean isDiceCombatParticipant(LivingEntity entity);
+    void clearDiceCombatParticipantsForTests();
+    void registerPlayerLikeWallet(String id, Predicate<LivingEntity> matches, PlayerLikeWallet wallet);
+    PlayerLikeWallet playerLikeWallet(LivingEntity holder);
+    boolean isPlayerLikeWalletAvailable(LivingEntity holder);
+    long playerLikeWalletBalance(LivingEntity holder);
+    boolean playerLikeWalletWithdraw(LivingEntity holder, int amount);
+    boolean playerLikeWalletDeposit(LivingEntity holder, int amount);
+    boolean registerHostileProbe(Predicate<Entity> probe);
+    boolean isHostileTarget(Entity target);
+    boolean isHostileTarget(Entity viewer, Entity target);
+    void registerAttackModifier(AttackPowerModifier modifier);
+    void registerDefenseModifier(DefensePowerModifier modifier);
+    void registerExtraDamageModifier(ExtraDamageModifier modifier);
+    void registerVictimDamageModifier(VictimDamageModifier modifier);
+    void registerDiceCombatFactor(DiceCombatFactor modifier);
+    void registerSpellDamageMatcher(SpellDamageMatcher modifier);
+    void registerSpellDamageModifier(SpellDamageModifier modifier);
+    boolean startTargetSelection(ServerPlayer player, String actionId);
+    boolean isSelectingTarget(Player player);
+    int targetSelectionToken(Player player);
+    void confirmTargetSelection(ServerPlayer player, int token, int targetId);
+    void cancelTargetSelection(ServerPlayer player, int token);
+    int startCardChoice(ServerPlayer player, int slotCount, CardChoiceType type,
+                                      Consumer<List<ItemStack>> callback);
+    int startCardChoice(ServerPlayer player, int slotCount, int minSlots, CardChoiceType type,
+                                      Consumer<List<ItemStack>> callback);
+    void registerAstralEvent(AstralEvent event);
+    AstralEvent astralEvent(String eventId);
+    boolean triggerAstralEvent(Player triggerer, String eventId, AstralEventTrigger source);
+    boolean triggerAstralEvent(Player triggerer, Player tierOwner, String eventId,
+                                             AstralEventTrigger source);
+    void registerCombatResolutionListener(CombatResolutionListener listener);
+    int effectLevel(LivingEntity entity, String effectId);
+    int effectRemainingTicks(LivingEntity entity, String effectId);
+    boolean applyAstralEffect(LivingEntity entity, String effectId, int durationTicks, int amplifier);
+    Set<String> astralEffectIds();
+    boolean isStarCoin(ItemStack stack);
+    long starCoinValue(ItemStack stack);
+    long countCarriedStarCoins(Player player);
+    long depositCarriedStarCoins(Player player);
+    boolean giveItemToPlayer(Player player, ItemStack stack);
+    boolean walletFeatureEnabled();
+    boolean autoDepositOnObtain();
+    boolean firearmDamageAllowed();
+    int actionBarDurationTicks();
+    int actionBarFadeTicks();
+    void freezeContent();
+    /** COMBAT/EFFECT 走物品标签，ANY 走任意卡牌。 */
+    boolean matchesCardChoice(CardChoiceType type, ItemStack stack);
+}

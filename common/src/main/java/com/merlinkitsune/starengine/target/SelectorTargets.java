@@ -1,7 +1,8 @@
 package com.merlinkitsune.starengine.target;
 
+import com.merlinkitsune.starengine.api.target.TargetType;
 import com.merlinkitsune.starengine.combat.CreatureTargets;
-import com.merlinkitsune.starengine.combat.HostileTargets;
+import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
