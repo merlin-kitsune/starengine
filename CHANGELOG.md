@@ -3,6 +3,21 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.17 (all five platforms)
+
+### Changed
+
+- **Breaking (content moved out)**: the library no longer defines Astral Dice content types. The 18 `MobEffect` subclasses under `common/src/main/java/com/merlinkitsune/starengine/effect/` moved to the consuming mod as `com.merlinkitsune.astral_dice.effect.*`; `common/src/main/java/com/merlinkitsune/starengine/item/Rarity.java` moved to `com.merlinkitsune.astral_dice.item.Rarity`; and the five platform copies of `src/main/java/com/merlinkitsune/starengine/item/AstralRarities.java` moved to `com.merlinkitsune.astral_dice.item.AstralRarities` on the same lines. No deprecated aliases are kept.
+- The NeoForge enum-extension entries that referenced `com/merlinkitsune/starengine/item/AstralRarities` now live in the consumer mod and point at `com/merlinkitsune/astral_dice/item/AstralRarities` (5 entries on each NeoForge line).
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.17` on all five platforms; consumers must sync their pins.
+- `StarCoinWalletState` stays in the library by user ruling; the `GameplayConstants` split is deferred to the next batch.
+
+### Verification
+
+- `clean publishToMavenLocal --offline` with JDK 21: BUILD SUCCESSFUL; all five `starengine-*-26.4-SNAPSHOT.17.jar` artifacts are in Maven Local, and each was checked to contain none of the removed effect/Rarity/AstralRarities classes. The library source tree has no residual `starengine.effect` / `starengine.item.Rarity` / `starengine.item.AstralRarities` reference.
+- Consumer `astral_dice` `26.4-SNAPSHOT.96` compiles all five lines against `.17`; its five jars contain the moved classes and no old package. A dedicated `work/verify_ab.sh` check returns `AB_VERIFY_OK` for all five jars.
+- Honest boundary: no live-game run. The NeoForge enum-extension wiring is validated only at class/file-path level; a real client/server start is still required to prove the `Rarity` constants are injected at runtime.
+
 ## 26.4-SNAPSHOT.16 (all five platforms)
 
 ### Changed

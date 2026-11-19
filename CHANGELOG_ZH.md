@@ -3,6 +3,21 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 26.4-SNAPSHOT.17（五平台）
+
+### 变更
+
+- **破坏性（内容搬出）**：库不再定义星骰内容类型。`common/src/main/java/com/merlinkitsune/starengine/effect/` 下 18 个 `MobEffect` 子类搬到消费方主模组，包名为 `com.merlinkitsune.astral_dice.effect.*`；`common/src/main/java/com/merlinkitsune/starengine/item/Rarity.java` 搬到 `com.merlinkitsune.astral_dice.item.Rarity`；五条线各自的 `src/main/java/com/merlinkitsune/starengine/item/AstralRarities.java` 搬到同线 `com.merlinkitsune.astral_dice.item.AstralRarities`。旧路径不保留别名。
+- 引用 `com/merlinkitsune/starengine/item/AstralRarities` 的 NeoForge 枚举扩展条目随类一起回到主模组，改指 `com/merlinkitsune/astral_dice/item/AstralRarities`（两条 NeoForge 线各 5 条）。
+- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.17`；消费方请同步 pin。
+- 按用户裁决，`StarCoinWalletState` 留在库；`GameplayConstants` 拆分推迟到下一批。
+
+### 验证
+
+- `clean publishToMavenLocal --offline`（JDK 21）BUILD SUCCESSFUL；五份 `starengine-*-26.4-SNAPSHOT.17.jar` 均已进 Maven Local，逐 jar 检查不含被删的 effect / Rarity / AstralRarities 类。库源码树对 `starengine.effect` / `starengine.item.Rarity` / `starengine.item.AstralRarities` 的残留引用为 0。
+- 消费方 `astral_dice` `26.4-SNAPSHOT.96` 五线对 `.17` 编译通过；五份 jar 均含搬入的新类、无旧包。专用 `work/verify_ab.sh` 对五个 jar 均返回 `AB_VERIFY_OK`。
+- 诚实边界：本批未跑实机。NeoForge 枚举扩展只在类/文件路径层校验，`Rarity` 常量是否在运行期正确注入仍需一次真实客户端/服务端启动确认。
+
 ## 26.4-SNAPSHOT.16（五平台）
 
 ### 变更

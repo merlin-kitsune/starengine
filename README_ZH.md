@@ -67,7 +67,7 @@ fabric-1.20.1/              <- 平台子项目：Java 17 - Mojmap - Fabric Loom 
 | `platform/LoaderEvent` | 抽象基类。NeoForge 继承 `net.neoforged.bus.api.Event`；Forge 继承 `net.minecraftforge.eventbus.api.Event`。Fabric 没有加载器级事件基类，故该侧是空抽象类，事件由消费方派发。共享的 `SignActiveTriggeredEvent` 只继承本类。 |
 | `platform/LoaderTags` | `c:bosses` 通用 tag。NeoForge 取自 `net.neoforged.neoforge.common.Tags`；Forge 取自 `net.minecraftforge.common.Tags`。26.1.2 与 Fabric 直接构造 `TagKey`：26.1.2 是因为 `Identifier` 改名，Fabric 是因为没有平台级 tag 常量。共享的 `BossEntityUtil` 只调用 `isBoss(Entity)`。 |
 
-共享源码里唯一的加载器包名是 `item/Rarity` 中指向 `net.neoforged.fml.common.asm.enumextension.EnumProxy` 的 Javadoc 链接；没有加载器 import，也没有运行期引用。新增平台就是新增一个带同一组 shim 的子项目：入口、`ActionBarManager`、经济存储、`EffectTimerAccess`、`ModEffectRemoval`、`AstralRarities`、两个平台 shim，按需再加 `ItemDataKey` 与饰品适配器。共享源码不改；2026-10-01 新增 Fabric 1.20.1 时 `common` 零改动。
+共享源码里不再有加载器包名。唯一带 `net.neoforged.fml.common.asm.enumextension.EnumProxy` Javadoc 链接的 `Rarity` 已在 `26.4-SNAPSHOT.17` 搬回消费方主模组。新增平台就是新增一个带同一组 shim 的子项目：入口、`ActionBarManager`、经济存储、`EffectTimerAccess`、`ModEffectRemoval`、两个平台 shim，按需再加 `ItemDataKey` 与饰品适配器；`AstralRarities` 现由消费方提供，库不再附带。共享源码不改；2026-10-01 新增 Fabric 1.20.1 时 `common` 零改动。
 
 ---
 
@@ -246,48 +246,44 @@ common/src/main/java/com/merlinkitsune/starengine/  # 共享源码（53 个文�
 ├── economy/      CommandPermissionGate, EconomyStorage, StarCoinCommand, StarCoinWalletState, StarEngineEconomy
 ├── effect/       18 个 MobEffect 实现（ReadyEffect 已于 1.0.0-SNAPSHOT.5 删除）
 ├── event/        AmethystDiceHandler, EffectTimerGuard, EventTargetCollector, SignActiveTriggeredEvent, TimerSource
-├── item/         BossEntityUtil, Rarity
+├── item/         BossEntityUtil
 ├── target/       HoldToSelect, SelectorTargets, SelfTargetable, SignSelectionGate,
 │                 TargetSelectionAction, TargetSelectionRegistry, TargetType
 └── thirdparty/   ApotheosisMarkers, StarengineThirdParty
 
-neoforge-1.21.1/src/main/java/.../starengine/       # 平台专有（8 个文件）
+neoforge-1.21.1/src/main/java/.../starengine/       # 平台专有（7 个文件）
 ├── StarEngineLib          @Mod 入口
 ├── client/ActionBarManager        (DeltaTracker)
 ├── economy/NeoForgeEconomyStorage
 ├── event/EffectTimerAccess        (Holder<MobEffect>)
 ├── event/ModEffectRemoval         (Holder<MobEffect>)
-├── item/AstralRarities
 └── platform/LoaderEvent, LoaderTags
 
-forge-1.20.1/src/main/java/.../starengine/          # 平台专有（10 个文件）
+forge-1.20.1/src/main/java/.../starengine/          # 平台专有（9 个文件）
 ├── StarEngineLib          @Mod 入口
 ├── client/ActionBarManager        (float partialTick)
 ├── component/ItemDataKey
 ├── economy/ForgeEconomyStorage
 ├── event/EffectTimerAccess        (MobEffect)
 ├── event/ModEffectRemoval         (MobEffect)
-├── item/AstralRarities
 ├── item/CuriosCompat      (Curios 仅编译期依赖；库自身不调用它)
 └── platform/LoaderEvent, LoaderTags
 
-neoforge-26.1.2/src/main/java/.../starengine/       # 平台专有（8 个文件）
+neoforge-26.1.2/src/main/java/.../starengine/       # 平台专有（7 个文件）
 ├── StarEngineLib          @Mod 入口
 ├── client/ActionBarManager        (DeltaTracker + GuiGraphicsExtractor)
 ├── economy/NeoForgeEconomyStorage
 ├── event/EffectTimerAccess        (Holder<MobEffect>)
 ├── event/ModEffectRemoval         (Holder<MobEffect>)
-├── item/AstralRarities
 └── platform/LoaderEvent, LoaderTags（含 isBoss(Entity)，吸收 26.1 的 tag API 变更）
 
-fabric-1.20.1/src/main/java/.../starengine/         # 平台专有（10 个文件）
+fabric-1.20.1/src/main/java/.../starengine/         # 平台专有（9 个文件）
 ├── StarEngineLib          ModInitializer 入口
 ├── client/ActionBarManager        (float partialTick)
 ├── component/ItemDataKey
 ├── economy/FabricEconomyStorage
 ├── event/EffectTimerAccess        (MobEffect)
 ├── event/ModEffectRemoval         (MobEffect)
-├── item/AstralRarities
 ├── item/TrinketsCompat    (Trinkets 仅编译期依赖；库自身不调用它)
 └── platform/LoaderEvent, LoaderTags
 ```

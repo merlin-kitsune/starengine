@@ -69,7 +69,7 @@ The shared source contains no loader imports or calls. Each difference is absorb
 | `platform/LoaderEvent` | Abstract base class. NeoForge extends `net.neoforged.bus.api.Event`; Forge extends `net.minecraftforge.eventbus.api.Event`. Fabric has no loader-level event base, so its version is an empty abstract class and the consumer dispatches the event. Shared `SignActiveTriggeredEvent` only extends this class. |
 | `platform/LoaderTags` | The `c:bosses` common tag. NeoForge uses `net.neoforged.neoforge.common.Tags`; Forge uses `net.minecraftforge.common.Tags`. 26.1.2 and Fabric build the `TagKey` directly: 26.1.2 because of the `Identifier` rename, Fabric because it has no platform-level tag constant. Shared `BossEntityUtil` only calls `isBoss(Entity)`. |
 
-The only loader package name in shared source is a Javadoc link to `net.neoforged.fml.common.asm.enumextension.EnumProxy` in `item/Rarity`; there is no loader import or runtime reference. Adding a platform means adding a subproject with the same shim set: an entry point, `ActionBarManager`, an economy storage, `EffectTimerAccess`, `ModEffectRemoval`, `AstralRarities`, the two platform shims and, where needed, `ItemDataKey` and an accessory adapter. The shared source is not edited; the Fabric 1.20.1 platform added on 2026-10-01 required zero changes under `common`.
+The shared source contains no loader package names. `Rarity`, the only class that carried a Javadoc link to `net.neoforged.fml.common.asm.enumextension.EnumProxy`, moved to the consumer mod in `26.4-SNAPSHOT.17`. Adding a platform means adding a subproject with the same shim set: an entry point, `ActionBarManager`, an economy storage, `EffectTimerAccess`, `ModEffectRemoval`, the two platform shims and, where needed, `ItemDataKey` and an accessory adapter; `AstralRarities` is now consumer-side and no longer shipped by the library. The shared source is not edited; the Fabric 1.20.1 platform added on 2026-10-01 required zero changes under `common`.
 
 ---
 
@@ -248,48 +248,44 @@ common/src/main/java/com/merlinkitsune/starengine/  # shared source (53 files)
 ├── economy/      CommandPermissionGate, EconomyStorage, StarCoinCommand, StarCoinWalletState, StarEngineEconomy
 ├── effect/       18 MobEffect implementations (ReadyEffect was deleted in 1.0.0-SNAPSHOT.5)
 ├── event/        AmethystDiceHandler, EffectTimerGuard, EventTargetCollector, SignActiveTriggeredEvent, TimerSource
-├── item/         BossEntityUtil, Rarity
+├── item/         BossEntityUtil
 ├── target/       HoldToSelect, SelectorTargets, SelfTargetable, SignSelectionGate,
 │                 TargetSelectionAction, TargetSelectionRegistry, TargetType
 └── thirdparty/   ApotheosisMarkers, StarengineThirdParty
 
-neoforge-1.21.1/src/main/java/.../starengine/       # platform-specific (8 files)
+neoforge-1.21.1/src/main/java/.../starengine/       # platform-specific (7 files)
 ├── StarEngineLib          @Mod entry point
 ├── client/ActionBarManager        (DeltaTracker)
 ├── economy/NeoForgeEconomyStorage
 ├── event/EffectTimerAccess        (Holder<MobEffect>)
 ├── event/ModEffectRemoval         (Holder<MobEffect>)
-├── item/AstralRarities
 └── platform/LoaderEvent, LoaderTags
 
-forge-1.20.1/src/main/java/.../starengine/          # platform-specific (10 files)
+forge-1.20.1/src/main/java/.../starengine/          # platform-specific (9 files)
 ├── StarEngineLib          @Mod entry point
 ├── client/ActionBarManager        (float partialTick)
 ├── component/ItemDataKey
 ├── economy/ForgeEconomyStorage
 ├── event/EffectTimerAccess        (MobEffect)
 ├── event/ModEffectRemoval         (MobEffect)
-├── item/AstralRarities
 ├── item/CuriosCompat      (Curios is a compile-time dependency only; the library never calls it)
 └── platform/LoaderEvent, LoaderTags
 
-neoforge-26.1.2/src/main/java/.../starengine/       # platform-specific (8 files)
+neoforge-26.1.2/src/main/java/.../starengine/       # platform-specific (7 files)
 ├── StarEngineLib          @Mod entry point
 ├── client/ActionBarManager        (DeltaTracker + GuiGraphicsExtractor)
 ├── economy/NeoForgeEconomyStorage
 ├── event/EffectTimerAccess        (Holder<MobEffect>)
 ├── event/ModEffectRemoval         (Holder<MobEffect>)
-├── item/AstralRarities
 └── platform/LoaderEvent, LoaderTags (includes isBoss(Entity), absorbing the 26.1 tag API change)
 
-fabric-1.20.1/src/main/java/.../starengine/         # platform-specific (10 files)
+fabric-1.20.1/src/main/java/.../starengine/         # platform-specific (9 files)
 ├── StarEngineLib          ModInitializer entry point
 ├── client/ActionBarManager        (float partialTick)
 ├── component/ItemDataKey
 ├── economy/FabricEconomyStorage
 ├── event/EffectTimerAccess        (MobEffect)
 ├── event/ModEffectRemoval         (MobEffect)
-├── item/AstralRarities
 ├── item/TrinketsCompat    (Trinkets is a compile-time dependency only; the library never calls it)
 └── platform/LoaderEvent, LoaderTags
 ```
