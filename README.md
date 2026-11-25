@@ -114,11 +114,11 @@ The library once held the config schema in `common` (Cloth Config AutoConfig, wr
 
 | Platform | Coordinate | Published artifact |
 |---|---|---|
-| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0-pre.2` | `jar` (Mojmap; no remapping) |
-| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0-pre.2` | `reobfJar` (**production SRG jar**) |
-| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0-pre.2` | `jar` (Mojmap; no remapping) |
-| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0-pre.2` | `remapJar` (**production intermediary jar**) |
-| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0-pre.2` | `remapJar` (**production intermediary jar**) |
+| NeoForge 1.21.1 | `com.merlinkitsune.starengine:starengine-neoforge-1.21.1:1.2.0` | `jar` (Mojmap; no remapping) |
+| Forge 1.20.1 | `com.merlinkitsune.starengine:starengine-forge-1.20.1:1.2.0` | `reobfJar` (**production SRG jar**) |
+| NeoForge 26.1.2 | `com.merlinkitsune.starengine:starengine-neoforge-26.1.2:1.2.0` | `jar` (Mojmap; no remapping) |
+| Fabric 1.20.1 | `com.merlinkitsune.starengine:starengine-fabric-1.20.1:1.2.0` | `remapJar` (**production intermediary jar**) |
+| Fabric 1.21.1 | `com.merlinkitsune.starengine:starengine-fabric-1.21.1:1.2.0` | `remapJar` (**production intermediary jar**) |
 
 The five platforms share the same `lib_version`. On a version bump all five `gradle.properties` files change together; `mod_version` keeps its platform suffix.
 

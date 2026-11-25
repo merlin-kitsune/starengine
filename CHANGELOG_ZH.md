@@ -3,6 +3,15 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.0（五平台）
+
+> 1.2.x 线首个正式版：代码即 `1.2.0-pre.2`，只把版本元数据落到不带后缀的 `1.2.0`。星之骰戏 `1.6.0-rc.1` 这一版把它钉为前置依赖版本。
+
+### 本次发布
+
+- 与 `1.2.0-pre.2` 相比无功能改动。唯一改动是五平台 `gradle.properties` 的 `lib_version` / `mod_version`：`lib_version=1.2.0`，`mod_version=1.2.0+fabric_1.20.1` / `1.2.0+fabric_1_21_1` / `1.2.0+forge_1.20.1` / `1.2.0+neoforge_1.21.1` / `1.2.0+neoforge_26.1.2`。
+- `publishToMavenLocal` 五平台全部成功：`BUILD SUCCESSFUL in 8m 20s`，38 个任务。安装产物：`starengine-fabric-1.20.1-1.2.0.jar`、`starengine-fabric-1.21.1-1.2.0.jar`、`starengine-forge-1.20.1-1.2.0.jar`（reobf SRG jar）、`starengine-neoforge-1.21.1-1.2.0.jar`、`starengine-neoforge-26.1.2-1.2.0.jar`。
+- 同批消费方接线：星之骰戏五线 `starengine_version=1.2.0`，Fabric 的 `depends.starengine` 区间为 `>=1.2.0 <2.0.0`，NeoForge/Forge 为 `[1.2.0,2.0.0)`（由 `${starengine_version}` 模板展开）。
 ## 1.2.0-pre.2（五平台）
 
 > 主线全量对齐的最终预发布：补齐 `api.astral` 全量面，把 `TargetType` / `HostileTargets` 迁到 `api.*`，并把内容归属与 C 拆分并入本版本。`pre.3` / `pre.4` 是内部迭代号。

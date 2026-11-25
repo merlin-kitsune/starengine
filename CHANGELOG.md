@@ -3,6 +3,15 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.0 (all five platforms)
+
+> First stable release of the 1.2.x line: the `1.2.0-pre.2` codebase with the version metadata moved to the bare `1.2.0`. This is the version the Astral Dice `1.6.0-rc.1` release pins as its prerequisite.
+
+### This release
+
+- No functional change from `1.2.0-pre.2`. The only edits are `lib_version` and `mod_version` in the five platform `gradle.properties` files: `lib_version=1.2.0`, `mod_version=1.2.0+fabric_1.20.1` / `1.2.0+fabric_1_21_1` / `1.2.0+forge_1.20.1` / `1.2.0+neoforge_1.21.1` / `1.2.0+neoforge_26.1.2`.
+- `publishToMavenLocal` succeeds on all five platforms: `BUILD SUCCESSFUL in 8m 20s`, 38 actionable tasks. Installed artefacts: `starengine-fabric-1.20.1-1.2.0.jar`, `starengine-fabric-1.21.1-1.2.0.jar`, `starengine-forge-1.20.1-1.2.0.jar` (reobf SRG jar), `starengine-neoforge-1.21.1-1.2.0.jar`, `starengine-neoforge-26.1.2-1.2.0.jar`.
+- Consumer wiring in the same batch: `starengine_version=1.2.0` on all five Astral Dice lines, Fabric `depends.starengine` range `>=1.2.0 <2.0.0`, NeoForge/Forge `[1.2.0,2.0.0)` (template-expanded from `${starengine_version}`).
 ## 1.2.0-pre.2 (all five platforms)
 
 > Final parity release for the Astral Dice mainline alignment. Adds the complete `api.astral` surface, moves `TargetType` / `HostileTargets` under `api.*`, and folds the content-ownership and C-split changes into this version. `pre.3` / `pre.4` were internal iterations.
