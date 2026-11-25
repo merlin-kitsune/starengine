@@ -251,6 +251,6 @@
     "resources/Forge/META-INF/accesstransformer.cfg",
     "resources/com/merlinkitsune/starengine/geckolib/GECKOLIB_LICENSE"
   ],
-  "source_root": "F:/MCProject/temp_gk/geckolib-1.20.1",
+  "source_root": "D:/MCProject/temp_gk/geckolib-1.20.1",
   "tree_sha256": "7301bf5377fc230e84c176654378fc6e3474575d2725376ca7c13d7c47565218"
 }

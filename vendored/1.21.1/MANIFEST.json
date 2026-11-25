@@ -211,6 +211,6 @@
     "resources/META-INF/services/com.merlinkitsune.starengine.geckolib.service.GeckoLibNetworking",
     "resources/META-INF/services/com.merlinkitsune.starengine.geckolib.service.GeckoLibPlatform"
   ],
-  "source_root": "F:/MCProject/temp_gk/geckolib-1.21.1",
+  "source_root": "D:/MCProject/temp_gk/geckolib-1.21.1",
   "tree_sha256": "1a6595d0ea9265776a25d963d6347c06b13a76268ceaa36570c05727bdb521da"
 }

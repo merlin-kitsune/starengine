@@ -312,6 +312,6 @@
     "resources/META-INF/services/com.merlinkitsune.starengine.geckolib.service.GeckoLibPlatform",
     "resources/starengine.geckolib.mixins.json"
   ],
-  "source_root": "F:/MCProject/temp_gk/geckolib-26.1",
+  "source_root": "D:/MCProject/temp_gk/geckolib-26.1",
   "tree_sha256": "3af538ec4433928b1a7e7677d27045a2069ab022c42bb5159e84521015936ea9"
 }
