@@ -2,6 +2,7 @@ package com.merlinkitsune.starengine.geckolib.renderer.specialty;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import com.merlinkitsune.starengine.geckolib.animatable.GeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.cache.object.*;
 import com.merlinkitsune.starengine.geckolib.model.GeoModel;
@@ -28,6 +28,7 @@ import java.util.Map;
  * and consider whether the benefits are worth the cost for your needs.
  */
 public abstract class DynamicGeoEntityRenderer<T extends Entity & GeoAnimatable> extends GeoEntityRenderer<T> {
+	protected static final IntIntPair NO_SIZE = IntIntImmutablePair.of(0, 0);
 	protected static Map<ResourceLocation, IntIntPair> TEXTURE_DIMENSIONS_CACHE = new Object2ObjectOpenHashMap<>();
 
 	protected ResourceLocation textureOverride = null;
@@ -82,32 +83,33 @@ public abstract class DynamicGeoEntityRenderer<T extends Entity & GeoAnimatable>
 	@Override
 	public void renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
 		poseStack.pushPose();
-		RenderUtil.translateMatrixToBone(poseStack, bone);
-		RenderUtil.translateToPivotPoint(poseStack, bone);
-		RenderUtil.rotateMatrixAroundBone(poseStack, bone);
-		RenderUtil.scaleMatrixForBone(poseStack, bone);
 
 		if (bone.isTrackingMatrices()) {
+			RenderUtil.translateMatrixToBone(poseStack, bone);
+			RenderUtil.translateToPivotPoint(poseStack, bone);
+			RenderUtil.rotateMatrixAroundBone(poseStack, bone);
+			RenderUtil.scaleMatrixForBone(poseStack, bone);
+
 			Matrix4f poseState = new Matrix4f(poseStack.last().pose());
 			Matrix4f localMatrix = RenderUtil.invertAndMultiplyMatrices(poseState, this.entityRenderTranslations);
 
 			bone.setModelSpaceMatrix(RenderUtil.invertAndMultiplyMatrices(poseState, this.modelRenderTranslations));
-			localMatrix.translate(new Vector3f(getRenderOffset(this.animatable, 1).toVector3f()));
-			bone.setLocalSpaceMatrix(localMatrix);
+			bone.setLocalSpaceMatrix(RenderUtil.translateMatrix(localMatrix, getRenderOffset(this.animatable, 1).toVector3f()));
+			bone.setWorldSpaceMatrix(RenderUtil.translateMatrix(new Matrix4f(localMatrix), this.animatable.position().toVector3f()));
 
-			Matrix4f worldState = new Matrix4f(localMatrix);
-
-			worldState.translate(new Vector3f(this.animatable.position().toVector3f()));
-			bone.setWorldSpaceMatrix(worldState);
+			RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+		}
+		else {
+			RenderUtil.prepMatrixForBone(poseStack, bone);
 		}
 
-		RenderUtil.translateAwayFromPivotPoint(poseStack, bone);
+		buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
 
 		this.textureOverride = getTextureOverrideForBone(bone, this.animatable, partialTick);
 		ResourceLocation texture = this.textureOverride == null ? getTextureLocation(this.animatable) : this.textureOverride;
 		RenderType renderTypeOverride = getRenderTypeOverrideForBone(bone, this.animatable, texture, bufferSource, partialTick);
 
-		if (texture != null && renderTypeOverride == null)
+		if (this.textureOverride != null && renderTypeOverride == null)
 			renderTypeOverride = getRenderType(this.animatable, texture, bufferSource, partialTick);
 
 		if (renderTypeOverride != null)
@@ -159,19 +161,21 @@ public abstract class DynamicGeoEntityRenderer<T extends Entity & GeoAnimatable>
 		IntIntPair boneTextureSize = computeTextureSize(this.textureOverride);
 		IntIntPair entityTextureSize = computeTextureSize(getTextureLocation(this.animatable));
 
-		if (boneTextureSize == null || entityTextureSize == null) {
+		if (boneTextureSize == NO_SIZE || entityTextureSize == NO_SIZE) {
 			super.createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay,
 					colour);
 
 			return;
 		}
 
+		final Vector3f vertexPos = new Vector3f();
+
 		for (GeoVertex vertex : quad.vertices()) {
-			Vector4f vector4f = poseState.transform(new Vector4f(vertex.position().x(), vertex.position().y(), vertex.position().z(), 1.0f));
+			poseState.transformPosition(vertex.position(), vertexPos);
 			float texU = (vertex.texU() * entityTextureSize.firstInt()) / boneTextureSize.firstInt();
 			float texV = (vertex.texV() * entityTextureSize.secondInt()) / boneTextureSize.secondInt();
 
-			buffer.addVertex(vector4f.x(), vector4f.y(), vector4f.z(), colour, texU, texV,
+			buffer.addVertex(vertexPos.x(), vertexPos.y(), vertexPos.z(), colour, texU, texV,
 					packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
 		}
 	}
@@ -184,6 +188,10 @@ public abstract class DynamicGeoEntityRenderer<T extends Entity & GeoAnimatable>
 	 * This is inefficient however, and should only be used where required
 	 */
 	protected IntIntPair computeTextureSize(ResourceLocation texture) {
-		return TEXTURE_DIMENSIONS_CACHE.computeIfAbsent(texture, RenderUtil::getTextureDimensions);
+		return TEXTURE_DIMENSIONS_CACHE.computeIfAbsent(texture, id -> {
+			final IntIntPair dimensions = RenderUtil.getTextureDimensions(id);
+
+			return dimensions == null ? NO_SIZE : dimensions;
+		});
 	}
 }

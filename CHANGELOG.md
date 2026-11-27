@@ -3,6 +3,21 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 1.2.1 (all five platforms)
+
+> Vendored GeckoLib refreshed to the current upstream branch heads (4.8.6 / 4.9.5 / 5.5.3). No StarEngine API change; the vendored engine is compiled into every platform jar, so consumers must rebuild.
+
+### Vendored GeckoLib
+
+- 1.20.1 (`forge-1.20.1`, `fabric-1.20.1`): regenerated from the `1.20.1` branch head, GeckoLib `4.8.6`. 58 vendored files changed, plus `util/helper/LevelRendererGeckoLibAccess.java` added to both the `forge/` and the `fabric/` half (generated file count 235 -> 237).
+- 1.21.1 (`neoforge-1.21.1`, `fabric-1.21.1`): regenerated from the `1.21.1` branch head, GeckoLib `4.9.5`. 31 vendored files changed, plus `util/helper/LevelRendererGeckoLibAccess.java` added to `common/` (195 -> 196 files). The tree it replaces came from an earlier snapshot of the same branch; that snapshot's exact upstream version was not recorded in `MANIFEST.json`.
+- 26.1.2 (`neoforge-26.1.2`): regenerated from the `26.1` branch head, GeckoLib `5.5.3`. 7 vendored files changed, file set unchanged (294 files). The tree it replaces came from an earlier snapshot of the same branch; that snapshot's exact upstream version was not recorded.
+- Vendoring invariants unchanged: classes relocate to `com.merlinkitsune.starengine.geckolib`, `@Mod(` is stripped, `example` is excluded in every profile, and `mixin` stays excluded in the GeckoLib 4 profiles while remaining vendored for 26.1.2 (the v5 duck-typing mixins). `--check` reports `VENDOR_CHECK: OK problems=0` for all four regenerated profiles.
+- `vendored/mclib` is unchanged: GeckoLib `4.8.6` still pins `com.eliotlash.mclib:mclib:20`, the same artifact the existing relocated mclib sources were decompiled from, so the tree and `MCLIB_NOTICE.txt` stay valid.
+- `lib_version` / `mod_version` bumped to `1.2.1` on all five platforms (`1.2.1+fabric_1.20.1` / `1.2.1+fabric_1_21_1` / `1.2.1+forge_1.20.1` / `1.2.1+neoforge_1.21.1` / `1.2.1+neoforge_26.1.2`).
+- Consumers: set `starengine_version=1.2.1` on all five Astral Dice lines (Fabric `starengine_version_range` floor `1.2.1`), then rebuild and redeploy — the vendored GeckoLib is compiled into the jar, so a stale build silently keeps the old engine.
+- **Known limitation:** the 1.20.1 and 1.21.1 vendored profiles still exclude the upstream mixins, so the `util/helper/LevelRendererGeckoLibAccess` interface added in this version has no implementor and `geckolib$isRenderingInWorld()` always returns `false`; `GeoArmorRenderer` therefore skips its in-world glow-outline branch. The call sits behind an `instanceof` guard, so nothing crashes. The 26.1.2 profile keeps its mixins and is unaffected.
+
 ## 1.2.0 (all five platforms)
 
 > First stable release of the 1.2.x line: the `1.2.0-pre.2` codebase with the version metadata moved to the bare `1.2.0`. This is the version the Astral Dice `1.6.0-rc.1` release pins as its prerequisite.

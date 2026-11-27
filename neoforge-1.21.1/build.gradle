@@ -28,7 +28,7 @@ sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 sourceSets.main.java.srcDir(project.file('../common/src/main/java-rl'))
 
 // === Vendored GeckoLib core（2026-11-03 起）===
-// 由 tools/vendor_geckolib.py 从上游 GeckoLib 1.21.1 分支生成：包名重定位到
+// 由 tools/vendor_geckolib.py 从上游 GeckoLib 1.21.1 分支（4.9.5）生成：包名重定位到
 // com.merlinkitsune.starengine.geckolib，去掉 @Mod 与 example / mixin 包。
 // 生成物**不要手改**：要改内容就改上游或改脚本里的 PATCHES，然后重跑脚本。
 // 校验：python tools/vendor_geckolib.py --profile 1.21.1 --src <upstream> //        --out vendored/1.21.1 --check

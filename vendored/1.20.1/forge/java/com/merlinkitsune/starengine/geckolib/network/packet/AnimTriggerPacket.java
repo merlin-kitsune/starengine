@@ -2,6 +2,7 @@ package com.merlinkitsune.starengine.geckolib.network.packet;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
+import com.merlinkitsune.starengine.geckolib.animatable.SingletonGeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.core.animatable.GeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.core.animation.AnimatableManager;
 import com.merlinkitsune.starengine.geckolib.network.GeckoLibNetwork;
@@ -40,12 +41,18 @@ public class AnimTriggerPacket<D> {
 		NetworkEvent.Context handler = context.get();
 
 		handler.enqueueWork(() -> {
-			GeoAnimatable animatable = GeckoLibNetwork.getSyncedAnimatable(this.syncableId);
+			if (GeckoLibNetwork.getSyncedAnimatable(this.syncableId) instanceof SingletonGeoAnimatable animatable) {
+				AnimatableManager<GeoAnimatable> animatableManager = animatable.getAnimatableInstanceCache().getManagerForId(this.instanceId);
 
-			if (animatable != null) {
-				AnimatableManager<?> manager = animatable.getAnimatableInstanceCache().getManagerForId(this.instanceId);
+				if (animatableManager == null)
+					return;
 
-				manager.tryTriggerAnimation(this.controllerName, this.animName);
+				if (!this.controllerName.isEmpty()) {
+					animatableManager.tryTriggerAnimation(this.controllerName, this.animName);
+				}
+				else {
+					animatableManager.tryTriggerAnimation(this.animName);
+				}
 			}
 		});
 		handler.setPacketHandled(true);

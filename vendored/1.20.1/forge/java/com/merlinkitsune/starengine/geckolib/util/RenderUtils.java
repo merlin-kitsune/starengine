@@ -2,7 +2,9 @@ package com.merlinkitsune.starengine.geckolib.util;
 
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -27,19 +30,27 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import com.merlinkitsune.starengine.geckolib.GeckoLib;
 import com.merlinkitsune.starengine.geckolib.cache.object.GeoCube;
+import com.merlinkitsune.starengine.geckolib.cache.object.GeoQuad;
 import com.merlinkitsune.starengine.geckolib.core.animatable.GeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.core.animatable.model.CoreGeoBone;
 import com.merlinkitsune.starengine.geckolib.model.GeoModel;
 import com.merlinkitsune.starengine.geckolib.renderer.GeoArmorRenderer;
 import com.merlinkitsune.starengine.geckolib.renderer.GeoRenderer;
 import com.merlinkitsune.starengine.geckolib.renderer.GeoReplacedEntityRenderer;
+import com.merlinkitsune.starengine.geckolib.util.helper.LevelRendererGeckoLibAccess;
 
 import javax.annotation.Nullable;
+import java.io.InputStream;
+import java.util.Optional;
 
 /**
  * Helper class for various methods and functions useful while rendering
  */
 public final class RenderUtils {
+	public static boolean isRenderingInWorld() {
+		return Minecraft.getInstance().levelRenderer instanceof LevelRendererGeckoLibAccess access && access.geckolib$isRenderingInWorld();
+	}
+
 	public static void translateMatrixToBone(PoseStack poseStack, CoreGeoBone bone) {
 		poseStack.translate(-bone.getPosX() / 16f, bone.getPosY() / 16f, bone.getPosZ() / 16f);
 	}
@@ -56,11 +67,29 @@ public final class RenderUtils {
 	}
 
 	public static void rotateMatrixAroundCube(PoseStack poseStack, GeoCube cube) {
-		Vec3 rotation = cube.rotation();
+		final double x = cube.rotation().x;
+		final double y = cube.rotation().y;
+		final double z = cube.rotation().z;
 
-		poseStack.mulPose(new Quaternionf().rotationXYZ(0, 0, (float)rotation.z()));
-		poseStack.mulPose(new Quaternionf().rotationXYZ(0, (float)rotation.y(), 0));
-		poseStack.mulPose(new Quaternionf().rotationXYZ((float)rotation.x(), 0, 0));
+		if (z == 0 && y == 0 && x == 0)
+			return;
+
+		final Quaternionf quat = new Quaternionf();
+
+		if (x == 0 && y == 0) {
+			quat.rotationZ((float)z);
+		}
+		else if (x == 0 && z == 0) {
+			quat.rotationY((float)y);
+		}
+		else if (y == 0 && z == 0) {
+			quat.rotationX((float)x);
+		}
+		else {
+			quat.rotationZYX((float)z, (float)y, (float)x);
+		}
+
+		poseStack.mulPose(quat);
 	}
 
 	public static void scaleMatrixForBone(PoseStack poseStack, CoreGeoBone bone) {
@@ -123,7 +152,7 @@ public final class RenderUtils {
 	 * This is specifically implemented to act as a translation of an x/y/z coordinate triplet to a render matrix
 	 */
 	public static Matrix4f translateMatrix(Matrix4f matrix, Vector3f vector) {
-		return matrix.add(new Matrix4f().m30(vector.x).m31(vector.y).m32(vector.z));
+		return matrix.translateLocal(vector);
 	}
 
 	/**
@@ -133,36 +162,46 @@ public final class RenderUtils {
 	 * @return The dimensions (width x height) of the texture, or null if unable to find or read the file
 	 */
 	@Nullable
-	public static IntIntPair getTextureDimensions(ResourceLocation texture) {
+	public static IntIntPair getTextureDimensions(@Nullable ResourceLocation texture) {
 		if (texture == null)
 			return null;
 
-		AbstractTexture originalTexture = null;
-		Minecraft mc = Minecraft.getInstance();
+		final AbstractTexture originalTexture;
+		final Minecraft mc = Minecraft.getInstance();
+		final NativeImage image;
 
 		try {
 			originalTexture = mc.submit(() -> mc.getTextureManager().getTexture(texture)).get();
-		}
-		catch (Exception e) {
-			GeckoLib.LOGGER.warn("Failed to load image for id {}", texture);
-			e.printStackTrace();
-		}
 
-		if (originalTexture == null)
+			if (originalTexture instanceof DynamicTexture dynamicTexture) {
+				image = dynamicTexture.getPixels();
+
+				if (image == null)
+					return null;
+			}
+			else {
+				final Optional<Resource> resource = mc.getResourceManager().getResource(texture);
+
+				if (resource.isEmpty())
+					return null;
+
+				try (InputStream inputStream = resource.get().open()) {
+					image = NativeImage.read(inputStream);
+				}
+			}
+		}
+		catch (Exception ex) {
+			GeckoLib.LOGGER.warn("Failed to load image for id {}", texture, ex);
+
 			return null;
-
-		NativeImage image = null;
-
-		try {
-			image = originalTexture instanceof DynamicTexture dynamicTexture ? dynamicTexture.getPixels()
-					: NativeImage.read(mc.getResourceManager().getResource(texture).get().open());
-		}
-		catch (Exception e) {
-			GeckoLib.LOGGER.error("Failed to read image for id {}", texture);
-			e.printStackTrace();
 		}
 
-		return image == null ? null : IntIntImmutablePair.of(image.getWidth(), image.getHeight());
+		final IntIntImmutablePair dimensions = IntIntImmutablePair.of(image.getWidth(), image.getHeight());
+
+		if (!(originalTexture instanceof DynamicTexture))
+			image.close();
+
+		return dimensions;
 	}
 
 	public static double getCurrentSystemTick() {
@@ -210,14 +249,27 @@ public final class RenderUtils {
 	 * This performs a pseudo-ABS function to help resolve some of those issues.
 	 */
 	public static void fixInvertedFlatCube(GeoCube cube, Vector3f normal) {
-		if (normal.x() < 0 && (cube.size().y() == 0 || cube.size().z() == 0))
+		if (normal.x() < 0 && cube.size().x() == 0)
 			normal.mul(-1, 1, 1);
 
-		if (normal.y() < 0 && (cube.size().x() == 0 || cube.size().z() == 0))
+		if (normal.y() < 0 && cube.size().y() == 0)
 			normal.mul(1, -1, 1);
 
-		if (normal.z() < 0 && (cube.size().x() == 0 || cube.size().y() == 0))
+		if (normal.z() < 0 && cube.size().z() == 0)
 			normal.mul(1, 1, -1);
+	}
+
+	/// @return `true` if the given quad is the face of a 0-thickness cube
+	public static boolean isFlatQuad(GeoCube cube, GeoQuad quad) {
+		return cube.size().get(quad.direction().getAxis()) == 0;
+	}
+
+	/// `true` if the given normal is facing towards the camera (or forwards, if in GUI rendering)
+	public static boolean isFacingCamera(Vector3f normal, Vector3f position) {
+		if (RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z)
+			return normal.z() >= 0;
+
+		return normal.dot(position) <= 0;
 	}
 
 	/**

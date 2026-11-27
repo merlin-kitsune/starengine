@@ -3,6 +3,21 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
+## 1.2.1（五平台）
+
+> 内置 GeckoLib 更新到上游分支头（4.8.6 / 4.9.5 / 5.5.3）。StarEngine 自身 API 无变化；内置引擎被编进每个平台 jar，消费方必须重新构建。
+
+### 内置 GeckoLib
+
+- 1.20.1（`forge-1.20.1`、`fabric-1.20.1`）：按 `1.20.1` 分支头重新生成，GeckoLib `4.8.6`。58 个内置文件变更，`forge/` 与 `fabric/` 两半各新增 `util/helper/LevelRendererGeckoLibAccess.java`（生成文件数 235 -> 237）。
+- 1.21.1（`neoforge-1.21.1`、`fabric-1.21.1`）：按 `1.21.1` 分支头重新生成，GeckoLib `4.9.5`。31 个内置文件变更，`common/` 新增 `util/helper/LevelRendererGeckoLibAccess.java`（195 -> 196 个文件）。被替换的旧树来自同一分支的更早快照，该快照的上游精确版本未记录在 `MANIFEST.json` 中。
+- 26.1.2（`neoforge-26.1.2`）：按 `26.1` 分支头重新生成，GeckoLib `5.5.3`。7 个内置文件变更，文件集合不变（294 个文件）。被替换的旧树来自同一分支的更早快照，该快照的上游精确版本未记录。
+- 生成不变量未变：类重定位到 `com.merlinkitsune.starengine.geckolib`、去掉 `@Mod(`、各 profile 均排除 `example`；GeckoLib 4 的两个 profile 继续排除 `mixin`，26.1.2 保留（v5 的 duck-typing mixin）。四个重新生成的 profile 的 `--check` 均为 `VENDOR_CHECK: OK problems=0`。
+- `vendored/mclib` 未改动：GeckoLib `4.8.6` 仍钉 `com.eliotlash.mclib:mclib:20`，与现有已重定位 mclib 源码的反编译来源是同一个构件，故该树与 `MCLIB_NOTICE.txt` 继续有效。
+- 五平台 `lib_version` / `mod_version` 升到 `1.2.1`（`1.2.1+fabric_1.20.1` / `1.2.1+fabric_1_21_1` / `1.2.1+forge_1.20.1` / `1.2.1+neoforge_1.21.1` / `1.2.1+neoforge_26.1.2`）。
+- 消费方：星之骰戏五线把 `starengine_version` 设为 `1.2.1`（Fabric 的 `starengine_version_range` 下界同步改为 `1.2.1`），然后重新构建并重新部署 —— 内置 GeckoLib 是编进 jar 的，构建不重跑就会继续带旧引擎。
+- **已知限制**：1.20.1 与 1.21.1 的内置 profile 仍不含上游 mixin，本版新增的 `util/helper/LevelRendererGeckoLibAccess` 接口没有实现者，`geckolib$isRenderingInWorld()` 恒为 `false`，`GeoArmorRenderer` 的「世界内渲染」发光描边分支因此被跳过；调用处有 `instanceof` 守卫，不会崩。26.1.2 保留 mixin，不受影响。
+
 ## 1.2.0（五平台）
 
 > 1.2.x 线首个正式版：代码即 `1.2.0-pre.2`，只把版本元数据落到不带后缀的 `1.2.0`。星之骰戏 `1.6.0-rc.1` 这一版把它钉为前置依赖版本。

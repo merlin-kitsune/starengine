@@ -9,12 +9,12 @@ import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import com.merlinkitsune.starengine.geckolib.animatable.GeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.animation.AnimationState;
 import com.merlinkitsune.starengine.geckolib.cache.object.*;
@@ -141,8 +141,16 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 
 		if (firePreRenderEvent(poseStack, model, bufferSource, partialTick, packedLight)) {
 			preApplyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
+
+			if (buffer != null)
+				buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
+
 			actuallyRender(poseStack, animatable, model, renderType,
 					bufferSource, buffer, false, partialTick, packedLight, packedOverlay, renderColor);
+
+			if (buffer != null)
+				buffer = checkAndRefreshBuffer(false, buffer, bufferSource, renderType);
+
 			applyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
 			postRender(poseStack, animatable, model, bufferSource, buffer, false, partialTick, packedLight, packedOverlay, renderColor);
 			firePostRenderEvent(poseStack, model, bufferSource, partialTick, packedLight);
@@ -311,9 +319,13 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	default void renderCube(PoseStack poseStack, GeoCube cube, VertexConsumer buffer, int packedLight,
 							int packedOverlay, int colour) {
-		RenderUtil.translateToPivotPoint(poseStack, cube);
-		RenderUtil.rotateMatrixAroundCube(poseStack, cube);
-		RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+		final Vec3 rotation = cube.rotation();
+
+		if (rotation.x() != 0 || rotation.y() != 0 || rotation.z() != 0) {
+			RenderUtil.translateToPivotPoint(poseStack, cube);
+			RenderUtil.rotateMatrixAroundCube(poseStack, cube);
+			RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+		}
 
 		Matrix3f normalisedPoseState = poseStack.last().normal();
 		Matrix4f poseState = new Matrix4f(poseStack.last().pose());
@@ -322,9 +334,11 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 			if (quad == null)
 				continue;
 
-			Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
-			
-			RenderUtil.fixInvertedFlatCube(cube, normal);
+			final Vector3f normal = normalisedPoseState.transform(new Vector3f(quad.normal()));
+
+			if (RenderUtil.isFlatQuad(cube, quad) && !RenderUtil.isFacingCamera(normal, poseState.transformPosition(new Vector3f(quad.vertices()[0].position()))))
+				normal.negate();
+
 			createVerticesOfQuad(quad, poseState, normal, buffer, packedLight, packedOverlay, colour);
 		}
 	}
@@ -334,11 +348,11 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	default void createVerticesOfQuad(GeoQuad quad, Matrix4f poseState, Vector3f normal, VertexConsumer buffer,
 									  int packedLight, int packedOverlay, int colour) {
-		for (GeoVertex vertex : quad.vertices()) {
-			Vector3f position = vertex.position();			
-			Vector4f vector4f = poseState.transform(new Vector4f(position.x(), position.y(), position.z(), 1.0f));
+		final Vector3f vertexPos = new Vector3f();
 
-			buffer.addVertex(vector4f.x(), vector4f.y(), vector4f.z(), colour, vertex.texU(),
+		for (GeoVertex vertex : quad.vertices()) {
+			poseState.transformPosition(vertex.position(), vertexPos);
+			buffer.addVertex(vertexPos.x(), vertexPos.y(), vertexPos.z(), colour, vertex.texU(),
 					vertex.texV(), packedOverlay, packedLight, normal.x(), normal.y(), normal.z());
 		}
 	}
@@ -385,17 +399,15 @@ public interface GeoRenderer<T extends GeoAnimatable> {
 	 */
 	@ApiStatus.Internal
 	default VertexConsumer checkAndRefreshBuffer(boolean isReRender, VertexConsumer buffer, MultiBufferSource bufferSource, RenderType renderType) {
-		if (isReRender)
+		if (isReRender || !bufferNeedsRefresh(buffer))
 			return buffer;
 
-		return switch (buffer) {
-			case BufferBuilder builder when !builder.building -> bufferSource.getBuffer(renderType);
-			case OutlineBufferSource.EntityOutlineGenerator outlines when bufferNeedsRefresh(outlines.delegate()) ->
-					new OutlineBufferSource.EntityOutlineGenerator(bufferSource.getBuffer(renderType), outlines.color());
-			case VertexMultiConsumer.Double pair when bufferNeedsRefresh(pair.first) || bufferNeedsRefresh(pair.second) ->
-				new VertexMultiConsumer.Double(bufferNeedsRefresh(pair.first) ? bufferSource.getBuffer(renderType) : pair.first, bufferNeedsRefresh(pair.second) ? bufferSource.getBuffer(renderType) : pair.second);
-			default -> buffer;
-		};
+		final VertexConsumer newBuffer = bufferSource.getBuffer(renderType);
+
+		if (newBuffer instanceof VertexMultiConsumer.Double pair && pair.first instanceof BufferBuilder first && first.building)
+			return new VertexMultiConsumer.Double(first, newBuffer);
+
+		return newBuffer;
 	}
 
 	@Deprecated(forRemoval = true)

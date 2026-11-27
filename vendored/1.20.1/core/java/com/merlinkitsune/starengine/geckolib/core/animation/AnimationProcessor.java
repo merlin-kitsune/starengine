@@ -10,12 +10,11 @@ import com.merlinkitsune.starengine.geckolib.core.keyframe.AnimationPoint;
 import com.merlinkitsune.starengine.geckolib.core.keyframe.BoneAnimationQueue;
 import com.merlinkitsune.starengine.geckolib.core.state.BoneSnapshot;
 
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AnimationProcessor<T extends GeoAnimatable> {
+	private static final Set<String> MISSING_ANIMATION_ERRORS = ConcurrentHashMap.newKeySet();
 	private final Map<String, CoreGeoBone> bones = new Object2ObjectOpenHashMap<>();
 	private final CoreGeoModel<T> model;
 
@@ -42,13 +41,29 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 				animation = Animation.generateWaitAnimation(stage.additionalTicks());
 			}
 			else {
-				animation = this.model.getAnimation(animatable, stage.animationName());
+				try {
+					animation = this.model.getAnimation(animatable, stage.animationName());
+				}
+				catch (Exception ex) {
+					String errorMsg = ex.getMessage() == null ? "Unable to get animation for " + animatable.getClass().getSimpleName() : ex.getMessage();
+
+					if (MISSING_ANIMATION_ERRORS.add(errorMsg)) {
+						System.out.println(errorMsg);
+						ex.printStackTrace();
+					}
+
+					error = true;
+
+					continue;
+				}
 			}
 
 			if (animation == null) {
-				System.out.println("Unable to find animation: " + stage.animationName() + " for " + animatable.getClass().getSimpleName());
-
+				final String errorMsg = "Unable to find animation: " + stage.animationName() + " for " + animatable.getClass().getSimpleName();
 				error = true;
+
+				if (MISSING_ANIMATION_ERRORS.add(errorMsg))
+					System.out.println(errorMsg);
 			}
 			else {
 				animations.add(new QueuedAnimation(animation, stage.loopType()));
@@ -82,6 +97,8 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 			state.withController(controller);
 			controller.process(model, state, this.bones, boneSnapshots, animTime, crashWhenCantFindBone);
 
+			EasingType easingType = controller.overrideEasingTypeFunction.apply(animatable);
+
 			for (BoneAnimationQueue boneAnimation : controller.getBoneAnimationQueues().values()) {
 				CoreGeoBone bone = boneAnimation.bone();
 				BoneSnapshot snapshot = boneSnapshots.get(bone.getName());
@@ -96,7 +113,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 				AnimationPoint scaleXPoint = boneAnimation.scaleXQueue().poll();
 				AnimationPoint scaleYPoint = boneAnimation.scaleYQueue().poll();
 				AnimationPoint scaleZPoint = boneAnimation.scaleZQueue().poll();
-				EasingType easingType = controller.overrideEasingTypeFunction.apply(animatable);
 
 				if (rotXPoint != null && rotYPoint != null && rotZPoint != null) {
 					bone.setRotX((float)EasingType.lerpWithOverride(rotXPoint, easingType) + initialSnapshot.getRotX());
@@ -131,10 +147,13 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 		double resetTickLength = animatable.getBoneResetTime();
 
 		for (CoreGeoBone bone : getRegisteredBones()) {
-			if (!bone.hasRotationChanged()) {
-				BoneSnapshot initialSnapshot = bone.getInitialSnapshot();
-				BoneSnapshot saveSnapshot = boneSnapshots.get(bone.getName());
+			if (bone.hasRotationChanged() && bone.hasPositionChanged() && bone.hasScaleChanged())
+				continue;
 
+			BoneSnapshot initialSnapshot = bone.getInitialSnapshot();
+			BoneSnapshot saveSnapshot = boneSnapshots.get(bone.getName());
+
+			if (!bone.hasRotationChanged()) {
 				if (saveSnapshot.isRotAnimInProgress())
 					saveSnapshot.stopRotAnim(animTime);
 
@@ -174,9 +193,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 			}
 
 			if (!bone.hasPositionChanged()) {
-				BoneSnapshot initialSnapshot = bone.getInitialSnapshot();
-				BoneSnapshot saveSnapshot = boneSnapshots.get(bone.getName());
-
 				if (saveSnapshot.isPosAnimInProgress())
 					saveSnapshot.stopPosAnim(animTime);
 
@@ -191,9 +207,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 			}
 
 			if (!bone.hasScaleChanged()) {
-				BoneSnapshot initialSnapshot = bone.getInitialSnapshot();
-				BoneSnapshot saveSnapshot = boneSnapshots.get(bone.getName());
-
 				if (saveSnapshot.isScaleAnimInProgress())
 					saveSnapshot.stopScaleAnim(animTime);
 
