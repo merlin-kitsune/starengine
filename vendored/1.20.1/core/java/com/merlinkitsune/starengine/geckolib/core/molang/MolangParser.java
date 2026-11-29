@@ -6,7 +6,6 @@ import com.merlinkitsune.starengine.mclib.math.MathBuilder;
 import com.merlinkitsune.starengine.mclib.math.Variable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import com.merlinkitsune.starengine.geckolib.core.molang.expressions.MolangCompoundValue;
 import com.merlinkitsune.starengine.geckolib.core.molang.expressions.MolangValue;
 import com.merlinkitsune.starengine.geckolib.core.molang.expressions.MolangVariableHolder;
@@ -14,7 +13,9 @@ import com.merlinkitsune.starengine.geckolib.core.molang.functions.CosDegrees;
 import com.merlinkitsune.starengine.geckolib.core.molang.functions.SinDegrees;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.DoubleSupplier;
 
 /**
@@ -23,7 +24,7 @@ import java.util.function.DoubleSupplier;
  */
 public class MolangParser extends MathBuilder {
 	// Replace base variables map
-	public static final Map<String, LazyVariable> VARIABLES = new Object2ObjectOpenHashMap<>();
+	public static final Map<String, LazyVariable> VARIABLES = new ConcurrentHashMap<>();
 	public static final MolangVariableHolder ZERO = new MolangVariableHolder(null, new Constant(0));
 	public static final MolangVariableHolder ONE = new MolangVariableHolder(null, new Constant(1));
 	public static final String RETURN = "return ";
@@ -99,7 +100,7 @@ public class MolangParser extends MathBuilder {
 		if (!(variable instanceof LazyVariable))
 			variable = LazyVariable.from(variable);
 
-		VARIABLES.put(variable.getName(), (LazyVariable)variable);
+		VARIABLES.put(expandShorthandQueryPrefix(variable.getName()), (LazyVariable)variable);
 	}
 
 	/**
@@ -146,10 +147,34 @@ public class MolangParser extends MathBuilder {
 	 */
 	@Override
 	public LazyVariable getVariable(String name) {
-		return VARIABLES.computeIfAbsent(name, key -> new LazyVariable(key, 0));
+		return VARIABLES.computeIfAbsent(expandShorthandQueryPrefix(name), key -> new LazyVariable(key, 0));
+	}
+
+	private static boolean hasVariable(String name) {
+		return VARIABLES.containsKey(expandShorthandQueryPrefix(name));
+	}
+
+	private static String expandShorthandQueryPrefix(String name) {
+		if (name.length() < 2 || name.charAt(1) != '.')
+			return name;
+
+		if (name.startsWith("q."))
+			return "query." + name.substring(2);
+
+		if (name.startsWith("v."))
+			return "variable." + name.substring(2);
+
+		if (name.startsWith("c."))
+			return "context." + name.substring(2);
+
+		if (name.startsWith("t."))
+			return "temp." + name.substring(2);
+
+		return name;
 	}
 
 	public LazyVariable getVariable(String name, MolangCompoundValue currentStatement) {
+		name = expandShorthandQueryPrefix(name);
 		LazyVariable variable;
 
 		if (currentStatement != null) {
@@ -191,7 +216,7 @@ public class MolangParser extends MathBuilder {
 	public static MolangValue parseExpression(String expression) throws MolangException {
 		MolangCompoundValue result = null;
 
-		for (String split : expression.toLowerCase().trim().split(";")) {
+		for (String split : expression.toLowerCase(Locale.ROOT).trim().split(";")) {
 			String trimmed = split.trim();
 
 			if (!trimmed.isEmpty()) {
@@ -230,8 +255,9 @@ public class MolangParser extends MathBuilder {
 			if (symbols.size() >= 3 && symbols.get(0) instanceof String name && INSTANCE.isVariable(symbols.get(0)) && symbols.get(1).equals("=")) {
 				symbols = symbols.subList(2, symbols.size());
 				LazyVariable variable;
+				name = expandShorthandQueryPrefix(name);
 
-				if (!VARIABLES.containsKey(name) && !currentStatement.locals.containsKey(name)) {
+				if (!hasVariable(name) && currentStatement != null && !currentStatement.locals.containsKey(name)) {
 					currentStatement.locals.put(name, (variable = new LazyVariable(name, 0)));
 				}
 				else {

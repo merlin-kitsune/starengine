@@ -27,7 +27,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 // === 共享源码目录 ===
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 
-// === vendored GeckoLib 5.5.x 源码（26.1.2: common + neoforge）===
+// === vendored GeckoLib 5.5.3 源码（26.1.2: common + neoforge）===
 // 生成物，**不要手改**。重新生成：
 //   python tools/vendor_geckolib.py --profile 26.1.2 --src <upstream> --out vendored/26.1.2
 // 校验：在命令后加 --check。

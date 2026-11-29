@@ -23,7 +23,7 @@ sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
 // AstralEvent 的 id/icon 是 ResourceLocation，26.1.2 线用 Identifier 另有专用副本，故单独放 java-rl。
 sourceSets.main.java.srcDir(project.file('../common/src/main/java-rl'))
 
-// === vendored GeckoLib 4.8.x 源码（1.20.1: core + 平台引擎 + mclib）===
+// === vendored GeckoLib 4.8.6 源码（1.20.1: core + 平台引擎 + mclib）===
 // 生成物，**不要手改**。重新生成：
 //   python tools/vendor_geckolib.py --profile 1.20.1 --src <upstream> --out vendored/1.20.1
 //   python tools/vendor_geckolib.py --profile mclib  --src <mclib decompiled> --out vendored/mclib

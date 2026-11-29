@@ -36,7 +36,7 @@ public record Animation(String name, double length, LoopType loopType, BoneAnima
 	public interface LoopType {
 		final Map<String, LoopType> LOOP_TYPES = new ConcurrentHashMap<>(4);
 
-		LoopType DEFAULT = (animatable, controller, currentAnimation) -> currentAnimation.loopType().shouldPlayAgain(animatable, controller, currentAnimation);
+		LoopType DEFAULT = register("default", (animatable, controller, currentAnimation) -> currentAnimation.loopType().shouldPlayAgain(animatable, controller, currentAnimation));
 		LoopType PLAY_ONCE = register("play_once", register("false", (animatable, controller, currentAnimation) -> false));
 		LoopType HOLD_ON_LAST_FRAME = register("hold_on_last_frame", (animatable, controller, currentAnimation) -> {
 			controller.animationState = AnimationController.State.PAUSED;
@@ -70,8 +70,11 @@ public record Animation(String name, double length, LoopType loopType, BoneAnima
 			if (primitive.isBoolean())
 				return primitive.getAsBoolean() ? LOOP : PLAY_ONCE;
 
-			if (primitive.isString())
-				return fromString(primitive.getAsString());
+			if (primitive.isString()) {
+				LoopType type = fromString(primitive.getAsString());
+
+				return type == DEFAULT ? PLAY_ONCE : type;
+			}
 
 			return PLAY_ONCE;
 		}

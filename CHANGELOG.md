@@ -3,6 +3,16 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
+## 26.4-SNAPSHOT.19
+
+### Vendored GeckoLib
+
+- Integrated the StarEngine 1.2.0–1.2.1 release changes. The 1.2.0 release changed only version metadata.
+- Refreshed the bundled GeckoLib to 4.8.6 for Minecraft 1.20.1, 4.9.5 for 1.21.1, and 5.5.3 for 26.1.2. The core StarEngine API is unchanged. The vendored 1.21.1 GeckoLib removes the public `AutoGlowingTexture.PRINT_DEBUG_IMAGES` debug flag.
+- The four GeckoLib 4 platforms still omit upstream mixins, so the in-world armor glow outline is unavailable there. NeoForge 26.1.2 retains its GeckoLib mixins.
+- Fabric 1.20.1 entity animation data now uses a different packet format. Use matching library snapshots on the client and server. The 1.21.1 renderer update also has open issues with custom combined vertex buffers and texture-size lookups that miss before a resource reload.
+- Consumers must pin `26.4-SNAPSHOT.19`, update the CI checkout, and rebuild against the five new library artifacts.
+
 ## 26.4-SNAPSHOT.18 (all five platforms)
 
 ### Changed

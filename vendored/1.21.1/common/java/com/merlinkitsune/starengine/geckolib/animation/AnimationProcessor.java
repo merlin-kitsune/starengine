@@ -2,7 +2,6 @@ package com.merlinkitsune.starengine.geckolib.animation;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.util.Mth;
-import org.apache.logging.log4j.Level;
 import com.merlinkitsune.starengine.geckolib.GeckoLibConstants;
 import com.merlinkitsune.starengine.geckolib.animatable.GeoAnimatable;
 import com.merlinkitsune.starengine.geckolib.animation.keyframe.AnimationPoint;
@@ -13,12 +12,12 @@ import com.merlinkitsune.starengine.geckolib.cache.object.GeoBone;
 import com.merlinkitsune.starengine.geckolib.loading.math.MolangQueries;
 import com.merlinkitsune.starengine.geckolib.model.GeoModel;
 
-import java.util.Collection;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AnimationProcessor<T extends GeoAnimatable> {
+	private static final Set<String> MISSING_ANIMATION_ERRORS = ConcurrentHashMap.newKeySet();
+
 	private final Map<String, GeoBone> bones = new Object2ObjectOpenHashMap<>();
 	private final GeoModel<T> model;
 
@@ -50,10 +49,12 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 					animation = this.model.getAnimation(animatable, stage.animationName());
 				}
 				catch (RuntimeException ex) {
-					GeckoLibConstants.LOGGER.log(Level.ERROR, "Unable to find animation: " + stage.animationName() + " for " + animatable.getClass().getSimpleName());
+					final String errorMessage = "Unable to find animation: " + stage.animationName() + " for " + animatable.getClass().getSimpleName();
+
+					if (MISSING_ANIMATION_ERRORS.add(errorMessage))
+						GeckoLibConstants.LOGGER.error(errorMessage, ex);
 
 					error = true;
-					ex.printStackTrace();
 				}
 			}
 
@@ -88,6 +89,8 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 			state.withController(controller);
 			controller.process(model, state, this.bones, boneSnapshots, animTime, crashWhenCantFindBone);
 
+			final EasingType easingType = controller.overrideEasingTypeFunction.apply(animatable);
+
 			for (BoneAnimationQueue boneAnimation : controller.getBoneAnimationQueues().values()) {
 				GeoBone bone = boneAnimation.bone();
 				BoneSnapshot snapshot = boneSnapshots.get(bone.getName());
@@ -102,7 +105,6 @@ public class AnimationProcessor<T extends GeoAnimatable> {
 				AnimationPoint scaleXPoint = boneAnimation.scaleXQueue().poll();
 				AnimationPoint scaleYPoint = boneAnimation.scaleYQueue().poll();
 				AnimationPoint scaleZPoint = boneAnimation.scaleZQueue().poll();
-				EasingType easingType = controller.overrideEasingTypeFunction.apply(animatable);
 
 				if (rotXPoint != null && rotYPoint != null && rotZPoint != null) {
 					bone.setRotX((float)EasingType.lerpWithOverride(rotXPoint, easingType) + initialSnapshot.getRotX());
