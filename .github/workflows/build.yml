@@ -221,8 +221,18 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           ONLY="$(printf '%s' "${CF_ONLY_INPUT:-}" | tr -d '[:space:]')"
           echo "CF_PUBLISH: base=$BASE version=$VERSION event=${{ github.event_name }} cf_only='$ONLY'"
+          LINES=(neoforge-1.21.1 forge-1.20.1 neoforge-26.1.2 fabric-1.20.1 fabric-1.21.1)
+          if [[ -n "$ONLY" ]]; then
+            IFS=',' read -r -a REQUESTED <<< "$ONLY"
+            for LINE in "${REQUESTED[@]}"; do
+              if [[ " ${LINES[*]} " != *" $LINE "* ]]; then
+                echo "::error::cf_only 包含未知构建线：$LINE"
+                exit 1
+              fi
+            done
+          fi
           JARS=()
-          for LINE in neoforge-1.21.1 forge-1.20.1 neoforge-26.1.2 fabric-1.20.1 fabric-1.21.1; do
+          for LINE in "${LINES[@]}"; do
             if [[ -n "$ONLY" && ",$ONLY," != *",$LINE,"* ]]; then
               continue
             fi
@@ -237,7 +247,7 @@ jobs:
             echo "::error::cf_only 已指定，但未匹配到任何构建线：$ONLY"
             exit 1
           fi
-          # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release);库无硬前置 ⇒ 不带 relations。
+          # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release)。Fabric 1.21.1 的 Fabric API 依赖由发布配置提供。
           # 手动 dispatch 且未勾 cf_apply ⇒ 只做 dry-run:验证接线(secret/产物路径/解析)而不产生重复文件。
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ github.event.inputs.cf_apply }}" != "true" ]]; then
             echo "CF_DRY_RUN: workflow_dispatch 未勾 cf_apply ⇒ 只规划,不上传"

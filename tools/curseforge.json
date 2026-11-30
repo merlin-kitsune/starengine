@@ -7,7 +7,7 @@
  "_siteNote": "上传/版本 API 的站点域固定为 minecraft.curseforge.com；换成 www. 会拿到另一个游戏的版本表。",
  "apiBase": "https://minecraft.curseforge.com/api",
  "_jarNote": "产物命名 starengine-<平台>-<版本>.jar（平台含 MC 版本，如 neoforge-1.21.1）。工具 tools/curseforge_upload.py 的 LIB_JAR_RE 直接解析这个命名，加载器/MC/版本一律从文件名取，不需要在此登记。",
- "_lineNote": "lines 只用于 loader+mc 唯一匹配（find_line）；库的 mods.toml 不要求任何硬前置，故 relations 全部为空数组。",
+ "_lineNote": "lines 只用于 loader+mc 唯一匹配（find_line）；Fabric 1.21.1 的 relations 由 fabric.mod.json 的 Fabric API 要求派生。",
  "_channelNote": "releaseType 由版本号自动派生：-alpha ⇒ alpha、-beta/-rc/-pre ⇒ beta、无后缀 ⇒ release。1.1.1 无后缀 ⇒ release。",
  "_policyNote": "2026-11-02 用户裁决：公开发布的加载器线全部改为独立外部前置、库不再内嵌 ⇒ 每个平台 jar 都必须发布到本项目，消费方 astral_dice 以 requiredDependency 引用。",
  "lines": [
@@ -49,7 +49,13 @@
    "mc": "1.21.1",
    "channel": "release",
    "jar": "fabric-1.21.1/build/libs/starengine-fabric-1.21.1-*.jar",
-   "relations": []
+   "relations": [
+    {
+     "slug": "fabric-api",
+     "projectID": 306612,
+     "type": "requiredDependency"
+    }
+   ]
   }
  ],
  "lib": {
