@@ -247,7 +247,7 @@ jobs:
             echo "::error::cf_only 已指定，但未匹配到任何构建线：$ONLY"
             exit 1
           fi
-          # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release)。Fabric 1.21.1 的 Fabric API 依赖由发布配置提供。
+          # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release)。两条 Fabric 线的 Fabric API 依赖由发布配置提供。
           # 手动 dispatch 且未勾 cf_apply ⇒ 只做 dry-run:验证接线(secret/产物路径/解析)而不产生重复文件。
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ github.event.inputs.cf_apply }}" != "true" ]]; then
             echo "CF_DRY_RUN: workflow_dispatch 未勾 cf_apply ⇒ 只规划,不上传"
