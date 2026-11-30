@@ -968,10 +968,11 @@ def make_ctx(args, write):
     _jars = [os.path.basename(str(p)) for p in (getattr(args, "jar", None) or [])]
     if (_jars and all(is_lib_jar(j) for j in _jars)
             and not args.project_id and binding.get("lib", {}).get("projectId")):
-        project_id = str(binding["lib"]["projectId"])
-        # 库产物不声明本体那套 relations（库的 mods.toml 不要求 Curios/Mixin Booster）
-        if hasattr(args, "no_relations"):
+        library_project_id = str(binding["lib"]["projectId"])
+        # 切换到另一项目时不能沿用原项目的依赖。独立库仓的 lines 为库文件提供关系。
+        if project_id != library_project_id and hasattr(args, "no_relations"):
             args.no_relations = True
+        project_id = library_project_id
     token, token_src = resolve_token_safe(args.token, write)
     api_key, api_key_src, fallback = resolve_api_key(getattr(args, "api_key", None), token)
     proxy = (args.proxy or os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"))
