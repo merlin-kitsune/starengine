@@ -14,6 +14,10 @@ on:
         description: '真正上传到 CurseForge(默认 false = 只 dry-run 验证接线;补传/重发时置 true)'
         type: boolean
         default: false
+      cf_only:
+        description: '仅上传所选加载器线（逗号分隔，例如 fabric-1.21.1）；留空 = 五条线'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -206,6 +210,7 @@ jobs:
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.tag.outputs.created == '1') || github.event_name == 'workflow_dispatch'
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_ONLY_INPUT: ${{ inputs.cf_only }}
         run: |
           set -euo pipefail
           if [[ -z "${CURSEFORGE_TOKEN:-}" ]]; then
@@ -214,9 +219,13 @@ jobs:
           fi
           BASE="${{ steps.version.outputs.base }}"
           VERSION="${{ steps.version.outputs.version }}"
-          echo "CF_PUBLISH: base=$BASE version=$VERSION event=${{ github.event_name }}"
+          ONLY="$(printf '%s' "${CF_ONLY_INPUT:-}" | tr -d '[:space:]')"
+          echo "CF_PUBLISH: base=$BASE version=$VERSION event=${{ github.event_name }} cf_only='$ONLY'"
           JARS=()
-          for LINE in neoforge-1.21.1 forge-1.20.1 neoforge-26.1.2 fabric-1.20.1; do
+          for LINE in neoforge-1.21.1 forge-1.20.1 neoforge-26.1.2 fabric-1.20.1 fabric-1.21.1; do
+            if [[ -n "$ONLY" && ",$ONLY," != *",$LINE,"* ]]; then
+              continue
+            fi
             JAR="$LINE/build/libs/starengine-$LINE-$BASE.jar"
             if [[ ! -f "$JAR" ]]; then
               echo "::error::缺少构建产物 $JAR"
@@ -224,6 +233,10 @@ jobs:
             fi
             JARS+=("--jar" "$JAR")
           done
+          if [[ "${#JARS[@]}" -eq 0 ]]; then
+            echo "::error::cf_only 已指定，但未匹配到任何构建线：$ONLY"
+            exit 1
+          fi
           # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release);库无硬前置 ⇒ 不带 relations。
           # 手动 dispatch 且未勾 cf_apply ⇒ 只做 dry-run:验证接线(secret/产物路径/解析)而不产生重复文件。
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ github.event.inputs.cf_apply }}" != "true" ]]; then
