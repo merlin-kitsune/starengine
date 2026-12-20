@@ -23,15 +23,13 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /**
  * 钱包余额的 NeoForge 26.1.2 存储实现。
  *
- * <p><b>与 1.21.1 侧功能完全一致</b>（2026-09-22 补齐）:三线的功能实现必须一致,本类与
- * {@code neoforge-1.21.1} 的同名类只差**两处 26.1.2 的平台 API 变更**（都在下方就地注明）:
+ * <p>26.1.2 的平台差异如下。
  * <ol>
  *   <li>{@link CompoundTag} 的取值/子标签访问改成了 {@code Optional} / {@code *Or} 系列
  *       （不再有 {@code contains(String,int)}、{@code getCompound(String)}）;</li>
  *   <li>命令权限由「整数等级」改为**命名的权限集**（{@code CommandSourceStack#hasPermission(int)}
  *       已删除，改用 {@code permissions().hasPermission(Permission)}）。</li>
  * </ol>
- * 其余（NBT 布局、数据根段名、Clone 复制、离线解析）与另一条 NeoForge 线逐字同构。
  *
  * <p><b>为什么不用 AttachmentType</b>:库的既有不变量是「**不注册任何注册表条目**」
  * （见 {@link StarEngineLib} 的类注释)——注册附件类型会引入新的 {@code ResourceLocation}。

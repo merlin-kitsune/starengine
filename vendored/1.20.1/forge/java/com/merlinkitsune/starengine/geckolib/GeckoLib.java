@@ -20,7 +20,7 @@ public class GeckoLib {
 	public static volatile boolean hasInitialized;
 
 	/**
-	 * This method <u><b>MUST</b></u> be called in your mod's constructor or during {@code onInitializeClient} in Fabric/Quilt.<br>
+	 * This method <u><b>MUST</b></u> be called in your mod's constructor.<br>
 	 * If shadowing {@code GeckoLib}, you should instead call {@link GeckoLib#shadowInit}
 	 * Note that doing so will prevent {@link com.merlinkitsune.starengine.geckolib.renderer.GeoItemRenderer Items} from animating properly
 	 */

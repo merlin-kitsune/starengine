@@ -4,20 +4,29 @@ on:
   push:
     branches:
       - main
+      - next
     tags:
-      # 发布规范:tag 使用不含后缀的基础版本号(如 1.0.0),禁止 v 前缀与 +加载器后缀
       - '[0-9]*'
   pull_request:
   workflow_dispatch:
     inputs:
-      cf_apply:
-        description: '真正上传到 CurseForge(默认 false = 只 dry-run 验证接线;补传/重发时置 true)'
+      release_apply:
+        description: '在匹配的版本标签上创建或更新 GitHub Release（含预发布）'
         type: boolean
         default: false
       cf_only:
-        description: '仅上传所选加载器线（逗号分隔，例如 fabric-1.21.1）；留空 = 五条线'
+        description: '补传平台，逗号分隔。留空校验或上传三线'
         required: false
+        type: string
         default: ''
+      cf_apply:
+        description: '确认上传到 CurseForge（默认只做离线校验）'
+        type: boolean
+        default: false
+
+concurrency:
+  group: starengine-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}-${{ inputs.cf_apply }}-${{ inputs.cf_only }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -59,18 +68,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build with Gradle (all platforms)
-        # 产物清单(main 分支为三平台;fabric-1.20.1 分支另有 fabric 子项目):
+        # 三个平台的生产包
         #           neoforge-1.21.1/build/libs  普通 jar(Mojmap,无需重映射)
         #           forge-1.20.1/build/libs     reobfJar(生产 SRG jar)
         #           neoforge-26.1.2/build/libs  普通 jar(Mojmap,无需重映射)
-        # 说明:各平台 build **只产出 jar**,不触碰任何整合包目录
-        # (2026-09-24 移除了 pushToPack —— 库存档不再被复制进整合包目录)。
-        # ⚠️ 2026-10-01 政策:这些 jar **不挂到 GitHub Release**(见下方 Release 步骤)⇒ Release 只放源码归档;
-        # ✅ 2026-11-10 起:jar 由本 workflow 末步上传到 CurseForge 项目 1755415(唯一商店渠道),四平台全发。
-        # ⚠️ 失败时把**失败块**(`FAILURE: Build failed with an exception.` 起)提炼成 ::error 注解:
-        #    job log 的下载接口需要仓库 admin 权限(403),而 check-run 的 annotations 端点
-        #    **无需**凭据即可读(run 摘要页也直接可见)⇒ 把失败块搬进注解,CI 红了时不必先拿 token。
-        #    注意取的是「FAILURE: 之后」而不是 tail:堆栈在最后,真正的 `* What went wrong` 在它之前。
+        # 只构建生产包。发布步骤单独检查版本和触发来源。
         run: |
           set -o pipefail
           LOG="$RUNNER_TEMP/gradle-build.log"
@@ -91,167 +93,91 @@ jobs:
             exit "$RC"
           fi
 
-      - name: Read lib version
-        id: version
-        run: |
-          VERSION=$(grep '^lib_version=' neoforge-1.21.1/gradle.properties | cut -d'=' -f2)
-          BASE=${VERSION%%-*}
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "base=$BASE" >> "$GITHUB_OUTPUT"
-          # 守门:base 必须是裸 x.y.z,否则不打 tag
-          if [[ "$BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "skip_tag=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::base version '$BASE' is not a bare x.y.z — tag creation skipped"
-            echo "skip_tag=1" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Test release tooling
+        run: python3 -B -m unittest discover -s tools -p 'test_curseforge_upload.py'
 
-      - name: Create Git tag (main push only, stable versions only)
-        id: tag
-        # 仅在 main 分支自动打 tag:tag = 基础版本号(去掉 -SNAPSHOT.x/-rc/-pre 与 +后缀),如 1.0.0。
-        # 与消费方 astral_dice 的规则相比多一道守卫:版本号含 '-' 时(即快照版本)不打 tag
-        # ——否则 push main 会因为 1.0.0-SNAPSHOT.1 而自动产出 tag "1.0.0",
-        # 把尚未定型的快照误标为正式发布,且 tag 难以回收。
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.version.outputs.skip_tag == '0'
+      - name: Validate production jars and version
+        id: version
+        env:
+          INPUT_LINES: ${{ inputs.cf_only }}
+          INPUT_APPLY: ${{ inputs.cf_apply }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          if [[ "$VERSION" == *-* ]]; then
-            echo "Version $VERSION is a pre-release/snapshot (contains '-'), skip auto tagging"
+          set -euo pipefail
+          args=(--dry-run --only="$INPUT_LINES")
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            args+=(--tag "${GITHUB_REF#refs/tags/}")
+          elif [[ "$INPUT_APPLY" == true && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Manual publishing requires main or a matching release tag"
+            exit 1
+          fi
+          python3 tools/curseforge_upload.py "${args[@]}"
+
+      - name: Tag a new stable main version
+        id: tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.version.outputs.channel == 'release'
+        env:
+          TAG: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$GITHUB_SHA" ]]; then
+              echo "release=1" >> "$GITHUB_OUTPUT"
+            fi
+            echo "Tag $TAG already exists, skipping automatic CurseForge upload"
             exit 0
           fi
-          TAG="${{ steps.version.outputs.base }}"
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            echo "Tag $TAG already exists"
-            CREATED=0
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$TAG" -m "Release $TAG"
-            git push origin "$TAG"
-            CREATED=1
-          fi
-          # 交给下一步发布 Release(同 job:tag 已保证存在)
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          # CurseForge 上传的幂等闸门:上传 API 没有「按版本号查重」接口,tag 新建=首次发布,
-          # tag 已存在=该版本已发过(重跑不得叠重复文件)。
-          echo "created=$CREATED" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "refs/tags/$TAG"
+          echo "created=1" >> "$GITHUB_OUTPUT"
+          echo "release=1" >> "$GITHUB_OUTPUT"
 
-      - name: Create/Update GitHub Release (source code only — no JAR assets)
-        # ⚠️ 2026-10-20 政策变更(用户裁决):**GitHub Release 仍只放源码归档,jar 改由商店分发。**
-        #    背景:消费方 `astral_dice` 自 2026-10-20 起,`neoforge-1.21.1` / `forge-1.20.1` 两线
-        #    **不再用 JarJar 内嵌本库** —— 玩家必须单独安装对应平台 jar;`neoforge-26.1.2` /
-        #    `fabric-1.20.1` 两线仍内嵌(待后续批次迁移)。旧政策「请勿单独安装」对前两线已作废。
-        #    ⇒ jar 的**唯一分发渠道** = CurseForge(项目 1755415);
-        #    ⛔ 2026-10-23 用户裁决:Modrinth 发布链路已**永久移除**(上游不给过审),不要再加回来;
-        #    GitHub Release 保持 source-only(避免同一产物出现第二个事实源),并继续**删除任何 jar
-        #    附件**(自愈:历史遗留或误传都能被清掉,重复执行幂等)。
-        # 发布 Release 的两种来源(均在**同一个 job 内**完成):
-        #   ① main 分支 push:用上一步新建/已存在的 tag;
-        #   ② ref 本身就是 tag(tag push,或对 tag 手动 workflow_dispatch 补发):直接用 GITHUB_REF 的 tag。
-        # ⚠️ 不能依赖「tag push 再触发一次本 workflow」:由 GITHUB_TOKEN 推送的 tag **不会**触发
-        # workflow(消费方 astral_dice 踩过同一个坑,故同样改为同 job 内发布)。
-        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.tag.outputs.tag != '')
+      - name: Create or update source-only GitHub Release
+        if: |
+          steps.tag.outputs.release == '1' ||
+          (startsWith(github.ref, 'refs/tags/') &&
+           ((github.event_name == 'push' && steps.version.outputs.channel == 'release') ||
+            (github.event_name == 'workflow_dispatch' && inputs.release_apply)))
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.version }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            TAG="${GITHUB_REF#refs/tags/}"
-          else
-            TAG="${{ steps.tag.outputs.tag }}"
-          fi
-          echo "publishing release for tag: $TAG"
-          BUILT="${{ steps.version.outputs.version }}"
-          # 说明正文写进临时文件后用 --notes-file 传入(与消费方同一做法)
+          set -euo pipefail
           NOTES_FILE="$RUNNER_TEMP/starengine-lib-release-notes-$TAG.md"
           {
             printf '## StarEngine %s\n\n' "$TAG"
-            printf '构建版本 / build version: `%s`\n\n' "$BUILT"
-            printf '> ⚠️ **本仓库不分发 jar —— 此处只有上方 GitHub 自动生成的源码归档。**\n'
-            printf '> This repository ships **no jars** — only the automatic source archives above.\n\n'
-            printf '**jar 下载请到 CurseForge(项目 `1755415`)。**\n\n'
-            printf 'Jars are published on **CurseForge (project `1755415`)**.\n\n'
-            printf '本库是 **Astral Dice(星之骰戏)** 的必需前置。**四平台自 2026-11-02 起全部改为独立外部前置、不再内嵌**\n'
-            printf '—— 请把与游戏版本/加载器匹配的那个 jar 与模组一起放进 `mods`:\n'
-            printf '%s\n' '- `starengine-neoforge-1.21.1-<版本>.jar` / `starengine-forge-1.20.1-<版本>.jar`'
-            printf '%s\n' '- `starengine-neoforge-26.1.2-<版本>.jar` / `starengine-fabric-1.20.1-<版本>.jar`'
-            printf '\n'
-            printf 'StarEngine is required by Astral Dice. **Since 2026-11-02 all four lines use it as a standalone external dependency (no longer embedded)** — install the jar matching your game version and loader next to the mod.\n\n'
-            printf '开发者接入(自行 `clone` + `./gradlew publishToMavenLocal`)见 README §4;兼容性契约见 README §6 —— 自 `1.0.0` 起,同一主版本号内不做破坏性更新。\n'
+            echo 'GitHub 提供源码。[下载 StarEngine](https://www.curseforge.com/projects/1755415) 时请选择与星之骰戏匹配的加载器和游戏版本。'
+            echo
+            echo 'Download the matching [StarEngine jar](https://www.curseforge.com/projects/1755415) for Forge 1.20.1, NeoForge 1.21.1 or NeoForge 26.1.2 and install it alongside Astral Dice.'
           } > "$NOTES_FILE"
-          echo "release notes: $(wc -c < "$NOTES_FILE") bytes"
+          is_pre=false
+          if [[ "$CHANNEL" != release ]]; then is_pre=true; fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "StarEngine $TAG" --notes-file "$NOTES_FILE"
-            # 自愈:清掉该 Release 上一切 jar 附件(历史遗留 / 误传都在此被删)。
-            gh release view "$TAG" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt" || true
+            gh release edit "$TAG" --prerelease="$is_pre" --title "StarEngine $TAG" --notes-file "$NOTES_FILE"
+            gh release view "$TAG" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt"
             while IFS= read -r name; do
-              if [[ -z "$name" ]]; then continue; fi
-              case "$name" in
-                *.jar)
-                  echo "removing jar asset (policy: source only): $name"
-                  gh release delete-asset "$TAG" "$name" --yes
-                  ;;
-                *)
-                  echo "keeping non-jar asset: $name"
-                  ;;
-              esac
+              if [[ "$name" == *.jar ]]; then
+                gh release delete-asset "$TAG" "$name" --yes
+              fi
             done < "$RUNNER_TEMP/assets.txt"
           else
-            # 注意:**不带任何附件** —— Release 因此只含源码归档。
-            gh release create "$TAG" \
-              --title "StarEngine $TAG" \
-              --notes-file "$NOTES_FILE" \
-              --latest
+            gh release create "$TAG" --verify-tag --prerelease="$is_pre" --title "StarEngine $TAG" --notes-file "$NOTES_FILE"
           fi
-      - name: Publish to CurseForge (upload API, runs in CI only)
-        # 触发面(刻意收窄,避免重复文件):
-        #   ① main 分支 push 且**本次新建了 tag** ⇒ 首发上传;
-        #   ② workflow_dispatch + cf_apply=true ⇒ 显式补传/重发;
-        #   ③ 其它情况(含 tag push 复用已存在 tag)⇒ 整步跳过 —— 上传 API 无查重,重跑必叠重复。
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.tag.outputs.created == '1') || github.event_name == 'workflow_dispatch'
+
+      - name: Publish selected StarEngine jars to CurseForge
+        if: steps.tag.outputs.created == '1' || (github.event_name == 'workflow_dispatch' && inputs.cf_apply && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')))
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          CF_ONLY_INPUT: ${{ inputs.cf_only }}
+          INPUT_LINES: ${{ inputs.cf_only }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          if [[ -z "${CURSEFORGE_TOKEN:-}" ]]; then
-            echo "::error::CURSEFORGE_TOKEN secret 未配置 —— 库 jar 必须发布到 CurseForge(项目 1755415),拒绝静默跳过。"
-            exit 1
-          fi
-          BASE="${{ steps.version.outputs.base }}"
-          VERSION="${{ steps.version.outputs.version }}"
-          ONLY="$(printf '%s' "${CF_ONLY_INPUT:-}" | tr -d '[:space:]')"
-          echo "CF_PUBLISH: base=$BASE version=$VERSION event=${{ github.event_name }} cf_only='$ONLY'"
-          LINES=(neoforge-1.21.1 forge-1.20.1 neoforge-26.1.2 fabric-1.20.1 fabric-1.21.1)
-          if [[ -n "$ONLY" ]]; then
-            IFS=',' read -r -a REQUESTED <<< "$ONLY"
-            for LINE in "${REQUESTED[@]}"; do
-              if [[ " ${LINES[*]} " != *" $LINE "* ]]; then
-                echo "::error::cf_only 包含未知构建线：$LINE"
-                exit 1
-              fi
-            done
-          fi
-          JARS=()
-          for LINE in "${LINES[@]}"; do
-            if [[ -n "$ONLY" && ",$ONLY," != *",$LINE,"* ]]; then
-              continue
-            fi
-            JAR="$LINE/build/libs/starengine-$LINE-$BASE.jar"
-            if [[ ! -f "$JAR" ]]; then
-              echo "::error::缺少构建产物 $JAR"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if ! tag_commit=$(git rev-parse --verify "refs/tags/$VERSION^{commit}") || [[ "$tag_commit" != "$(git rev-parse HEAD)" ]]; then
+              echo "::error::Select the release tag matching the source commit before retrying"
               exit 1
             fi
-            JARS+=("--jar" "$JAR")
-          done
-          if [[ "${#JARS[@]}" -eq 0 ]]; then
-            echo "::error::cf_only 已指定，但未匹配到任何构建线：$ONLY"
-            exit 1
           fi
-          # releaseType 由版本号自动派生(-alpha/-beta/-rc/-pre,无后缀=release)。两条 Fabric 线的 Fabric API 依赖由发布配置提供。
-          # 手动 dispatch 且未勾 cf_apply ⇒ 只做 dry-run:验证接线(secret/产物路径/解析)而不产生重复文件。
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ github.event.inputs.cf_apply }}" != "true" ]]; then
-            echo "CF_DRY_RUN: workflow_dispatch 未勾 cf_apply ⇒ 只规划,不上传"
-            python3 tools/curseforge_upload.py push --dry-run "${JARS[@]}"
-          else
-            python3 tools/curseforge_upload.py push --apply "${JARS[@]}"
-          fi
+          python3 tools/curseforge_upload.py --apply --tag "$VERSION" --only="$INPUT_LINES"

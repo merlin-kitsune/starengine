@@ -1,6 +1,6 @@
 {
   "files": {
-    "MCLIB_NOTICE.txt": "11aea507a268e5e76891f5a90cfd8088898240bdf19b23429ed3ce8a9c99c2b3",
+    "MCLIB_NOTICE.txt": "9ff2897c99ba7db01323b8a4f33215d2179580ce40a4954573e740e06d327f16",
     "mclib/java/com/merlinkitsune/starengine/mclib/Library.java": "2eee6cf1adb83ef3ff9beb586ee6e95bd71186e0be5f8f0b7b57f52ea52e5fd2",
     "mclib/java/com/merlinkitsune/starengine/mclib/math/Constant.java": "ca3324e80dbf154ed1ce54541edd392ebc950ded2e7374cf41873acd4d8ded9a",
     "mclib/java/com/merlinkitsune/starengine/mclib/math/Group.java": "860ff40a20d8b3fe695b1623dcfdcb3ae8721a22e0fed2c22d2d2161ab9d07b4",
@@ -56,5 +56,5 @@
   "profile": "mclib",
   "resources": [],
   "source_root": "D:/MCProject/temp_gk/mclib-src-work/out",
-  "tree_sha256": "d4aea55e8e6e18f659adacbd6e777f0c4eb7627ab44c65fd5d6b269175cccad4"
+  "tree_sha256": "bd0ee239b6b503580d22f95ab63fae7aead77fbcac74c5c2f05540976517b2e2"
 }

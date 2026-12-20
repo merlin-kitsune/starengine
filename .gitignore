@@ -30,21 +30,18 @@ run/
 repo/
 **/src/generated/**/.cache/
 
+### 本地凭据
+.curseforge/
+
 ### 本地工具/分析产物 ###
 docs/
-tools/
+/tools/*
+!/tools/curseforge.json
+!/tools/curseforge_upload.py
+!/tools/test_curseforge_upload.py
 temp/
 .workbuddy/
 build*/
-
-# CurseForge 凭据/缓存(上传脚本本地用;CI 走 secret)
-.curseforge/
-
-# CI 必须随仓提供:CurseForge 上传脚本 + 项目绑定(其余 tools/ 仍是本地脚本,不入库)
-!tools/
-tools/*
-!tools/curseforge.json
-!tools/curseforge_upload.py
 
 # 本地取证/脚本草稿（不入库）
 work/

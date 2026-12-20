@@ -17,7 +17,7 @@ import java.util.function.Consumer;
  * <p>监听器容器是 {@link CopyOnWriteArrayList}：{@link #register(Object)} 与
  * {@link #post(Consumer)} 可以并发（在回调期间注册是安全的），代价是注册 O(n)、遍历 O(1)。
  *
- * <p>本类型不依赖 Minecraft，五个平台子项目共用。
+ * <p>本类型不依赖 Minecraft，三个平台子项目共用。
  *
  * @param <T> 监听器类型
  */

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * 一次法伤（远程 / 魔法伤害）结算的**只读**视图（B2 战斗注册口）。
+ * 本模组魔法伤害结算的只读视图。
  *
  * <p>内部上下文 {@code combat.SpellDamageContext} 挂着 {@code LivingIncomingDamageEvent} 与
  * curios 查询，属于各加载器线自备类型；门面只交付本记录里的值，附属不能直接改事件。

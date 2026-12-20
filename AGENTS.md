@@ -17,12 +17,14 @@
 
 ## 1. 版本号递增约定（每提交一版）— 必须遵守（2026-09-29 用户裁决）
 
+主线按用户指定的发布版本同步三线。pre 和 rc 默认仅在本地构建、提交和校验，未经明确指令不推送、不打标签、不发布或上传 CurseForge。发布顺序为 StarEngine 在前，Astral Dice 在后。
+
 **`next` 分支每提交一次，`lib_version` 与 `mod_version` 的 SNAPSHOT 号 +1 —— 含只动文档 / CI / 约定的提交，不设例外。**
-（消费方 `multi-dev-next` 同规则，见其 `AGENTS.md` 同名节；两侧各自独立计数。）
+Astral Dice 的 `multi-dev-next` 另按消费方约定计数。两个仓库独立维护版本号。
 
 - **真值字段**（三平台 `gradle.properties`，**两个字段必须同号同步 +1**，三平台**永远同号**）：
-  - `lib_version=2.0.0-SNAPSHOT.<M>`
-  - `mod_version=2.0.0-SNAPSHOT.<M>+<neoforge_1.21.1|forge_1.20.1|neoforge_26.1.2>`
+  - `lib_version=<年份>.<季度>-SNAPSHOT.<序号>`
+  - `mod_version=<lib_version>+<平台后缀>`，三线后缀为 `forge_1.20.1`、`neoforge_1.21.1`、`neoforge_26.1.2`。
 - **消费方读取点**：`build.gradle` 的 `version = lib_version`（三平台各一份）与 CI 的
   `VERSION=$(grep '^lib_version=' neoforge-1.21.1/gradle.properties | cut -d'=' -f2)`
   ⇒ **只改上述两个字段，别动其它**；`mod_version` 只进产物名。
@@ -30,19 +32,15 @@
   正确顺序 = **改两个字段 → 两份 CHANGELOG 段头同步 → `build` → `publishToMavenLocal` → 提交**。
 - **CHANGELOG 段头同批改**：两份 CHANGELOG 顶部的 `## 未发布（<版本号>）` / `## Unreleased (<版本号>)` 必须等于 bump 后的 `lib_version`。
   本约定属**工程口径**，**不写条目**（只改段头标题）。
-- ⚠️ **为什么必须 bump**：本库版本**不以 `-SNAPSHOT` 结尾**（`2.0.0-SNAPSHOT.3` 是「已定版」形态）⇒ Gradle **不把它当 changing module**：
-  不 bump 时消费方会一直命中 `mavenLocal` 里的旧 jar（还得 `--refresh-dependencies`）⇒ **改库必 bump + `publishToMavenLocal`**。
-  同版本号会**就地覆盖**旧件，旧件漏网即隐性 `NoSuchMethodError`。
+每个快照的 Maven 坐标唯一。消费方按固定版本解析依赖，重用同一版本会让本地缓存与实际代码不一致。
 
 ## 2. 与消费方的契约（改库前必读）
 
 - 消费方三线（`neoforge-1.21.1` / `forge-1.20.1` / `neoforge-26.1.2`）用 `starengine_version` **硬 pin** 本库版本；
   具体 `versionRange` 写法以**消费方 `AGENTS.md` 与三线 `gradle.properties`** 为准（本文件不重述平台差异）。
-- 本库经 **JarJar 内嵌**进消费方产物 ⇒ 改库后消费方**必须重跑构建与部署**，否则留旧内嵌件。
-- 库 bump 是**跨仓库同一批义务**：消费方须在同一次提交里同步 ① `starengine_version` pin、
-  ② `.github/workflows/build.yml` 的库 checkout `ref`（钉到**携带新版本的本库 commit sha**）、③ 三线重新构建部署。
-- 消费方 CI 会先 checkout 本库并 `publishToMavenLocal` 再构建自己 ⇒ 两边版本必须 lockstep；
-  **本库未 `push` 时 CI 必然断在该 checkout**（本地 sha 对远端不可达）。
+- StarEngine 是独立的必需前置库。主模组和库的 JAR 必须匹配加载器、游戏版本和依赖区间。
+- 库升版时，同批更新消费方的 `starengine_version` 和 CI 检出库的提交 SHA，重建三线并在开发工作树归集成对产物。
+- 消费方 CI 检出指定提交并执行 `publishToMavenLocal`。远程构建前需核对该提交可访问。
 
 ## 3. 变更记录（CHANGELOG）— 必须遵守
 

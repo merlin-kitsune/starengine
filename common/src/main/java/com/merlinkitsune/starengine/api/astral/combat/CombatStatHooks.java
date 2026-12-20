@@ -12,8 +12,6 @@ import org.slf4j.LoggerFactory;
 /**
  * 骰战属性钩子注册表：按「属性 × 阶段」分组，优先级从大到小执行。
  *
- * <p>只有安装了战斗接线的加载器线（NeoForge 1.21.1 / Forge 1.20.1）才接受注册；
- * 其余线可以编译，但 {@link #register} 会抛 {@link IllegalStateException}。
  * 注册与执行都可能跨线程发生，内部用注册表锁保护快照。
  */
 public final class CombatStatHooks {
@@ -21,7 +19,6 @@ public final class CombatStatHooks {
     private static final Logger LOGGER = LoggerFactory.getLogger(CombatStatHooks.class);
     private static final Map<CombatStat, Map<CombatStatStage, List<Entry>>> ENTRIES =
             new EnumMap<>(CombatStat.class);
-    private static volatile boolean installed;
 
     static {
         for (CombatStat stat : CombatStat.values()) {
@@ -36,26 +33,11 @@ public final class CombatStatHooks {
     private CombatStatHooks() {
     }
 
-    /** 标记本线已接线；可重复调用。 */
-    public static void install() {
-        installed = true;
-    }
-
-    /** 本线是否已接线。 */
-    public static boolean isInstalled() {
-        return installed;
-    }
-
-    /** 注册一个属性钩子；未接线时抛异常，避免静默无效。 */
     public static CombatStatHandle register(CombatStat stat, CombatStatStage stage, int priority,
                                             CombatStatHook hook) {
         Objects.requireNonNull(stat, "stat");
         Objects.requireNonNull(stage, "stage");
         Objects.requireNonNull(hook, "hook");
-        if (!installed) {
-            throw new IllegalStateException(
-                    "Combat stat hooks are not installed on this loader line (only NeoForge 1.21.1 / Forge 1.20.1).");
-        }
         Entry entry = new Entry(priority, hook);
         synchronized (ENTRIES) {
             List<Entry> list = ENTRIES.get(stat).get(stage);
@@ -70,9 +52,9 @@ public final class CombatStatHooks {
         });
     }
 
-    /** 按阶段链式执行钩子；未接线或显示用途时原样返回。 */
+    /** 按阶段链式执行钩子；显示用途时原样返回。 */
     public static double apply(CombatStatContext context, CombatStat stat, CombatStatStage stage, double value) {
-        if (!installed || context == null || context.display()) {
+        if (context == null || context.display()) {
             return value;
         }
         List<Entry> snapshot;

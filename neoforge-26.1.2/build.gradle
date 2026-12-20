@@ -36,6 +36,8 @@ sourceSets.main.java.srcDirs += [
         project.file('../vendored/26.1.2/neoforge/java'),
 ]
 sourceSets.main.resources.srcDir(project.file('../vendored/26.1.2/resources'))
+// src/main/resources/GECKOLIB_LICENSE 来自 GeckoLib 5.5.3 上游根目录。
+// https://github.com/bernie-g/geckolib/blob/1f10ad02f5f7cbcdffe549368ec78fc3e30908bf/LICENSE
 // 注:此处曾有一条 `sourceSets.main.java.exclude 'com/merlinkitsune/starengine/event/AstralEventType.java'`
 //    —— 26.1 起 net.minecraft.resources.ResourceLocation 已改名为 Identifier,而该 record 的组件类型
 //    直接用旧名、Java 又无类型别名可言,故当时只能把该文件排除在 26.1.2 编译之外(三线唯一无法同源者)。
@@ -45,7 +47,7 @@ sourceSets.main.resources.srcDir(project.file('../vendored/26.1.2/resources'))
 repositories {
     mavenCentral()
     maven { url = uri('https://maven.neoforged.net/releases') }
-    // Mixin 注解类：26.1.2 的 NeoForge 运行时自带的是 Fabric 分支 sponge-mixin，
+    // Mixin 注解类：NeoForge 26.1.2 运行时自带 sponge-mixin，
     // 编译期只需要注解类（与消费方 neoforge-26.1.2/build.gradle 同一坐标）。
     maven { url = uri('https://maven.fabricmc.net/') }
 }
@@ -122,16 +124,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// === 编译产物部署（`pushToPack` 已于 2026-09-24 移除）===
-// 本库曾是消费方 astral_dice 的**外置**必需前置，故 `build` 会经 `pushToPack` 把库 jar 推进三个
-// 整合包的 mods 目录。自消费方改为 **JarJar 内嵌**本库后，整合包里**不应**再出现独立库 jar：
-// FML 的 JarInJar 选择器按 **modId** 识别同源件，顶层 mod 列表里若已有同名 mod，内嵌副本会被丢弃
-// （独立 jar 版本更旧时反而会**盖掉**内嵌版 ⇒ NoSuchMethodError / NoClassDefFoundError）。
-// ⇒ 已移除该任务，连同只服务于它的 `packModsDir` / `packPushBranches` / `forcePackPush` /
-//   `dotGitEntry` / `jarArchiveProvider`；`build` 不再读写任何整合包目录。
-// ⚠️ 2026-10-01 政策：**本仓不提供任何 jar 下载**（Release 只含源码归档，CI 也不上传构建产物）
-// ⇒ 需要独立 jar 做 A/B 时请自行从源码构建（`gradlew build`，产物在 <平台>/build/libs/），
-//   **不要**恢复自动推送，也不要试图从本仓下载。
+// pushToRootBuild 将独立前置库归集到本工作树的 build/libs，整合包目录保持不变。
 
 idea {
     module {

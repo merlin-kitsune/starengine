@@ -15,7 +15,7 @@ import java.util.Optional;
  *       用来把「显式设成 null」与「没人动过」区分开。</li>
  * </ul>
  *
- * <p>本类型不依赖 Minecraft，五个平台子项目共用。
+ * <p>本类型不依赖 Minecraft，三个平台子项目共用。
  *
  * @param <T> 值类型
  */

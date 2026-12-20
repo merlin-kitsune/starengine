@@ -10,7 +10,6 @@ import java.util.Set;
 /**
  * 一条事件的注册项(元数据 + 触发器 + 效果 + 计时器)。
  *
- * <p>2026-10-10 事件体系重写:事件从「散在各立牌里的 switch 分支」提升为<b>可注册的数据</b>。
  * 字段口径见 {@code docs/specs/event-system-rewrite.md}。
  *
  * @param id                    事件 id(astral_dice:<ascii_snake_case>)
@@ -48,7 +47,7 @@ public record AstralEvent(
         return this.triggers.contains(trigger);
     }
 
-    /** 是否登记计时器(本轮正式事件全为 false;仅临时测试事件为 true)。 */
+    /** 是否登记事件计时器。 */
     public boolean timed() {
         return this.defaultDurationTicks > 0;
     }

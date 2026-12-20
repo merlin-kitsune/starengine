@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * 「选卡界面」允许放入的卡牌类型（用户裁决 2026-10-17）。
+ * 「选卡界面」允许放入的卡牌类型。
  *
  * <p>判定口径 = 具体物品标签（{@code data/astral_dice/tags/item/combat_cards.json} /
  * {@code effect_cards.json}，见 由主模组实现的物品标签判定）：
@@ -40,8 +40,6 @@ public enum CardChoiceType {
     /**
      * 标题 lang 键（**变长下限**）：{@code minSlots < slotCount} 时用
      * `..._variable_<type>`（「选择 1~3 张」），否则回落 {@link #titleKey(int)}。
-     *
-     * <p>2026-11-08 新增：少主立牌「强者怜悯」是「1~3 张任选」，标题不能写成「选择三张」。
      */
     public String titleKey(int slotCount, int minSlots) {
         if (minSlots < slotCount) {

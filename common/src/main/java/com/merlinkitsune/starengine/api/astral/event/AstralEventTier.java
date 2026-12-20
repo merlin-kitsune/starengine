@@ -3,7 +3,7 @@ package com.merlinkitsune.starengine.api.astral.event;
 /**
  * 事件阶级。当前仅「秘密侦探专属」的 {@code investigation_stage} 事件使用。
  *
- * <p>2026-10-10 用户裁决:击杀「隐匿调查」目标 ⇒ 触发该事件并<b>提升一个阶级</b>;其它任何触发方式
+ * <p>击杀「隐匿调查」目标 ⇒ 触发该事件并<b>提升一个阶级</b>;其它任何触发方式
  * 只能触发<b>当前阶级</b>。阶级值沿用 {@code ModAttachments.getInvestigationStage}(0..4),卸下秘密侦探立牌清零。
  * 一条事件关联 <b>4 张图标</b>(调查阶段1/2/3 + 真相揭露),按阶级切换。
  */

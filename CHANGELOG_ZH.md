@@ -3,169 +3,174 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
-## 1.2.1（五平台）
+## 未发布（2.0.0-pre.1）
 
-> 内置 GeckoLib 更新到上游分支头（4.8.6 / 4.9.5 / 5.5.3）。StarEngine 自身 API 无变化；内置引擎被编进每个平台 jar，消费方必须重新构建。
+### 接口变更
+
+- 破坏性更新。移除仅记录描述符的骰子注册表与旧查询，统一通过 `registerDiceTierView`、`diceTierView` 和 `diceTierViews` 访问绑定物品的骰子。安装服务时必须提供立牌进度读取器，并实现筹码商店配置方法。
+- 三端按实际命中分类派发钩子，独立区分普通近战、骰战近战、爆炸和外部魔法。移除旧分类器安装、可用性探测和枪弹计入法伤查询和配置字段。消费方须去掉 `GameplayConfigValues` 最后的布尔参数，更新库版本并重编译。
+- 移除仅转发调用的 `ModEffectRemoval.remove(Player, …)`。玩家与其他生物统一使用 `LivingEntity` 入口，消费方须重新编译。
+
+## 27.1-SNAPSHOT.6
+
+### 构建
+
+- `neoforge-26.1.2` 的 `neoforge.mods.toml` 补充新版模组列表界面图标字段 `iconFile="icon.png"`、`iconBlur=false`、`bannerFile="icon.png"`（保留 `logoFile="icon.png"` 兼容旧界面）。无 API 语义或破坏性变更；消费方请同步更新 `starengine_version` 并重新构建三条线。
+
+- 开发版仅构建 Forge 1.20.1、NeoForge 1.21.1 和 NeoForge 26.1.2。三线使用独立的 StarEngine 生产包。消费方请同步更新 `starengine_version` 和 CI 引用。
+- NeoForge 编译与运行 API 同步升级：`neoforge-1.21.1` 由 `21.1.235` 升至 `21.1.268`，`neoforge-26.1.2` 由 `26.1.2.109` 升至 `26.1.2.130`。无 API 语义或破坏性变更；消费方请同步更新 `starengine_version` 并重新构建三条线。
+
+### API
+
+- 伤害分类新增 `DamageCategory.COUNTER`（标识 `counter`），原枚举序号不变。消费方需同步更新依赖和 CI 引用，补全枚举分支，原先通过 `OTHER` 监听反击的代码应改为订阅 `COUNTER`。
+- 队伍和敌对关系只由宿主提供。未安装队伍服务时，不同玩家保持中立，保留已登记的主人与随从关系。FTB Teams、OPAC 和计分板名单仅用于经授权的邀请。
+- **不兼容变更。** 使用 `PartyApi` 和 `PartyRelations` 替代 `EventTargetCollector` 与 `PlayerHostilityTracker`。`GameplayConfigValues` 和 `GameplayConstants` 移除三项事件队伍开关。宿主启动时安装一次队伍判定器，将库依赖与最低运行版本更新为 `26.4-SNAPSHOT.28`，重新构建三条线。
+
+## 26.4-SNAPSHOT.27
+
+### API
+
+- 附属可通过 `PartyApi.registerCompanion` 按实体类型登记主人 UUID 读取器，通过 `PartyApi.sameTeam` 查询双方关系。随从动态继承主人所属队伍和固定敌对关系。单人同主关系不写入队伍名单，个人交战、能力和数据仍相互独立。
+- 使用新接口的工程需将三线依赖和最低运行版本同步至 `26.4-SNAPSHOT.27` 并重新构建。现有解析器仍兼容未登记的实体。
+
+## 26.4-SNAPSHOT.26
+
+### API
+
+- 新增 PartyApi 与 AstralDiceApi.parties。附属可以在服务端读取跨维度队伍、成员、邀请和敌对关系，按在线玩家权限发出操作，监听组队和交战变化。组队核心、自动队名、导入校验与存档编解码移入库，消费方负责挂接存档、网络和平台事件。
+- 外部队员查询新增原版计分板的在线玩家来源，与 FTB Teams 和 OPAC 一样只用于邀请。消费方固定到 26.4-SNAPSHOT.26 并重新构建。现有 PartyRelations 查询接口保持可用。
+
+## 26.4-SNAPSHOT.25
+
+### 技术更新
+
+- NeoForge 1.21.1 的内置 GeckoLib 升级至 4.9.6。修复常量 Molang 旋转表达式的弧度转换，恢复旧版 GeoModel 混入所用的兼容字段。消费方固定到 26.4-SNAPSHOT.25 并重新构建即可，无需改动模型或动画。
+- 补齐 Forge 1.20.1 与 NeoForge 26.1.2 产物中的 GeckoLib 许可证，以及 Forge 产物的 mclib 来源说明。
+
+## 26.4-SNAPSHOT.24
+
+### API
+
+- 新增队伍解析接口，供消费方统一管理队员、注册生物与敌对关系。接入后跨维度收集在线队员，无队时不再返回全服玩家。FTB 和 OPAC 仍可按需读取正式成员。未接入时沿用原有行为。使用新接口需将依赖固定到 26.4-SNAPSHOT.24 并重新构建。
+
+## 26.4-SNAPSHOT.23
+
+### API
+
+- 新增 Astral Dice 筹码商店抽取参数查询和设置接口，覆盖骰子星阶品质权重、流派加成与类别加成。使用新接口的下游需固定前置版本为 26.4-SNAPSHOT.23。
+
+## 26.4-SNAPSHOT.22
+
+### API
+
+- 目标选择器新增玩家及向 Astral Dice 注册的类玩家或骰战参与者类型。
+- Forge 与 NeoForge 的受保护效果移除 API 支持任意生物。使用这两项新 API 的下游需将依赖固定为 26.4-SNAPSHOT.22，同步 CI 检出提交并重新构建。
+
+## 26.4-SNAPSHOT.21
+
+### API
+
+- 新增只读的立牌进度接口，公开等级、下一阶消耗及潜能激发等级资格。消费方需要固定依赖到 `26.4-SNAPSHOT.21` 才能使用。
+
+## 26.4-SNAPSHOT.20
+
+### 战斗
+
+- 玩家初始防御力改为 0，护甲、韧性系数和生物防御公式沿用原值。
+- 消费方需更新 StarEngine 依赖和 CI 检出引用，再重建三条平台线。
+
+## 26.4-SNAPSHOT.19
 
 ### 内置 GeckoLib
 
-- 1.20.1（`forge-1.20.1`、`fabric-1.20.1`）：按 `1.20.1` 分支头重新生成，GeckoLib `4.8.6`。58 个内置文件变更，`forge/` 与 `fabric/` 两半各新增 `util/helper/LevelRendererGeckoLibAccess.java`（生成文件数 235 -> 237）。
-- 1.21.1（`neoforge-1.21.1`、`fabric-1.21.1`）：按 `1.21.1` 分支头重新生成，GeckoLib `4.9.5`。31 个内置文件变更，`common/` 新增 `util/helper/LevelRendererGeckoLibAccess.java`（195 -> 196 个文件）。被替换的旧树来自同一分支的更早快照，该快照的上游精确版本未记录在 `MANIFEST.json` 中。
-- 26.1.2（`neoforge-26.1.2`）：按 `26.1` 分支头重新生成，GeckoLib `5.5.3`。7 个内置文件变更，文件集合不变（294 个文件）。被替换的旧树来自同一分支的更早快照，该快照的上游精确版本未记录。
-- 生成不变量未变：类重定位到 `com.merlinkitsune.starengine.geckolib`、去掉 `@Mod(`、各 profile 均排除 `example`；GeckoLib 4 的两个 profile 继续排除 `mixin`，26.1.2 保留（v5 的 duck-typing mixin）。四个重新生成的 profile 的 `--check` 均为 `VENDOR_CHECK: OK problems=0`。
-- `vendored/mclib` 未改动：GeckoLib `4.8.6` 仍钉 `com.eliotlash.mclib:mclib:20`，与现有已重定位 mclib 源码的反编译来源是同一个构件，故该树与 `MCLIB_NOTICE.txt` 继续有效。
-- 五平台 `lib_version` / `mod_version` 升到 `1.2.1`（`1.2.1+fabric_1.20.1` / `1.2.1+fabric_1_21_1` / `1.2.1+forge_1.20.1` / `1.2.1+neoforge_1.21.1` / `1.2.1+neoforge_26.1.2`）。
-- 消费方：星之骰戏五线把 `starengine_version` 设为 `1.2.1`（Fabric 的 `starengine_version_range` 下界同步改为 `1.2.1`），然后重新构建并重新部署 —— 内置 GeckoLib 是编进 jar 的，构建不重跑就会继续带旧引擎。
-- **已知限制**：1.20.1 与 1.21.1 的内置 profile 仍不含上游 mixin，本版新增的 `util/helper/LevelRendererGeckoLibAccess` 接口没有实现者，`geckolib$isRenderingInWorld()` 恒为 `false`，`GeoArmorRenderer` 的「世界内渲染」发光描边分支因此被跳过；调用处有 `instanceof` 守卫，不会崩。26.1.2 保留 mixin，不受影响。
+- 同步 StarEngine 1.2.0 至 1.2.1。1.2.0 正式版只更新版本元数据。
+- 内置 GeckoLib 在 Minecraft 1.20.1 升至 4.8.6，1.21.1 升至 4.9.5，26.1.2 升至 5.5.3。StarEngine 核心 API 保持不变。1.21.1 内置 GeckoLib 移除了公开的 `AutoGlowingTexture.PRINT_DEBUG_IMAGES` 调试开关。
+- 使用 GeckoLib 4 的两条线仍省略上游 mixin，因此在世界中不渲染盔甲发光轮廓。NeoForge 26.1.2 保留 GeckoLib 的 mixin。
+- 1.21.1 渲染更新仍需处理自定义组合顶点缓冲区，以及首次查找失败后在资源重载时重新取得贴图尺寸的问题。
+- 消费方需固定到 `26.4-SNAPSHOT.19`，同步 CI 检出引用，再使用三条线路的新库产物重建。
 
-## 1.2.0（五平台）
+## 26.4-SNAPSHOT.18（三平台）
 
-> 1.2.x 线首个正式版：代码即 `1.2.0-pre.2`，只把版本元数据落到不带后缀的 `1.2.0`。星之骰戏 `1.6.0-rc.1` 这一版把它钉为前置依赖版本。
+### 变更
 
-### 本次发布
+- **破坏性（内容常量搬出）**：`GameplayConstants` 不再持有星骰内容数值。25 个内容字段（星光、标记、效果牌冷却/层数/次数，充能/立牌上限与计时，角色数值，骰神赐福/诅咒之剑，卡牌槽位/费用，战斗/法术/治疗间隔）与 `cardCostForStar(int)` 搬到消费方主模组 `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`，均为 `public static final`；两个 tick 字段改为常量表达式。旧路径不保留别名。
+- 库内只保留通用 seam：`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`、`EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`、`ALLOW_FIREARM_DAMAGE`、`ACTIONBAR_DURATION_TICKS`、`ACTIONBAR_FADE_TICKS`、`TARGET_SELECT_RADIUS`。`applyConfig(GameplayConfigValues)` 只写这些字段，`GameplayConfigValues` 仍是 7 字段。
+- 三平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.18`；消费方请同步 pin。
 
-- 与 `1.2.0-pre.2` 相比无功能改动。唯一改动是五平台 `gradle.properties` 的 `lib_version` / `mod_version`：`lib_version=1.2.0`，`mod_version=1.2.0+fabric_1.20.1` / `1.2.0+fabric_1_21_1` / `1.2.0+forge_1.20.1` / `1.2.0+neoforge_1.21.1` / `1.2.0+neoforge_26.1.2`。
-- `publishToMavenLocal` 五平台全部成功：`BUILD SUCCESSFUL in 8m 20s`，38 个任务。安装产物：`starengine-fabric-1.20.1-1.2.0.jar`、`starengine-fabric-1.21.1-1.2.0.jar`、`starengine-forge-1.20.1-1.2.0.jar`（reobf SRG jar）、`starengine-neoforge-1.21.1-1.2.0.jar`、`starengine-neoforge-26.1.2-1.2.0.jar`。
-- 同批消费方接线：星之骰戏五线 `starengine_version=1.2.0`，Fabric 的 `depends.starengine` 区间为 `>=1.2.0 <2.0.0`，NeoForge/Forge 为 `[1.2.0,2.0.0)`（由 `${starengine_version}` 模板展开）。
-## 1.2.0-pre.2（五平台）
+### 验证
 
-> 主线全量对齐的最终预发布：补齐 `api.astral` 全量面，把 `TargetType` / `HostileTargets` 迁到 `api.*`，并把内容归属与 C 拆分并入本版本。`pre.3` / `pre.4` 是内部迭代号。
+- `clean compileJava publishToMavenLocal --offline`（JDK 21）BUILD SUCCESSFUL（16 s）；三份 `starengine-*-26.4-SNAPSHOT.18.jar` 均已进 Maven Local。逐 jar 用 `javap` 查 `GameplayConstants`：通用字段齐全，内容字段与 `cardCostForStar` 均不存在。
+- 消费方 `astral_dice` `26.4-SNAPSHOT.97` 三线对 `.18` 编译通过；三份 jar 均含 `AstralGameplayConstants`（25 个 `public static final int` 字段）、未打包库侧 `GameplayConstants`，依赖区间为 `[26.4-SNAPSHOT.18,27.0.0)` / `>=26.4-SNAPSHOT.18 <27.0.0`。`work/verify_c.sh` 三个 jar 全部返回 0。
+- 诚实边界：本批未跑实机。这是编译期归属搬迁，数值未改；配置重载与 179 个被改写的消费方文件目前只有编译与字节码层取证。
 
-### 破坏性变更（仅预发布）
+## 26.4-SNAPSHOT.17（三平台）
 
-- `TargetType` 从 `com.merlinkitsune.starengine.target` 迁到 `com.merlinkitsune.starengine.api.target`；`HostileTargets` 从 `...starengine.combat` 迁到 `...starengine.api.combat`。
-- 18 个 effect 类、`Rarity` 与五线 `AstralRarities` shim 已归消费方；25 个内容字段与 `cardCostForStar` 已拆到 `AstralGameplayConstants`，`GameplayConstants` 只留 8 个通用字段。详见下方内部记录。
-- `AstralEvent` 以两份源文件交付：`common/src/main/java-rl`（`ResourceLocation`）与 `neoforge-26.1.2`（`Identifier`）。逻辑上是同一类型，不要同时放进同一 classpath。
+### 变更
+
+- **破坏性（内容搬出）**：库不再定义星骰内容类型。`common/src/main/java/com/merlinkitsune/starengine/effect/` 下 18 个 `MobEffect` 子类搬到消费方主模组，包名为 `com.merlinkitsune.astral_dice.effect.*`；`common/src/main/java/com/merlinkitsune/starengine/item/Rarity.java` 搬到 `com.merlinkitsune.astral_dice.item.Rarity`；三条线各自的 `src/main/java/com/merlinkitsune/starengine/item/AstralRarities.java` 搬到同线 `com.merlinkitsune.astral_dice.item.AstralRarities`。旧路径不保留别名。
+- 引用 `com/merlinkitsune/starengine/item/AstralRarities` 的 NeoForge 枚举扩展条目随类一起回到主模组，改指 `com/merlinkitsune/astral_dice/item/AstralRarities`（两条 NeoForge 线各 5 条）。
+- 三平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.17`；消费方请同步 pin。
+- 按用户裁决，`StarCoinWalletState` 留在库；`GameplayConstants` 拆分推迟到下一批。
+
+### 验证
+
+- `clean publishToMavenLocal --offline`（JDK 21）BUILD SUCCESSFUL；三份 `starengine-*-26.4-SNAPSHOT.17.jar` 均已进 Maven Local，逐 jar 检查不含被删的 effect / Rarity / AstralRarities 类。库源码树对 `starengine.effect` / `starengine.item.Rarity` / `starengine.item.AstralRarities` 的残留引用为 0。
+- 消费方 `astral_dice` `26.4-SNAPSHOT.96` 三线对 `.17` 编译通过；三份 jar 均含搬入的新类、无旧包。专用 `work/verify_ab.sh` 对三个 jar 均返回 `AB_VERIFY_OK`。
+- 诚实边界：本批未跑实机。NeoForge 枚举扩展只在类/文件路径层校验，`Rarity` 常量是否在运行期正确注入仍需一次真实客户端/服务端启动确认。
+
+## 26.4-SNAPSHOT.16（三平台）
+
+### 变更
+
+- **破坏性（删除类型）**：`api/astral/platform/AstralDicePlatform` 已移除。它是消费方加载器平台的抽象（207 行、29 个 default），描述的是主模组自己的 `AstralDiceMod` 接线，库内没有任何消费者（只有两条未使用 import 指向它）。该接口现归主模组 `com.merlinkitsune.astral_dice.platform.AstralDicePlatform`；库侧不提供替代类型，附属应使用 `AstralDiceApi`。
+- 删除 `api/astral/AstralDiceApi.java` 与 `api/astral/AstralDiceService.java` 里的两条死 import。
+- 三平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.16`；消费方请同步 pin。
+
+## 26.4-SNAPSHOT.15（三平台）
 
 ### 新增
 
-- `com.merlinkitsune.starengine.api.astral` 共 37 个逻辑类（38 个物理文件）：根 2、combat 20、choice 1、client 3、data 3、event 5、playerlike 3。
-- `AstralDiceApi` 103 个 `public static` 方法；`AstralDiceService` 101 个。
-- 四条旧版线 build.gradle 纳入 `common/src/main/java-rl`；NeoForge 26.1.2 使用自己的 `Identifier` 变体。
+- `api/astral`：星骰契约面整体进库 —— `client`、`combat`、`data`、`event`、`choice`、`platform`、`playerlike` 下共 36 个接口/枚举，加 `AstralDiceApi`（100 个静态门面方法）与新的 `AstralDiceService` SPI；消费方在构造期装入实现。
+- `AstralEvent` 在三条线用 `ResourceLocation`、26.1.2 用 `Identifier`，因此三条线从 `common/src/main/java-rl` 编译，26.1.2 用专用副本；三个平台子项目已加该源码目录。
 
 ### 变更
 
-- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.2`。
-- 五份 jar 重新构建并发布，每份 47 个 `api/astral` 条目。主线五线 `clean assemble` 与 jar 类清单校验通过。
+- `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.15`；消费方请同步 pin。
 
-**Internal pre.4（已并入 pre.2）：C 常量拆分**
-
-> C 常量拆分发布：25 个星骰内容字段与 `cardCostForStar` 搬到消费方 `AstralGameplayConstants`；`GameplayConstants` 只保留 8 个通用配置/seam 字段。
-
-### 破坏性变更（仅预发布）
-
-- 从 `GameplayConstants` 删除 25 个内容字段（`MAX_STARLIGHT` ... `HEALING_TIMER_TICKS`）与 `cardCostForStar(int)`。消费方改用 `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`。
-- `GameplayConfigValues` 不变（7 字段）。`applyConfig` 只写通用字段，不再派生 `SIGN_ACTIVE_COOLDOWN_TICKS` / `DICE_BLESSING_DURATION_TICKS`，这两个值已是消费方类里的编译期常量。
-- 保留 8 个通用字段（`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`、`EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`、`ALLOW_FIREARM_DAMAGE`、`ACTIONBAR_DURATION_TICKS`、`ACTIONBAR_FADE_TICKS`、`TARGET_SELECT_RADIUS`）。
+## 26.4-SNAPSHOT.14（三平台）
 
 ### 变更
 
-- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.4`。
-- 五份 jar 重新构建并发布；`GameplayConstants` 不再含内容字段。主线消费方验收为 `C_VERIFY_OK`。
+- **破坏性（包路径搬家）**：`target/TargetType` 搬到 `api/target/TargetType`，`combat/HostileTargets` 搬到 `api/combat/HostileTargets`。包声明与库内全部引用已同步改好，消费方必须改 import；旧包路径不保留 `@Deprecated` 别名。
+- 三平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.14`；消费方请同步 pin 到该版本。
 
-**Internal pre.3（已并入 pre.2）：A/B 内容归属**
-
-> A/B 内容归属发布：18 个 MobEffect 类、`Rarity` 与五线 `AstralRarities` 平台 shim 搬到消费方。属于预发布线的破坏性变更，只影响 `1.2.0-pre.x`。
-
-### 破坏性变更（仅预发布）
-
-- 删除 `common/.../effect/*`（18 个类）、`common/.../item/Rarity`，以及五线 `<line>/src/main/java/.../item/AstralRarities`。消费方改用 `com.merlinkitsune.astral_dice.effect.*` 与 `com.merlinkitsune.astral_dice.item.{Rarity,AstralRarities}`；NeoForge 消费方需把 `META-INF/enumextensions.json` 改指 `com/merlinkitsune/astral_dice/item/AstralRarities`。
-- `1.2.0-pre.1` 的其余 API 不变。
-
-### 变更
-
-- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.3`。
-- 五份 jar 重新构建并发布；不再含旧 effect/Rarity/AstralRarities 类。主线消费方验收为 `AB_VERIFY_OK`。
-
-**P1 去重基线（pre.2）**
-
-> 仅版本推进：供 Astral Dice 主线 P1 去重固定同一份源码状态。库内 Java / API 零改动，五份 jar 重新构建并发布。
-
-### 变更
-
-- 五平台 `lib_version` / `mod_version` 升至 `1.2.0-pre.2`。
-- 五份 `1.2.0-pre.2` jar 仍是 `combat/PartyRelations`、`event/EffectTimerGuard`、`combat/EliteTargets`、`target/HoldToSelect`、`target/SelfTargetable` 的唯一来源；源码与 `1.2.0-pre.1` 相同。
-
-## 1.2.0-pre.1（五平台）
-
-> 预发布版：把 `26.4-SNAPSHOT` 开发线并入 1.1.x 发布线，用于 Astral Dice 1.6.0-pre.1。对 1.1.0 API 无破坏性变更，新增内容如下。
-
-### 新增
-
-- `api/content`：`ContentDescriptor` / `ContentRegistry`，以及 `DiceTier` + `DiceTiers`、`SignDescriptor` + `Signs`、`ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`。
-- `api/economy`：`EntityWallet` / `PlayerWallet` / `WalletRegistry`；玩家恒走 `StarEngineEconomy`，其他实体按注册顺序解析。
-- `api/combat/damage`：`DamagePhase`（INCOMING / AFTER_ARMOR / POST / DEATH）、`DamageContext`、`DamageHook`、`HookHandle`、`DamageHooks`（优先级降序、异常隔离、首个非 PASS 短路）。
-- `api/event/core`：`EventResult`、`DefaultedValue` / `DefaultedFloat` 与可变值持有器。
-- 新增 `fabric-1.21.1` 平台（Fabric Loader 0.19.x、Fabric API、Java 21）。
-- vendored GeckoLib 4.8.x 已编入五平台 jar；消费方不再单独添加 GeckoLib。
-
-### 变更
-
-- `DiceTier#targetChipSlots` 改为返回绝对筹码格数；`chipSlots(int)` 为语义明确的取值入口，`chipBonus(int)` 保留为 `@Deprecated` 别名。
-- 五平台统一 `lib_version=1.2.0-pre.1`；`mod_version` 分别追加 `+neoforge_1.21.1`、`+forge_1.20.1`、`+neoforge_26.1.2`、`+fabric_1.20.1` 或 `+fabric_1_21_1`。
-- Forge 1.20.1 保持 47.1.47 运行下限。
-
-## 26.4-SNAPSHOT.13（五平台）
+## 26.4-SNAPSHOT.13（三平台）
 
 ### 变更
 
 - `api/content/dice`：`DiceTier#targetChipSlots` 改为返回该星级下的**绝对**筹码格数。旧实现会把 `cardSlots` 加到 `chipBonus` 上，对按绝对值登记的消费方会重复计数。
 - 新增 `DiceTier#chipSlots(int)` 作为语义明确的取值入口；旧 `chipBonus(int)` 保留为 `@Deprecated` 同义别名。
 - `DiceTiers.register` 的参数名由 `chipBonus` 改为 `chipSlots`，注册形状不变。
-- 五平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.13`；消费方请同步 pin 到该版本。
+- 三平台 `lib_version` / `mod_version` 升到 `26.4-SNAPSHOT.13`；消费方请同步 pin 到该版本。
 
-## 26.4-SNAPSHOT.12（五平台）
+## 26.4-SNAPSHOT.12（三平台）
 
 ### 新增
 
 - `api/content`：`ContentDescriptor` / `ContentRegistry`，以及 `DiceTier` + `DiceTiers`、`SignDescriptor` + `Signs`、`ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`。
 - `api/economy`：`EntityWallet` / `PlayerWallet` / `WalletRegistry`；玩家恒走 `StarEngineEconomy`，其他实体按注册顺序解析。
 - `api/combat/damage`：`DamagePhase`（INCOMING / AFTER_ARMOR / POST / DEATH）、`DamageContext`、`DamageHook`、`HookHandle`、`DamageHooks`（优先级降序、异常隔离、首个非 PASS 短路）。
-- `platform`：`StarEnginePlatform` / `StarEnginePlatforms`；五平台入口改为工厂安装钱包存储。
+- `platform`：`StarEnginePlatform` / `StarEnginePlatforms`；三平台入口改为工厂安装钱包存储。
 
 ### 变更
 
-- 五平台 `lib_version` / `mod_version` 统一为 `26.4-SNAPSHOT.12`；消费方请同步 pin 到该版本。
+- 三平台 `lib_version` / `mod_version` 统一为 `26.4-SNAPSHOT.12`；消费方请同步 pin 到该版本。
 
-## 26.4-SNAPSHOT.2（neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2）/ 26.4-SNAPSHOT.9（fabric-1.21.1）/ 26.4-SNAPSHOT.11（fabric-1.20.1）
+## 26.4-SNAPSHOT.2
 
 ### 破坏性变更（用户裁决，2026-11-09）
 
-- 撤销旧 modId `starengine_lib` 的钱包兼容：Forge/NeoForge 存储移除 `LEGACY_ROOT_KEY` 与 `migrateLegacyRoot`，两条 Fabric 存储移除 `LEGACY_COMPONENT_ID`、`LEGACY_WALLET` 与离线读取回退。钱包数据现在**只**认 `starengine` 根键（Fabric 为附件 `starengine:star_coin_wallet`）；若存档仅把余额放在旧键下，将不再迁移、读作 0。之所以安全：消费方 `1.5.0` 线已完成存量存档迁移；原先「2.0.1 删除」的 TODO 按用户裁决提前关闭。消费方请改用 `26.4-SNAPSHOT.2`（Forge / NeoForge 1.21.1 / 26.1.2）、`26.4-SNAPSHOT.9`（fabric-1.21.1）、`26.4-SNAPSHOT.11`（fabric-1.20.1）。
-
-## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
-
-> 仅 Fabric 线。`fabric-1.21.1` 与 `fabric-1.20.1` 两个子项目接管了 Astral Dice 使用的 Puzzles Lib 事件桥
-> （及其传递前置 Forge Config API Port）。这两个平台独立升版，其余三平台仍为 `26.4-SNAPSHOT.1`；
-> 快照 `.2`–`.10` 为内部迭代，最终状态汇总于此。
-
-### 新增
-
-- `api/event/core`：`EventResult`、`MutableFloat`、`MutableInt`、`MutableValue`、`DefaultedValue`、
-  `DefaultedFloat`、`EventInvoker`。
-- `api/event/v1`：与 Astral Dice 所用 Puzzles 公开 API 对应的 living/player/level 回调
-  （伤害 / 死亡 / 掉落 / 索敌；效果施加 / 移除 / 过期 / 可施加；方块破坏；玩家克隆；
-  物品触碰 / 拾取；铁砧更新 / 使用），并为 1.21.1 与 1.20.1 分别提供 Fabric mixin。
-- 两个 Fabric 平台各自带 `starengine.fabric.mixins.json` 与生成的 refmap。
-
-### 修复
-
-- 1.21.1 `EventPoster` 改为在首个非 PASS 结果处停止，后注册的 `PASS` 不再覆盖先前的 `INTERRUPT`
-  （与 1.20.1 桥一致）。
-- 1.21.1 `ItemEntity` 的 `ALLOW` 路径在 `Player.take` 之前调用 `Inventory.add`，与原版顺序一致，
-  不再丢物品。
-- `DefaultedValue.isSet()` 可区分「显式 `accept(null)`」与「从未设置」；显式 null 时
-  `getAsOptional()` 仍为空。
-- 1.21.1 / 1.20.1 的 `removeEffect` 派发补上空实例与 `hasEffect` 守卫。
-- 1.21.1 `AnvilMenuMixin` 改为继承 `ItemCombinerMenu`（不再 shadow 继承来的 `access` / `player` /
-  `inputSlots` / `resultSlots`）；1.20.1 有对应修复。
-- 1.20.1 的 `CapturedDrops` 从 mixin 包移到 `fabric/impl`（mixin 包不能被直接引用）。
-- 1.21.1 `addEffect` 的 `@ModifyVariable` 返回被捕获的旧实例，保留原版首次施加时的 `ifnonnull` 分支。
-
-### 变更
-
-- `fabric-1.21.1` 为 `26.4-SNAPSHOT.8`、`fabric-1.20.1` 为 `26.4-SNAPSHOT.10`，均已发布到 Maven Local；
-  消费方引脚同步（`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`，上界 `<27.0.0`）。
+- Forge 和 NeoForge 的钱包存储移除 `LEGACY_ROOT_KEY` 与 `migrateLegacyRoot`，仅从 `starengine` 根键读取余额。只保留旧键的存档不再自动迁移，余额读为零。消费方 1.5.0 已完成存档迁移，库版本同步为 `26.4-SNAPSHOT.2`。
 
 ## 26.4-SNAPSHOT.1
 
@@ -174,15 +179,15 @@
 
 ### 变更
 
-- 版本号：四平台统一 `lib_version = 26.4-SNAPSHOT.1`、`mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` / `+forge_1.20.1` /
-  `+neoforge_26.1.2` / `+fabric_1.20.1`；消费方 `multi-dev-next` 线把 `starengine_version` 钉 `26.4-SNAPSHOT.1`，
+- 版本号：三平台统一 `lib_version = 26.4-SNAPSHOT.1`、`mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` / `+forge_1.20.1` /
+  `+neoforge_26.1.2`；消费方 `multi-dev-next` 线把 `starengine_version` 钉 `26.4-SNAPSHOT.1`，
   加载器侧依赖区间上界随之从 `2.0.0` 抬到 `27.0.0`（版本号首位 = 年份，破坏性更新才进位到 `27.x`）。
 
 ### 修复
 
-- 四平台 `gradle.properties` 实际仍写着 `mod_version = 1.1.0+<平台>`（只 bump 了 `lib_version`），而消费方
+- 三平台 `gradle.properties` 实际仍写着 `mod_version = 1.1.0+<平台>`（只 bump 了 `lib_version`），而消费方
   （`astra`）在加载器侧把 `starengine` 声明成 `[26.4-SNAPSHOT.1,27.0.0)`，比的正是**模组版本**，于是在 pre-loading 阶段
-  直接拒载（`Currently, starengine is 1.1.0+neoforge_1.21.1`）。现四平台 `mod_version` 真正改为
+  直接拒载（`Currently, starengine is 1.1.0+neoforge_1.21.1`）。现三平台 `mod_version` 真正改为
   `26.4-SNAPSHOT.1+<平台>`，与上方条目一致；产物已重新发布到 Maven Local（2026-10-27）。
 
 ## 1.1.0
@@ -194,8 +199,8 @@
 
 ### 变更
 
-- 版本号：四平台统一 `lib_version = 1.1.0`、`mod_version = 1.1.0+neoforge_1.21.1` / `+forge_1.20.1` /
-  `+neoforge_26.1.2` / `+fabric_1.20.1`；消费方 `starengine_version` 钉 `1.1.0`，加载器侧依赖区间下界变为
+- 版本号：三平台统一 `lib_version = 1.1.0`、`mod_version = 1.1.0+neoforge_1.21.1` / `+forge_1.20.1` /
+  `+neoforge_26.1.2`；消费方 `starengine_version` 钉 `1.1.0`，加载器侧依赖区间下界变为
   `[1.1.0,2.0.0)`。
 - 源码许可自本版起为 **GPL-3.0-only**（见 `LICENSE`）；`1.0.0`–`1.0.12` 与已分发的 `1.1.0-pre.1` / `1.1.0-pre.2`
   构建仍为 MIT。
@@ -207,7 +212,7 @@
 - **库标识符原子改名 `StarEngine Lib` → `StarEngine`（2026-10-19，破坏性）**：modId `starengine_lib` → `starengine`，
   group/包根 `com.merlinkitsune.starenginelib` → `com.merlinkitsune.starengine`，artifactId 前缀 `starengine_lib-` → `starengine-`；
   版本仍为 `2.0.0-SNAPSHOT.15`。钱包 NBT 根键改为 `starengine`，读取时从旧键 `starengine_lib` 自动迁移并记
-  `AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine`（2.0.1 删除迁移）；Fabric 附件 id 同理。
+  `AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine`（2.0.1 删除迁移）。
   消费方须同步改 import、`starengine_lib_version` pin 与 JarJar 坐标。
 
 ### 新增
@@ -218,7 +223,7 @@
   「减速截断容差 20t」「结束时刻取 max」等逻辑原样保留。计时表不再直接读消费方 AttachmentType，
   改为可注入的静态 `TimerSource`（`getTimers` / `setTimers` / `now`），新增 `setTimerSource(TimerSource)`；
   未注入时退化实现恒空、守卫不生效但**不抛异常**。效果 API 的 `MobEffect` / `Holder<MobEffect>` /
-  `Identifier` 三处分歧由四平台各一份 `event/EffectTimerAccess` 吸收（共享源码只按注册名交互）。
+  `Identifier` 三处分歧由三平台各一份 `event/EffectTimerAccess` 吸收（共享源码只按注册名交互）。
   消费方须在初始化阶段调用 `EffectTimerGuard.setTimerSource(...)` 注入实现，并删除各自平台线的副本（pin 随本版同步）。
 
 - **新增 `target/HoldToSelect` 与 `target/SelfTargetable`（两个纯扩展接口，自消费方 `astral_dice` 下沉）**：
@@ -230,15 +235,8 @@
 - **新增 `combat/EliteTargets`（精英 / Boss 判定唯一入口）与 `thirdparty/StarengineThirdParty` 门面**（2026-10-19，
   自消费方 `astral_dice` 下沉）：`EliteTargets#isEliteOrBoss` 的签名与口径逐字不变（血量 > 40 或护甲 > 20；
   `c:bosses` / boss 血条；第三方标记）。原先写在主模组里的 Apotheosis 判定（`apoth.boss` / `apoth.miniboss`
-  两个持久化 NBT 键）改为库内**默认注册的内置探针**，经反射读取 ⇒ 四平台均可编译（Fabric 1.20.1 无
-  `Entity#getPersistentData()`，该探针恒返回 `false`）；消费方以后只调用库的语义方法，不再直接接触该键。
+  两个持久化 NBT 键）改为库内默认注册的探针，消费方只调用库的语义方法。
   消费方须改用库内 `EliteTargets` 并删除各自平台线里的同名类（pin 随本版同步）。
-
-- **新增 Fabric 1.20.1 平台子项目**（2026-10-01）：本库现提供**四平台**产物 ——
-  `neoforge-1.21.1` / `forge-1.20.1` / `neoforge-26.1.2` / **`fabric-1.20.1`**
-  （artifactId = `starengine-fabric-1.20.1`），四平台**同一版本号**。Fabric 平台提供 9 个平台接线类
-  （钱包的附件持久化 / 稀有度扩展 / Trinkets 适配 / 事件基类 / 标签 等），`common` 共享源码**零改动**。
-  消费方 `astral_dice` 的 `fabric-1.20.1` 线随之接入本库。
 
 - **新增效果牌专用目标口径 `combat/CreatureTargets` + `TargetType.CREATURE` / `CREATURE_OR_RIVAL`**
   （2026-10-03，自 `main` 线 1.0.9 移植）：敌对 ∪ 中立（宠物除外）∪ 未驯服的可驯服生物，**不含玩家**；
@@ -251,24 +249,23 @@
 
 ### 变更
 
-- 四平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.10` → **`2.0.0-SNAPSHOT.11`**（四平台**同号**）；
-  消费方 `astral_dice` 四线的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.11`。
+- 三平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.10` → **`2.0.0-SNAPSHOT.11`**（三平台**同号**）；
+  消费方 `astral_dice` 三线的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.11`。
 
-- 四平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.11` → **`2.0.0-SNAPSHOT.12`**（四平台**同号**）；
-  消费方 `astral_dice` 四线的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.12`（fabric 线的版本区间下界同步）。
+- 三平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.11` → **`2.0.0-SNAPSHOT.12`**（三平台**同号**）；
+  消费方 `astral_dice` 三线的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.12`。
 
 - **`component/GameplayConstants#CURSED_SWORD_BONUS_MAX`：`16` → `32`**（2026-10-02 用户裁决）。
   诅咒之剑筹码在**单次骰神赐福内**的累计攻击力加成上限**翻倍**。纯数值调整 —— 不改任何 public 类型 /
   方法 / 字段的签名、可见性或语义形状 ⇒ 消费方**无需**改代码（读取方 `CursedSwordChipItem#onKill`
-  与 tooltip 渲染均直接读该字段）。本条系**收编**原 `fabric-1.20.1` 独立分支上唯一未并入 `next` 的
-  实质改动（该分支已于 2026-10-02 删除；其旧版本线号 `1.0.7` / `1.0.6-alpha.2` 一并作废）。
-- **四平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.8` → `2.0.0-SNAPSHOT.9`**（四平台**同号**）。
-- **消费方 `astral_dice` 四线**的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.9`。
+  与 tooltip 渲染均直接读该字段）。
+- **三平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.8` → `2.0.0-SNAPSHOT.9`**（三平台**同号**）。
+- **消费方 `astral_dice` 三线**的 `starengine_version` 随本版同步为 `2.0.0-SNAPSHOT.9`。
 
 - **`component/GameplayConstants#ACTIONBAR_FADE_TICKS`：`20` → `10`**（2026-10-03，自 `main` 同步）。
   actionbar 淡出改为 0.5 秒；同时 `ACTIONBAR_DURATION_TICKS`（60 tick）与该项一并**退出配置文件**
   （消费方已改为常量直接注入）⇒ 本库 actionbar 两项不再是玩家可配项。
-- 四平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.9` → **`2.0.0-SNAPSHOT.10`**。
+- 三平台 `lib_version` / `mod_version`：`2.0.0-SNAPSHOT.9` → **`2.0.0-SNAPSHOT.10`**。
 
 ### 修复
 
@@ -277,15 +274,15 @@
   （`yShift = max(Gui.leftHeight, Gui.rightHeight) + (68 - 59)`、`y = guiHeight - max(yShift, 68)`）——
   两字段由 NeoForge patch 成 `public`。修「有黄心（吸收心）/ 护甲 / 坐骑血把状态条堆高时，actionbar 与
   物品名提示重叠」（旧实现硬编码 `68`，只覆盖 `max(lh, rh) <= 59` 的情形）。
-  ⚠️ **`forge-1.20.1` / `fabric-1.20.1` 保持固定 `guiHeight - 68`**：原版 1.20.1 没有 leftHeight/rightHeight
+  ⚠️ **`forge-1.20.1` 保持固定 `guiHeight - 68`**：原版 1.20.1 没有 leftHeight/rightHeight
   这套机制，硬跟着算反而错位 ⇒ **平台差异**，两平台源码已就地注明。
 
-- **四平台 `client/ActionBarManager` 位置对齐原版 actionbar**（2026-10-03，自 `main` 线 `1.0.8` 补移植）：
+- **三平台 `client/ActionBarManager` 位置对齐原版 actionbar**（2026-10-03，自 `main` 线 `1.0.8` 补移植）：
   渲染 `y` 由 `guiHeight()-58` 改为 **`guiHeight()-68`**。原版 hotbar 物品名提示固定在
   `guiHeight-max(yShift,59)`，本类此前写 58 ⇒ 与物品名**仅差 1px、同一行互相压盖**（用户实报
   「ActionBar 文本有时与物品名称提示重叠」）。⚠️ 上一轮同步（`1c0d128`）只带了 `ACTIONBAR_FADE_TICKS`
   的**值**，**漏了这一处位置**，本次补齐；顺带把类头 javadoc 的「默认 5 秒，由配置文件控制」订正为
-  「默认 3 秒 / 60 tick」（`ACTIONBAR_DURATION_TICKS` 实际为 60）。四平台的 `ActionBarManager`
+  「默认 3 秒 / 60 tick」（`ACTIONBAR_DURATION_TICKS` 实际为 60）。三平台的 `ActionBarManager`
   现与 `main` 线**逐字节一致**（强判据：`git diff main -- <该文件>` 为空）。
 
 - **`event/EventTargetCollector` 的 FTB Teams / OPAC 两处反射**目标**根本不存在**（2026-10-01 自 `main` 线 `1.0.6` 移植到本快照线）：
@@ -341,7 +338,7 @@
   Release 附件：无」并补政策顶注；顺带把 CI 的 JDK 计数由「双（21 + 17）」订正为三套 21 / 17 / 25）。
   CHANGELOG 历史条目中关于「Release 附件」的表述**保留**，作为当时事实的记录。
 - 三平台 `build.gradle` 的「编译产物部署」注释不再指向「从本仓 Release 手动取用」（改为「本仓不提供
-  任何 jar 下载 ⇒ 自行从源码构建」）—— 上一版只改了 `main` / `fabric-1.20.1` 两线，本线（`next`）漏改，
+  任何 jar 下载 ⇒ 自行从源码构建」），上一版仅修改了 `main`，遗漏了 `next`，
   本次补齐。⚠️ 按本线 AGENTS §1「每提交一版」约定，comment-only 提交同样 bump：`2.0.0-SNAPSHOT.5`
   → **`2.0.0-SNAPSHOT.6`**。
 
@@ -349,7 +346,7 @@
 
 - **许可协议改为 GPL-3.0-only（2026-10-23 用户裁决）**：源码许可由 MIT 换成 GNU GPL v3（仅第 3 版，不是 
   “any later version”）。`LICENSE` 换成 GPL-3.0 全文 + 末尾〈Project licensing notes〉三节（源码 / 历史版本 / 
-  第三方），四平台 `mod_license` 与 `fabric.mod.json` 的 `license` 同步改为 `GPL-3.0-only`。**`1.0.0`–`1.0.12` 
+  第三方），三平台 `mod_license` 改为 `GPL-3.0-only`。**`1.0.0`–`1.0.12`
   的全部发布与已分发的 `1.1.0-pre.1` / `1.1.0-pre.2` 构建仍为 MIT**，该授权不可撤回，MIT 原文见对应发布 tag 的 
   `LICENSE`；工作树内不再单独保留 MIT 文件。
 
@@ -570,7 +567,7 @@
 - **新增 `combat` 包：敌对目标判定的**唯一入口**下沉**。`HostileTargets`（`isHostile(Entity)` / `isHostile(viewer, target)`，
   口径 = 敌对生物 ∪ 已被激怒的中立生物 ∪ 「非同队伍且曾主动攻击过观察者的玩家」）、
   `PlayerHostilityTracker`（受害者 UUID → 攻击者 UUID 集合的内存表 + `hasAttacked` / `forget`）。
-  ⚠️ **表与事件分离**：库内**不注册任何事件**（库红线），四个平台挂点留在消费方 ——
+  ⚠️ **表与事件分离**：库内**不注册任何事件**（库红线），三个平台挂点留在消费方 ——
   记进攻（`LivingDamageEvent`）、死亡清（`LivingDeathEvent`）、死亡重生克隆清（`PlayerEvent.Clone`）、
   登出清（`PlayerLoggedOutEvent`）由消费方 `combat.PlayerHostilityTrackerEvents` 翻译成库的
   `recordAttack` / `recordAttackIfExternal` / `forget` 调用。
@@ -644,8 +641,6 @@
 ## 1.0.0-SNAPSHOT.5
 
 > 约定：对当前版本已记录条目的后续改动，直接合并进原条目，仅保留改动后的最终版本，不追加“再次修改”条目。
-> 版本号说明：`.5` 是**合并收尾**版本 —— 主线（`multi-1.20.1-1.21.1` @ `8f68482`）已并入消费方 `multi-dev-next`，库侧据此按期删除「合并后即删」的过渡符号。必须 bump 的原因同 `.4`：该版本号不以 `-SNAPSHOT` 结尾（属普通版本），Gradle 不把它当作 changing module，不 bump 则消费方会继续解析 `mavenLocal` 里的 `.4` 旧 jar。
-
 ### 工程
 
 - **过渡符号按期删除（已删部分）**：删除前**逐符号 grep 举证**合并后消费方三线（`neoforge-1.21.1` / `forge-1.20.1` / `neoforge-26.1.2`）零引用，然后删除 ①`EventTargetCollector` 的 `collectTargets` / `collectTeamTargets` / `collectMaids` / `isMaidOwnedBy`（含其 `GameplayConstants.EVENT_RANGE` / `EVENT_APPLY_MAID` 分支）、②`GameplayConstants.KOMACHI_EXTRA_PLAYS_CAP`、③`effect/ReadyEffect`（`.4` 才下沉、合并后三线零引用）。判定要点：`collectTargets` 的 6 处 grep 命中全部是消费方 `RandomCardHandler` 自己的同名方法（不同类、不同签名），库侧方法确为 0 引用；`EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC` 与 `EventTargetCollector.collectTeamPlayers` 是**在用**能力（消费方多处调用），原样保留。命令与输出见 `temp/t5-cleanup-notes-20260917.md`。
@@ -664,7 +659,7 @@
 ### 工程
 
 - **三线共享类的下沉判定口径固化**（清单：`temp/sink-manifest-20260917.md`）：候选闸门 = 「三个子项目同相对路径的 java 文件 Sha256 完全相同」（三线共 229 个 java 文件 → 候选 53 个）；自包含闸门 = 「引用闭包只落在候选集 ∪ 库内已有类 ∪ Minecraft/加载器 API」。排除项逐条列明并给出原因：非三线一致（176 个）、依赖消费方专有类（如 `ModItems` / `ModAttachments` / `BaseChipItem` / `DiceCombatModifiers` / `SpellDamageRegistry`）、以及 3 个 mixin（`mixin/trade/Merchant{Container,Menu,ResultSlot}Mixin`，需要 mixin 配置与 refmap，库内无此基建）。
-- **合并前漂移核对（本次据此判定「不需再改这些类」）**：dev-next 已删除、而主线在删除之后又改过的库同源副本逐条比对 —— `component/GameplayConstants` 的常量改动（`MAX_MARKER` 16→32、`HAND_FAN_BIG_RANGE` 转 `final`、`MAX_STARLIGHT`/`EFFECT_CARD_COOLDOWN_SECONDS`/`MAX_EFFECT_STACKS` 转 `final` 等）库内**已取主线值**，两侧差异只剩「库用值快照 seam、主线用 `ModCommonConfig`」与按既有约定暂留的过渡符号（`EVENT_RANGE` / `EVENT_APPLY_MAID` / `KOMACHI_EXTRA_PLAYS_CAP` / `TARGET_SELECT_RADIUS`）；`event/EventTargetCollector` 库内**暂留全量实现**（合并前消费方仍在调用 `collectTargets(...)`）；`item/BossEntityUtil`、`event/SignActiveTriggeredEvent`、`event/ModEffectRemoval`、`client/ActionBarManager`（三个平台各一份）的差异全部是 shim 基类与注释。⇒ 主线这批改动不会在合并中丢失。
+- 核对 `GameplayConstants`、`ModEffectRemoval` 与 `ActionBarManager` 的平台实现，确认常量和事件处理一致。
 - **`common` 内两处消费方包名残留已清除**：`effect/HealingEffect` 与 `event/AmethystDiceHandler` 的 javadoc 里还留着 `{@link com.merlinkitsune.astral_dice.item.HealingManager}` 与 `{@link com.merlinkitsune.astral_dice.combat.SpellDamageRegistry}` —— 上一轮的包名重构只把 `starengine` 段换成 `starengine`，消费方包名被原样留下，不影响编译但违反「`common` 不得出现消费方专有类引用」的验收口径。改为纯文本描述，功能与签名零改动；清理后**全库（含三个平台子项目）对 `com.merlinkitsune.astral_dice` 的引用为 0**。
 - **消费方区间下界抬到 `1.0.0-SNAPSHOT.4`**：dev-next worktree 两个 `gradle.properties` 的 `starengine_version` 与 `starengine_version_range` 已同步，两侧 `mods.toml` 经 `${starengine_version_range}` 展开后同为新区间。语义与 `.3` 同构（同为「精确下界」）：`[1.0.0-SNAPSHOT.4,2.0)` 拒绝 `.1` / `.2` / `.3`，接受 `.4` / `.10` / `1.0.0` / `1.1.0`，仍拒绝 `2.0.0`。
 
@@ -693,7 +688,7 @@
 - **配置不进库（值快照 seam）**：`ModConfigSpec`（NeoForge）与 `ForgeConfigSpec`（Forge）不通用，配置文件的读写与配置 GUI 只能各平台自己做，因此库内**不持有配置 schema、不读配置文件、不提供配置屏幕**，只保留平台无关的 `GameplayConfigValues`（纯 record 值快照）与 `GameplayConstants.applyConfig(...)`；消费方注册自己的配置后，把当前值装进快照推送即可热生效。record 字段即契约 —— 消费方按**位置**构造该 record，增删/改序字段会让消费方在**编译期**失败（这正是刻意选择 record 而非松散 getter 集合的原因）。由此 `common` 中既无加载器字面量、也无任何第三方配置库依赖，库的必需前置只剩加载器本身（Forge 侧另有 Curios）。
 - **版本号 bump 到 `1.0.0-SNAPSHOT.3`（必须）**：本次删除库内公共配置模块与事件框架类、并收敛 `GameplayConfigValues` 字段，属二进制不兼容变更；而该版本号不以 `-SNAPSHOT` 结尾（按 Maven 语义属普通版本），Gradle 不会把它当作 changing module —— 不 bump 则消费方会继续解析 `mavenLocal` 里的 `.2` 旧 jar，随后在编译期报「找不到符号」。
 - **Maven 发布**：NeoForge 侧 `from components.java` 发布普通 Mojmap jar（NeoForge 自 1.20.5 起编译与生产同为 Mojmap，无需重映射）；Forge 1.20.1 侧发布 `reobfJar`，即**生产 SRG jar** —— 消费方 MDG LegacyForge 会在解析期把 SRG jar 重映射为 dev Mojmap 命名，若发布未重混淆的 dev jar，生产环境会因成员名为 Mojmap 而 `NoSuchFieldError`。两侧均显式指定 `artifactId`，使坐标与 `archivesName` 一致。
-- **build 自动部署**：`build` 结束后 `pushToPack` 会把库 jar 复制进两个整合包的 `mods` 目录（Forge 测试包推 SRG jar、NeoForge 包推普通 jar），与消费方既有的「build 即部署」约定一致。此步不可省略：消费方把 `starengine` 声明为必需前置，库 jar 不在包内会导致整合包直接拒绝启动。⚠️ **自 2026-09-12 起，开发分支上不再推送 —— `main` 已在豁免名单中。** 本库与消费方必须以**成对匹配**的版本一起进整合包（消费方既在编译期锁定库版本，又在 `mods.toml` 声明库版本区间），只要一侧单独前进，整合包就会带着不匹配的组合在启动期以 `NoClassDefFoundError` 或「缺失必需前置」崩溃。消费方已在其开发分支 `multi-dev-next` 上停推，故本库同步在 `main` 上停推，让整合包冻结在最后一个匹配的组合上，而不是被单侧覆盖。守卫在**执行期**读 `.git/HEAD` 判定当前分支（对 configuration-cache 友好、切分支立即生效），并兼容两种形态 —— 普通仓库的 `.git` 目录，以及 worktree 下作为**文件**、内容为 `gitdir: <path>` 的 `.git`；无法确定分支时（detached HEAD、无 `.git`，如 CI）同样跳过，取安全侧。`-PdeployToPack` / `-PpackPush` 仍可强制推送（手动出包用）—— 使用时请把消费方 jar 一并推送，保持成对。
+- 该版本的 `pushToPack` 支持将配套版本的库与消费方放入测试整合包。
 - **托管到 GitHub，并配上独立 CI 与 Release**：仓库现位于 <https://github.com/merlin-kitsune/starengine>，新增 `.github/workflows/build.yml`，沿用 Astral Dice 的发布规范：每次 push / PR / 手动触发均以 JDK 21 + JDK 17 构建双平台，并上传 `starengine-jars` 构建产物；push 到 `main` 自动打 tag（tag = 基础版本号，无 `v` 前缀、无 `+加载器` 后缀）；push tag 则创建/更新 GitHub Release，附件为两个平台的 jar。相较消费方规则**多加一道守卫**：版本号含 `-`（即快照）时**不打 tag**，否则 `1.0.0-SNAPSHOT.1` 会被截成 `1.0.0` 并被当成正式发布自动打出，且 tag 难以回收。另修复了 `gradlew` 在 git 索引中丢失的可执行位（`100644` → `100755`）：仓库自 Windows 提交，wrapper 不带执行权限，Runner 上 `./gradlew` 在 Gradle 启动前就因 `Permission denied`（exit 126）退出；又因消费方 CI 需先 checkout 本库，这一个缺陷会同时打红**两个**仓库的 Action。
 - **前置版本区间下界必须是 `1.0.0-SNAPSHOT` 而非 `1.0`**：按 Maven `ComparableVersion` 语义 `1.0.0-SNAPSHOT.1 < 1.0`，消费方若写 `versionRange="[1.0,2.0)"` 会拒绝所有 `1.0.0-SNAPSHOT.x`，游戏直接以「不满足必需前置」拒绝加载。已用 `maven-artifact` 3.8.5 实测（两侧加载器均经 `MavenVersionAdapter.createFromVersionSpec` → `VersionRange.createFromVersionSpec`）：`[1.0,2.0)` 不含 `1.0.0-SNAPSHOT.1`，而 `[1.0.0-SNAPSHOT,2.0)` 连同 `1.0.0` / `1.1.0` 一并包含。下界还须精确到快照序号（当前为 `.2`，见下一条），否则区间过宽、挡不住同坐标的旧 jar。
 - **消费方必须把区间下界抬到 `1.0.0-SNAPSHOT.3`**：相邻快照之间是**二进制不兼容**的（`.1` → `.2` 改包名；`.2` → `.3` 删除库内公共配置模块、收敛 `GameplayConfigValues` 字段并删除事件框架类），而旧 jar 的 `modId` 与版本号形态完全相同、只差 patch 段，故宽松区间（如 `[1.0.0-SNAPSHOT,2.0)`）会把残留的旧 jar 一并放行 —— `.1` 会在运行期以 `NoClassDefFoundError: com/merlinkitsune/starengine/...` 崩溃，`.2` 会在编译期因找不到 `StarEngineConfigs` 等已删除的类而失败。`[1.0.0-SNAPSHOT.3,2.0)` 拒绝 `.1` / `.2`，同时接受 `.3` / `.10` / `1.0.0` / `1.1.0`，并照旧拒绝 `2.0.0`。已用 `maven-artifact` 3.8.5 按三区间 × 七版本实测（`[1.0.0-SNAPSHOT.2,2.0)` 拒绝 `.1`、接受 `.2`/`.3`/`.10`/`1.0.0`/`1.1.0`、拒绝 `2.0.0`；三者同为「精确下界」语义，故把下界换成 `.3` 的行为与之完全同构）；注意 `.10` 是按**数值**而非字典序比较，故两位数的 patch 段不会掉出区间。

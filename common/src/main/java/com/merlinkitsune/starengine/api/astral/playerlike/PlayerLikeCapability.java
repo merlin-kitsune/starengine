@@ -1,6 +1,6 @@
 package com.merlinkitsune.starengine.api.astral.playerlike;
 
-/** 类玩家生物的能力位（2026-11-18 门面补齐）。 */
+/** 类玩家生物的能力位。 */
 public enum PlayerLikeCapability {
     /** 能装备 / 使用立牌。 */
     SIGNS,

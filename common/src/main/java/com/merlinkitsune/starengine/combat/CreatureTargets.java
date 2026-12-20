@@ -7,7 +7,7 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
 
 /**
- * 「效果牌可选中生物」的判定入口（2026-10-03 用户裁决,必须遵守）。
+ * 「效果牌可选中生物」的判定入口。
  *
  * <p>与 {@link HostileTargets} **并列**：本类**只**服务「伤害效果牌（活体书页 / 符卡-祸等）的目标选择」，
  * **不改变** {@link HostileTargets#isHostile} 的既有语义 —— 立牌选择器（枪匠 / 大侦探 / 占星师…）、
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.TamableAnimal;
  *       net.minecraft.world.entity.animal.Animal}（{@code LivingOde$Events} 的
  *       {@code onFindTarget} / {@code onDamageIncoming} 字节码；村民本就不是 {@code Animal}，
  *       故它天然不含村民）。⚠️ 但本模组**不照搬** {@code Animal}：那会把牛 / 猪 / 羊 / 鸡 / 兔
- *       等被动家畜一并纳入，与 2026-10-03 用户裁决（只扩到「中立 / 可驯服」两档）不符。</li>
+ *       等被动家畜一并纳入，超出「中立 / 可驯服」范围。</li>
  *   <li>{@link OwnableEntity} 的**全部**实现者，三平台实测**只有 2 个**：{@code AbstractHorse}
  *       （1.21.1 / 1.20.1 位于 {@code animal/horse/}、26.1.2 位于 {@code animal/equine/}）与
  *       {@link TamableAnimal}。</li>
@@ -58,7 +58,7 @@ public final class CreatureTargets {
      *       （{@code getOwner() == null}）。</li>
      * </ul>
      * ⚠️ 已驯服的宠物（{@code isTame() == true}）与已被认领的坐骑（{@code getOwner() != null}）
-     * **不计入** —— 这正是用户裁决里的「**无主的**可驯服中立生物」。
+     * 不计入。
      */
     public static boolean isUntamedTamable(Entity entity) {
         if (entity == null) return false;

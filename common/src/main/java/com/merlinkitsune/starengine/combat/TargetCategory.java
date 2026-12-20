@@ -7,7 +7,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 
 /**
- * 「生物立场」四分类的**唯一入口**（2026-09-26 用户裁决，必须遵守）。
+ * 「生物立场」四分类的**唯一入口**。
  *
  * <p>分类口径：
  * <ul>

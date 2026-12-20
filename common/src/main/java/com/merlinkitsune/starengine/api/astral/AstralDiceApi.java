@@ -3,15 +3,11 @@ package com.merlinkitsune.starengine.api.astral;
 import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
 import com.merlinkitsune.starengine.api.astral.combat.AttackPowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListener;
-import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListeners;
 import com.merlinkitsune.starengine.api.astral.combat.CombatStat;
-import com.merlinkitsune.starengine.api.astral.combat.CombatStatContext;
 import com.merlinkitsune.starengine.api.astral.combat.CombatStatHandle;
 import com.merlinkitsune.starengine.api.astral.combat.CombatStatHook;
-import com.merlinkitsune.starengine.api.astral.combat.CombatStatHooks;
 import com.merlinkitsune.starengine.api.astral.combat.CombatStatStage;
 import com.merlinkitsune.starengine.api.astral.combat.DamageCategory;
-import com.merlinkitsune.starengine.api.astral.combat.DamageCategoryResolver;
 import com.merlinkitsune.starengine.api.astral.combat.DefensePowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.DiceCombatFactor;
 import com.merlinkitsune.starengine.api.astral.combat.ExtraDamageModifier;
@@ -20,11 +16,13 @@ import com.merlinkitsune.starengine.api.astral.combat.SpellDamageModifier;
 import com.merlinkitsune.starengine.api.astral.combat.VictimDamageModifier;
 import com.merlinkitsune.starengine.api.astral.data.DiceLoadout;
 import com.merlinkitsune.starengine.api.astral.data.DiceTierView;
+import com.merlinkitsune.starengine.api.astral.data.SignProgressView;
 import com.merlinkitsune.starengine.api.astral.event.AstralEvent;
 import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
+import com.merlinkitsune.starengine.api.astral.shop.ChipShopRollSettings;
 import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHooks;
@@ -33,20 +31,15 @@ import com.merlinkitsune.starengine.api.combat.damage.HookHandle;
 import com.merlinkitsune.starengine.api.content.chip.ChipCategory;
 import com.merlinkitsune.starengine.api.content.chip.ChipDescriptor;
 import com.merlinkitsune.starengine.api.content.chip.ChipSchool;
-import com.merlinkitsune.starengine.api.content.chip.Chips;
-import com.merlinkitsune.starengine.api.content.dice.DiceTier;
-import com.merlinkitsune.starengine.api.content.dice.DiceTiers;
 import com.merlinkitsune.starengine.api.content.sign.SignDescriptor;
-import com.merlinkitsune.starengine.api.content.sign.Signs;
 import com.merlinkitsune.starengine.api.economy.EntityWallet;
-import com.merlinkitsune.starengine.api.economy.WalletRegistry;
 import com.merlinkitsune.starengine.api.event.core.EventResult;
 import com.merlinkitsune.starengine.api.target.TargetType;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -54,66 +47,65 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * Astral Dice 对外的统一门面（StarEngine 库侧，26.4-SNAPSHOT.15 起）。
- *
- * <p>本类只做静态转发：真正的方法体在主模组 `AstralDiceServiceImpl`（由 astral_dice 在
- * 初始化早期通过 {@link #install(AstralDiceService)} 安装）。未安装时任何调用都会抛
- * {@link IllegalStateException}——这通常意味着附属只装了 astral 而漏装 StarEngine，
- * 或在 astral 初始化完成前就调用了门面。
- *
- * <p>方法语义与生命周期约定见各方法 javadoc；带「服务端」标注的方法只在逻辑服务端有效。
- *
- * <p><b>依赖</b>：附属模组必须同时依赖 {@code astral_dice} 与 {@code starengine} 两个 jar，
- * 且 starengine 版本区间下限不低于 {@code 26.4-SNAPSHOT.15}。
+ * Astral Dice 对外门面。主模组初始化时通过 {@link #install(AstralDiceService, Function)}
+ * 一次安装服务与立牌进度读取器。附属应在主模组初始化后调用服务。
  **/
 public final class AstralDiceApi {
 
-    private static volatile AstralDiceService service;
+    /** Shared server authority for companion mods. No Astral Dice implementation types are needed. */
+    public static java.util.Optional<com.merlinkitsune.starengine.api.party.PartyApi> parties(
+            net.minecraft.server.MinecraftServer server) {
+        return com.merlinkitsune.starengine.api.party.PartyApi.find(server);
+    }
+
+
+    private record Registration(AstralDiceService service, Function<ItemStack, SignProgressView> signs) {
+    }
+
+    private static volatile Registration registration;
 
     private AstralDiceApi() {
     }
 
-    /** 安装唯一实现；由 astral_dice 在平台装配后调用。重复安装会替换旧实现（便于测试热替换）。 */
-    public static void install(AstralDiceService impl) {
-        service = Objects.requireNonNull(impl, "impl");
+    /** 安装服务及立牌进度读取实现，由主模组的平台入口调用。 */
+    public static void install(AstralDiceService impl, Function<ItemStack, SignProgressView> signProgress) {
+        registration = new Registration(Objects.requireNonNull(impl, "impl"),
+                Objects.requireNonNull(signProgress, "signProgress"));
+    }
+
+    /** 是否有 Astral Dice 消费方提供服务。 */
+    public static boolean isInstalled() {
+        return registration != null;
     }
 
     /** 当前实现；未安装即失败，避免静默空实现。 */
     public static AstralDiceService service() {
-        AstralDiceService impl = service;
-        if (impl == null) {
+        return requireRegistration().service();
+    }
+
+    private static Registration requireRegistration() {
+        Registration current = registration;
+        if (current == null) {
             throw new IllegalStateException(
                     "AstralDiceService 未安装：请确认 astral_dice 已加载，且没有在模组初始化前调用 AstralDiceApi。");
         }
-        return impl;
+        return current;
     }
 
     /**
     * 注册一个骰子阶层并绑定实际物品，返回只读视图：这是附属新增可玩骰子的推荐入口。
     *
-    * <p>同时写入主模组 {@link DiceTierRegistry}（筹码栏 / 卡牌栏 / 星愿铁砧识别）。
+    * <p>写入主模组骰子注册表（筹码栏 / 卡牌栏 / 星愿铁砧识别）。
     * {@code chipSlots} 返回该星级下的**绝对筹码格数**，不是每级增量。
     */
     public static DiceTierView registerDiceTierView(
             String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots) {
         return service().registerDiceTierView(id, item, cardSlots, chipSlots);
-    }
-
-    /**
-    * @deprecated 只注册 StarEngine 描述符、不绑定物品，也没有卡牌栏 / 筹码栏语义；
-    *     需要可玩骰子请用 {@link #registerDiceTierView(String, Supplier, int, IntUnaryOperator)}。
-    */
-    @Deprecated
-    public static DiceTier registerDiceTier(String id, int cardSlots, IntUnaryOperator chipSlots) {
-        return service().registerDiceTier(id, cardSlots, chipSlots);
     }
 
     /** 按 id 取可玩骰子的只读视图;未注册返回 {@code null}。 */
@@ -124,23 +116,6 @@ public final class AstralDiceApi {
     /** 全部已注册可玩骰子的只读视图(快照,不受后续注册影响)。 */
     public static List<DiceTierView> diceTierViews() {
         return service().diceTierViews();
-    }
-
-    /**
-    * @deprecated 返回 StarEngine 的 {@code DiceTier}，与 {@link DiceTierView} 同名不同包；
-    *     请改用 {@link #diceTierView(String)}。
-    */
-    @Deprecated
-    public static DiceTier diceTier(String id) {
-        return service().diceTier(id);
-    }
-
-    /**
-    * @deprecated 同上；请改用 {@link #diceTierViews()}。
-    */
-    @Deprecated
-    public static List<DiceTier> diceTiers() {
-        return service().diceTiers();
     }
 
     /** 注册一个立牌描述符。库侧只接受已构造好的描述符,故这里代为构造。 */
@@ -162,6 +137,20 @@ public final class AstralDiceApi {
     /** 按 id 取筹码描述符;不存在返回 {@code null}。 */
     public static ChipDescriptor chip(String id) {
         return service().chip(id);
+    }
+
+    /** Returns the effective Chip Shop settings as an immutable snapshot. */
+    public static ChipShopRollSettings chipShopRollSettings() {
+        return service().chipShopRollSettings();
+    }
+
+    /**
+     * Replaces the Chip Shop settings for subsequent rolls in this server process.
+     * Already saved offers keep their original draw. Pass {@link ChipShopRollSettings#DEFAULT}
+     * to restore the default settings.
+     */
+    public static void setChipShopRollSettings(ChipShopRollSettings settings) {
+        service().setChipShopRollSettings(Objects.requireNonNull(settings, "settings"));
     }
 
     /** 注册一个实体钱包:匹配谓词命中时由库侧钱包表解析到该钱包。 */
@@ -194,7 +183,7 @@ public final class AstralDiceApi {
         return service().chipIds();
     }
 
-    /** 全部可玩骰面阶级 id（与 {@link #diceTierViews()} 同源；仅库侧注册的已弃用档位不在内）。 */
+    /** 全部可玩骰面阶级 id（与 {@link #diceTierViews()} 同源）。 */
     public static List<String> diceTierIds() {
         return service().diceTierIds();
     }
@@ -238,17 +227,7 @@ public final class AstralDiceApi {
         return service().walletTransfer(from, to, amount);
     }
 
-    /** 安装本线伤害分类器（仅 NeoForge 1.21.1 / Forge 1.20.1 调用）。 */
-    public static void installDamageCategoryResolver(DamageCategoryResolver resolver) {
-        service().installDamageCategoryResolver(resolver);
-    }
-
-    /** 当前线是否已安装伤害分类器。 */
-    public static boolean isDamageCategorySupported() {
-        return service().isDamageCategorySupported();
-    }
-
-    /** 按当前线的分类器判定伤害大类；未安装时抛 {@link IllegalStateException}。 */
+    /** 按来源查询基础伤害类型。实际命中可能根据攻防双方转为骰战近战。 */
     public static DamageCategory damageCategory(DamageSource source) {
         return service().damageCategory(source);
     }
@@ -257,24 +236,14 @@ public final class AstralDiceApi {
     * 注册只对某个大类生效的伤害钩子。
     *
     * <p>底层仍使用 StarEngine 的 {@link DamageHooks}：类别不匹配时返回 {@link EventResult#PASS}，
-    * 不打断同阶段其它钩子。未安装分类器时立即抛异常，避免注册出永不触发的钩子。
+    * 按实际命中分类，不打断同阶段其它钩子。
     */
     public static HookHandle registerDamageHook(DamageCategory category, DamagePhase phase, int priority,
                                                 DamageHook hook) {
         return service().registerDamageHook(category, phase, priority, hook);
     }
 
-    /** 安装本线骰战属性接线（仅 NeoForge 1.21.1 / Forge 1.20.1 调用）。 */
-    public static void installCombatStatSupport() {
-        service().installCombatStatSupport();
-    }
-
-    /** 当前线是否已安装骰战属性接线。 */
-    public static boolean isCombatStatSupported() {
-        return service().isCombatStatSupported();
-    }
-
-    /** 注册骰战属性钩子；未接线时抛 {@link IllegalStateException}。 */
+    /** 注册骰战属性钩子。 */
     public static CombatStatHandle registerCombatStatHook(CombatStat stat, CombatStatStage stage, int priority,
                                                          CombatStatHook hook) {
         return service().registerCombatStatHook(stat, stage, priority, hook);
@@ -302,6 +271,9 @@ public final class AstralDiceApi {
 
     /** 选择器能否选中该目标（与游戏内选牌口径一致）。 */
     public static boolean matchesPlayerSelection(TargetType type, Player selector, LivingEntity target) {
+        if (type == TargetType.PLAYER_OR_REGISTERED) {
+            return com.merlinkitsune.starengine.target.SelectorTargets.matches(type, selector, target);
+        }
         return service().matchesPlayerSelection(type, selector, target);
     }
 
@@ -450,17 +422,22 @@ public final class AstralDiceApi {
         return service().isSignItem(stack);
     }
 
+    /** Read a sign stack's level and next upgrade. Returns null for unsupported items or platforms. */
+    public static SignProgressView signProgress(ItemStack stack) {
+        return requireRegistration().signs().apply(stack);
+    }
+
     /**
     * 激活一件立牌（非玩家宿主的主动技能入口）。
     *
-    * <p>玩家宿主请直接走立牌自身的玩家流程；本方法对玩家恒返回 {@code false}（与四条线语义一致）。
+    * <p>玩家宿主请直接走立牌自身的玩家流程；本方法对玩家恒返回 {@code false}（与三条线语义一致）。
     * forge-1.20.1 线按 curios `stand` 槽解析已装备立牌，`stack` 只用于类型判定。
     */
     public static boolean activateSign(ItemStack stack, LivingEntity holder) {
         return service().activateSign(stack, holder);
     }
 
-    /** 实体身上是否有"骰子祝福"（五线效果注册器类型不同，经平台层判定）。 */
+    /** 实体身上是否有"骰子祝福"（三线效果注册器类型不同，经平台层判定）。 */
     public static boolean hasDiceBlessing(LivingEntity entity) {
         return service().hasDiceBlessing(entity);
     }
@@ -588,10 +565,7 @@ public final class AstralDiceApi {
     }
 
     /**
-    * 注册法伤作用域判定器：命中的伤害即被当作远程 / 魔法伤害处理。
-    *
-    * <p>请只在初始化阶段调用（内容冻结 / 战斗开始之前）。内部注册表不是线程安全的，
-    * 运行期注册可能被并发遍历而漏算。
+    * 注册外部魔法判定。命中时归入 {@link DamageCategory#EXTERNAL_MAGIC}。
     */
     public static void registerSpellDamageMatcher(SpellDamageMatcher modifier) {
         service().registerSpellDamageMatcher(modifier);
@@ -744,11 +718,6 @@ public final class AstralDiceApi {
     /** 「获得星币时直接存入钱包」是否生效（钱包关闭时恒 false）。 */
     public static boolean autoDepositOnObtain() {
         return service().autoDepositOnObtain();
-    }
-
-    /** 枪弹/炮弹类伤害是否计入法伤。 */
-    public static boolean firearmDamageAllowed() {
-        return service().firearmDamageAllowed();
     }
 
     /** actionbar 消息显示总时长（tick）。 */

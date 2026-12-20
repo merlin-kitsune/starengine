@@ -3,172 +3,174 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## 1.2.1 (all five platforms)
+## Unreleased (2.0.0-pre.1)
 
-> Vendored GeckoLib refreshed to the current upstream branch heads (4.8.6 / 4.9.5 / 5.5.3). No StarEngine API change; the vendored engine is compiled into every platform jar, so consumers must rebuild.
+### API changes
+
+- Breaking change. Removed the descriptor-only dice registry and its accessors. Use `registerDiceTierView`, `diceTierView` and `diceTierViews` for item-bound tiers. Hosts must provide a sign progress reader and implement Chip Shop settings.
+- Hooks use actual hit categories on all three loaders, distinguishing ordinary melee, dice melee, explosions and external magic. Removed the old classifier installer, feature probes and firearm-as-magic query and setting. Remove the last boolean argument from `GameplayConfigValues`, update the library pin and rebuild.
+- Removed the forwarding `ModEffectRemoval.remove(Player, …)` overload. Rebuild consumers against the shared `LivingEntity` entry point.
+
+## 27.1-SNAPSHOT.6
+
+### Build
+
+- Added `iconFile="icon.png"`, `iconBlur=false`, and `bannerFile="icon.png"` to `neoforge-26.1.2` `neoforge.mods.toml` for NeoForge's revamped mod list UI (keeping `logoFile="icon.png"` for legacy fallback). No API semantics or breaking changes; consumers should update `starengine_version` and rebuild all three targets.
+
+- Development builds target Forge 1.20.1, NeoForge 1.21.1 and NeoForge 26.1.2. Each target uses a standalone StarEngine jar. Consumers should update `starengine_version` and their CI checkout.
+- Upgraded NeoForge compile/runtime APIs to match the consumer: `neoforge-1.21.1` from `21.1.235` to `21.1.268`, and `neoforge-26.1.2` from `26.1.2.109` to `26.1.2.130`. No API semantics or breaking changes; consumers should update `starengine_version` and rebuild all three targets.
+
+### API
+
+- Added `DamageCategory.COUNTER` (ID `counter`) for counterattack queries and hooks. Existing ordinals are unchanged. Consumers should update their dependency and CI pin, handle the new enum case, and subscribe to `COUNTER` for counterattacks previously reported as `OTHER`.
+- Party affiliation and hostility now come exclusively from the installed host. Without a host, different players remain neutral and only explicit owner links are retained. FTB Teams, OPAC and scoreboard rosters are read only for authorized invitations.
+- **Breaking change.** Use `PartyApi` and `PartyRelations` in place of `EventTargetCollector` and `PlayerHostilityTracker`. Remove the three event team flags from `GameplayConfigValues` and `GameplayConstants`. Install one resolver at startup, pin the library and minimum runtime to `26.4-SNAPSHOT.28` and rebuild all three targets.
+
+## 26.4-SNAPSHOT.27
+
+### API
+
+- Addons can register an owner UUID reader per entity type with `PartyApi.registerCompanion` and query affiliation with `PartyApi.sameTeam`. Companions follow the current party and its declarations. Solo owner groups create no roster entries. Personal encounters, capabilities and data stay independent.
+- Consumers using these methods should pin the library and its runtime minimum to `26.4-SNAPSHOT.27` and rebuild all three targets. Existing resolvers still handle unregistered entities.
+
+## 26.4-SNAPSHOT.26
+
+### API
+
+- Added PartyApi and AstralDiceApi.parties for server-side party, member, invitation and hostility queries, authorized commands and change subscriptions. The library owns the party model, generated titles, import checks and save codec. Hosts attach saved data, packets and platform events.
+- Added the vanilla scoreboard as an invitation source for online players alongside FTB Teams and OPAC. Pin 26.4-SNAPSHOT.26 and rebuild. Existing PartyRelations queries remain available.
+
+## 26.4-SNAPSHOT.25
+
+### Changes
+
+- Updated the vendored GeckoLib for NeoForge 1.21.1 to 4.9.6. Constant Molang rotation expressions now convert to radians, and GeoModel retains the fields used by older mixins. Pin 26.4-SNAPSHOT.25 and rebuild. No model or animation changes are required.
+- Included the upstream GeckoLib license in the Forge 1.20.1 and NeoForge 26.1.2 jars and the mclib notice in the Forge jar.
+
+## 26.4-SNAPSHOT.24
+
+### API
+
+- Consumers can install a party resolver for membership, registered companions and hostility. Bound queries collect online teammates across dimensions, with no ungrouped fallback. External FTB and OPAC rosters remain available for explicit imports. Unbound consumers retain legacy behavior. Pin StarEngine 26.4-SNAPSHOT.24 and rebuild to use the new API.
+
+## 26.4-SNAPSHOT.23
+
+### API
+
+- Added Astral Dice Chip Shop settings for dice-star quality weights and school and category coefficients. Consumers using the new API must pin 26.4-SNAPSHOT.23.
+
+## 26.4-SNAPSHOT.22
+
+### API
+
+- Added a target selector type for players and entities registered with Astral Dice as player-like targets or dice combatants.
+- Forge and NeoForge can remove effects from any living entity via the guarded removal API. Consumers using either addition must pin 26.4-SNAPSHOT.22, update the CI checkout to its commit, and rebuild.
+
+## 26.4-SNAPSHOT.21
+
+### API
+
+- Added a read-only sign progress query for the stored level, next upgrade cost, and level eligibility for potential awakening. Consumers using it must pin `26.4-SNAPSHOT.21`.
+
+## 26.4-SNAPSHOT.20
+
+### Combat
+
+- Player defense now starts at 0. The armor and toughness coefficients and the mob formula keep their existing values.
+- Update the StarEngine dependency and CI checkout to this snapshot and rebuild consumers on all three platforms.
+
+## 26.4-SNAPSHOT.19
 
 ### Vendored GeckoLib
 
-- 1.20.1 (`forge-1.20.1`, `fabric-1.20.1`): regenerated from the `1.20.1` branch head, GeckoLib `4.8.6`. 58 vendored files changed, plus `util/helper/LevelRendererGeckoLibAccess.java` added to both the `forge/` and the `fabric/` half (generated file count 235 -> 237).
-- 1.21.1 (`neoforge-1.21.1`, `fabric-1.21.1`): regenerated from the `1.21.1` branch head, GeckoLib `4.9.5`. 31 vendored files changed, plus `util/helper/LevelRendererGeckoLibAccess.java` added to `common/` (195 -> 196 files). The tree it replaces came from an earlier snapshot of the same branch; that snapshot's exact upstream version was not recorded in `MANIFEST.json`.
-- 26.1.2 (`neoforge-26.1.2`): regenerated from the `26.1` branch head, GeckoLib `5.5.3`. 7 vendored files changed, file set unchanged (294 files). The tree it replaces came from an earlier snapshot of the same branch; that snapshot's exact upstream version was not recorded.
-- Vendoring invariants unchanged: classes relocate to `com.merlinkitsune.starengine.geckolib`, `@Mod(` is stripped, `example` is excluded in every profile, and `mixin` stays excluded in the GeckoLib 4 profiles while remaining vendored for 26.1.2 (the v5 duck-typing mixins). `--check` reports `VENDOR_CHECK: OK problems=0` for all four regenerated profiles.
-- `vendored/mclib` is unchanged: GeckoLib `4.8.6` still pins `com.eliotlash.mclib:mclib:20`, the same artifact the existing relocated mclib sources were decompiled from, so the tree and `MCLIB_NOTICE.txt` stay valid.
-- `lib_version` / `mod_version` bumped to `1.2.1` on all five platforms (`1.2.1+fabric_1.20.1` / `1.2.1+fabric_1_21_1` / `1.2.1+forge_1.20.1` / `1.2.1+neoforge_1.21.1` / `1.2.1+neoforge_26.1.2`).
-- Consumers: set `starengine_version=1.2.1` on all five Astral Dice lines (Fabric `starengine_version_range` floor `1.2.1`), then rebuild and redeploy — the vendored GeckoLib is compiled into the jar, so a stale build silently keeps the old engine.
-- **Known limitation:** the 1.20.1 and 1.21.1 vendored profiles still exclude the upstream mixins, so the `util/helper/LevelRendererGeckoLibAccess` interface added in this version has no implementor and `geckolib$isRenderingInWorld()` always returns `false`; `GeoArmorRenderer` therefore skips its in-world glow-outline branch. The call sits behind an `instanceof` guard, so nothing crashes. The 26.1.2 profile keeps its mixins and is unaffected.
+- Integrated the StarEngine 1.2.0–1.2.1 release changes. The 1.2.0 release changed only version metadata.
+- Refreshed the bundled GeckoLib to 4.8.6 for Minecraft 1.20.1, 4.9.5 for 1.21.1, and 5.5.3 for 26.1.2. The core StarEngine API is unchanged. The vendored 1.21.1 GeckoLib removes the public `AutoGlowingTexture.PRINT_DEBUG_IMAGES` debug flag.
+- The two GeckoLib 4 platforms still omit upstream mixins, so the in-world armor glow outline is unavailable there. NeoForge 26.1.2 retains its GeckoLib mixins.
+- The 1.21.1 renderer still has open issues with custom combined vertex buffers and texture-size lookups that miss before a resource reload.
+- Consumers must pin `26.4-SNAPSHOT.19`, update the CI checkout, and rebuild against the three new library artifacts.
 
-## 1.2.0 (all five platforms)
-
-> First stable release of the 1.2.x line: the `1.2.0-pre.2` codebase with the version metadata moved to the bare `1.2.0`. This is the version the Astral Dice `1.6.0-rc.1` release pins as its prerequisite.
-
-### This release
-
-- No functional change from `1.2.0-pre.2`. The only edits are `lib_version` and `mod_version` in the five platform `gradle.properties` files: `lib_version=1.2.0`, `mod_version=1.2.0+fabric_1.20.1` / `1.2.0+fabric_1_21_1` / `1.2.0+forge_1.20.1` / `1.2.0+neoforge_1.21.1` / `1.2.0+neoforge_26.1.2`.
-- `publishToMavenLocal` succeeds on all five platforms: `BUILD SUCCESSFUL in 8m 20s`, 38 actionable tasks. Installed artefacts: `starengine-fabric-1.20.1-1.2.0.jar`, `starengine-fabric-1.21.1-1.2.0.jar`, `starengine-forge-1.20.1-1.2.0.jar` (reobf SRG jar), `starengine-neoforge-1.21.1-1.2.0.jar`, `starengine-neoforge-26.1.2-1.2.0.jar`.
-- Consumer wiring in the same batch: `starengine_version=1.2.0` on all five Astral Dice lines, Fabric `depends.starengine` range `>=1.2.0 <2.0.0`, NeoForge/Forge `[1.2.0,2.0.0)` (template-expanded from `${starengine_version}`).
-## 1.2.0-pre.2 (all five platforms)
-
-> Final parity release for the Astral Dice mainline alignment. Adds the complete `api.astral` surface, moves `TargetType` / `HostileTargets` under `api.*`, and folds the content-ownership and C-split changes into this version. `pre.3` / `pre.4` were internal iterations.
-
-### Breaking (pre-release only)
-
-- `TargetType` moved from `com.merlinkitsune.starengine.target` to `com.merlinkitsune.starengine.api.target`; `HostileTargets` moved from `...starengine.combat` to `...starengine.api.combat`.
-- The 18 effect classes, `Rarity`, and the five `AstralRarities` shims now live in the consumer. The 25 content fields and `cardCostForStar` moved to `AstralGameplayConstants`; `GameplayConstants` keeps only the eight generic fields. See the internal notes below.
-- `AstralEvent` ships as two source variants: `common/src/main/java-rl` (`ResourceLocation`) and `neoforge-26.1.2` (`Identifier`). Both are one logical type; do not put both on one classpath.
-
-### Added
-
-- 37 logical API classes (38 physical files) under `com.merlinkitsune.starengine.api.astral`: root 2, combat 20, choice 1, client 3, data 3, event 5, playerlike 3.
-- `AstralDiceApi` exposes 103 `public static` methods; `AstralDiceService` exposes 101.
-- Four legacy build files include `common/src/main/java-rl`; NeoForge 26.1.2 uses its own `Identifier` variant.
+## 26.4-SNAPSHOT.18 (all three platforms)
 
 ### Changed
 
-- All five `lib_version` / `mod_version` move to `1.2.0-pre.2`.
-- Five jars rebuilt and published; each carries 47 `api/astral` entries. Mainline five-line `clean assemble` and jar class checks passed.
+- **Breaking (content constants moved out)**: `GameplayConstants` no longer holds Astral Dice content values. The 25 content fields (starlight, markers, effect-card cooldown/stacks/plays, charge/sign caps and timers, character tuning, dice-blessing/cursed-sword values, card-slot/cost values, combat/spell/healing intervals) and `cardCostForStar(int)` moved to the consumer mod as `com.merlinkitsune.astral_dice.component.AstralGameplayConstants`, where they are `public static final`; the two derived tick fields are constant expressions. No aliases are kept.
+- The library class keeps only the generic seam: `GIVE_GUIDE_BOOK_ON_FIRST_JOIN`, `EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`, `ALLOW_FIREARM_DAMAGE`, `ACTIONBAR_DURATION_TICKS`, `ACTIONBAR_FADE_TICKS` and `TARGET_SELECT_RADIUS`. `applyConfig(GameplayConfigValues)` writes only those fields, and `GameplayConfigValues` stays at seven fields.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.18` on all three platforms; consumers must sync their pins.
 
-**Internal pre.4 (folded into pre.2): C split**
+### Verification
 
-> Content-constant release for the Astral Dice mainline C split. The 25 Astral Dice content fields and `cardCostForStar` moved to the consumer `AstralGameplayConstants`; `GameplayConstants` keeps only the eight generic config/seam fields.
+- `clean compileJava publishToMavenLocal --offline` with JDK 21: BUILD SUCCESSFUL in 16 s; all three `starengine-*-26.4-SNAPSHOT.18.jar` artifacts are in Maven Local. `javap` on each jar `GameplayConstants` lists every generic field and none of the content fields or `cardCostForStar`.
+- Consumer `astral_dice` `26.4-SNAPSHOT.97` compiles all three lines against `.18`; each jar carries `AstralGameplayConstants` (25 `public static final int` fields), bundles no library `GameplayConstants`, and declares `[26.4-SNAPSHOT.18,27.0.0)` / `>=26.4-SNAPSHOT.18 <27.0.0`. `work/verify_c.sh` returns 0 for all three.
+- Honest boundary: no live-game run. This is a compile-time ownership move with unchanged values; config reload and the 179 rewritten consumer files are proven only by compilation and bytecode inspection here.
 
-### Breaking (pre-release only)
-
-- Removed the 25 content fields (`MAX_STARLIGHT` ... `HEALING_TIMER_TICKS`) and `cardCostForStar(int)` from `GameplayConstants`. Consumers must use `com.merlinkitsune.astral_dice.component.AstralGameplayConstants` for those names.
-- `GameplayConfigValues` is unchanged (7 fields). `applyConfig` now only writes the generic fields; it no longer derives `SIGN_ACTIVE_COOLDOWN_TICKS` or `DICE_BLESSING_DURATION_TICKS` because both are compile-time constants in the consumer class.
-- The eight generic fields (`GIVE_GUIDE_BOOK_ON_FIRST_JOIN`, `EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC`, `ALLOW_FIREARM_DAMAGE`, `ACTIONBAR_DURATION_TICKS`, `ACTIONBAR_FADE_TICKS`, `TARGET_SELECT_RADIUS`) remain.
-
-### Changed
-
-- All five `lib_version` / `mod_version` move to `1.2.0-pre.4`.
-- The five jars are rebuilt and published; `GameplayConstants` no longer carries content fields. Mainline consumer verification is `C_VERIFY_OK`.
-
-**Internal pre.3 (folded into pre.2): A/B content ownership**
-
-> Content-ownership release for the Astral Dice mainline A/B migration. The 18 MobEffect classes, `Rarity`, and the five `AstralRarities` platform shims moved to the consumer. This is a pre-release breaking change; only the `1.2.0-pre.x` line is affected.
-
-### Breaking (pre-release only)
-
-- Removed `common/.../effect/*` (18 classes), `common/.../item/Rarity`, and the five `<line>/src/main/java/.../item/AstralRarities` files. Consumers must use `com.merlinkitsune.astral_dice.effect.*` and `com.merlinkitsune.astral_dice.item.{Rarity,AstralRarities}`; NeoForge consumers must retarget `META-INF/enumextensions.json` to `com/merlinkitsune/astral_dice/item/AstralRarities`.
-- The rest of the `1.2.0-pre.1` API is unchanged.
+## 26.4-SNAPSHOT.17 (all three platforms)
 
 ### Changed
 
-- All five `lib_version` / `mod_version` move to `1.2.0-pre.3`.
-- The five jars are rebuilt and published; no old effect/Rarity/AstralRarities classes remain. Mainline consumer verification is `AB_VERIFY_OK`.
+- **Breaking (content moved out)**: the library no longer defines Astral Dice content types. The 18 `MobEffect` subclasses under `common/src/main/java/com/merlinkitsune/starengine/effect/` moved to the consuming mod as `com.merlinkitsune.astral_dice.effect.*`; `common/src/main/java/com/merlinkitsune/starengine/item/Rarity.java` moved to `com.merlinkitsune.astral_dice.item.Rarity`; and the three platform copies of `src/main/java/com/merlinkitsune/starengine/item/AstralRarities.java` moved to `com.merlinkitsune.astral_dice.item.AstralRarities` on the same lines. No deprecated aliases are kept.
+- The NeoForge enum-extension entries that referenced `com/merlinkitsune/starengine/item/AstralRarities` now live in the consumer mod and point at `com/merlinkitsune/astral_dice/item/AstralRarities` (5 entries on each NeoForge line).
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.17` on all three platforms; consumers must sync their pins.
+- `StarCoinWalletState` stays in the library by user ruling; the `GameplayConstants` split is deferred to the next batch.
 
-**P1 dedupe baseline (pre.2)**
+### Verification
 
-> Version-only release for the Astral Dice mainline P1 dedupe. No Java/API change; the five jars are rebuilt and republished so consumers can pin the same source state as `1.6.0-pre.2`.
+- `clean publishToMavenLocal --offline` with JDK 21: BUILD SUCCESSFUL; all three `starengine-*-26.4-SNAPSHOT.17.jar` artifacts are in Maven Local, and each was checked to contain none of the removed effect/Rarity/AstralRarities classes. The library source tree has no residual `starengine.effect` / `starengine.item.Rarity` / `starengine.item.AstralRarities` reference.
+- Consumer `astral_dice` `26.4-SNAPSHOT.96` compiles all three lines against `.17`; its three jars contain the moved classes and no old package. A dedicated `work/verify_ab.sh` check returns `AB_VERIFY_OK` for all three jars.
+- Honest boundary: no live-game run. The NeoForge enum-extension wiring is validated only at class/file-path level; a real client/server start is still required to prove the `Rarity` constants are injected at runtime.
+
+## 26.4-SNAPSHOT.16 (all three platforms)
 
 ### Changed
 
-- `lib_version` / `mod_version` move to `1.2.0-pre.2` on all five platforms.
-- The five `1.2.0-pre.2` jars remain the canonical home of `combat/PartyRelations`, `event/EffectTimerGuard`, `combat/EliteTargets`, `target/HoldToSelect` and `target/SelfTargetable`; source is unchanged from `1.2.0-pre.1`.
+- **Breaking (removed type)**: `api/astral/platform/AstralDicePlatform` is gone. It was a 207-line, 29-default abstraction of the consuming mod's loader platform, described the mod's own `AstralDiceMod` wiring, and had no consumer inside this library (only two unused imports pointed at it). The interface now lives in the mod as `com.merlinkitsune.astral_dice.platform.AstralDicePlatform`; the library exposes no replacement because addons should use `AstralDiceApi`.
+- Removed the two dead imports from `api/astral/AstralDiceApi.java` and `api/astral/AstralDiceService.java`.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.16` on all three platforms; consumers must sync their pins.
 
-## 1.2.0-pre.1 (all five platforms)
-
-> Pre-release that folds the `26.4-SNAPSHOT` development line into the 1.1.x release line for Astral Dice 1.6.0-pre.1. No breaking changes to the 1.1.0 API; the additions are listed below.
+## 26.4-SNAPSHOT.15 (all three platforms)
 
 ### New
 
-- `api/content`: `ContentDescriptor` / `ContentRegistry`, plus `DiceTier` + `DiceTiers`, `SignDescriptor` + `Signs`, and `ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`.
-- `api/economy`: `EntityWallet` / `PlayerWallet` / `WalletRegistry`; players resolve through `StarEngineEconomy`, other entities by registration order.
-- `api/combat/damage`: `DamagePhase` (INCOMING / AFTER_ARMOR / POST / DEATH), `DamageContext`, `DamageHook`, `HookHandle`, `DamageHooks` (descending priority, exception isolation, first non-PASS short-circuit).
-- `api/event/core`: `EventResult`, `DefaultedValue` / `DefaultedFloat`, and mutable value holders.
-- New `fabric-1.21.1` platform (Fabric Loader 0.19.x, Fabric API, Java 21).
-- Vendored GeckoLib 4.8.x is built into all five platform jars; consumers no longer add GeckoLib separately.
+- `api/astral`: the Astral Dice contract surface now lives in this library — 36 interfaces/enums under `client`, `combat`, `data`, `event`, `choice`, `platform` and `playerlike`, plus `AstralDiceApi` (100 static facade methods) over the new `AstralDiceService` SPI. The consuming mod installs its implementation during construction.
+- `AstralEvent` uses `ResourceLocation` on three lines but `Identifier` on 26.1.2, so it ships from `common/src/main/java-rl` for those three lines and as a 26.1.2-only copy; the three platform projects add that source directory.
 
 ### Changed
 
-- `DiceTier#targetChipSlots` now returns the absolute chip-slot count; `chipSlots(int)` is the unambiguous accessor and `chipBonus(int)` is a deprecated alias.
-- All five platforms move to `lib_version=1.2.0-pre.1`; `mod_version` adds `+neoforge_1.21.1`, `+forge_1.20.1`, `+neoforge_26.1.2`, `+fabric_1.20.1`, or `+fabric_1_21_1`.
-- Forge 1.20.1 keeps the 47.1.47 runtime floor.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.15`; consumers must sync their pins.
 
-## 26.4-SNAPSHOT.13 (all five platforms)
+## 26.4-SNAPSHOT.14 (all three platforms)
+
+### Changed
+
+- **Breaking (package move)**: `target/TargetType` moved to `api/target/TargetType`, and `combat/HostileTargets` moved to `api/combat/HostileTargets`. Package declarations and every in-library reference were updated; consumers must change their imports. No deprecated aliases are kept for the old package paths.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.14` on all three platforms; consumers must sync their pins to this version.
+
+## 26.4-SNAPSHOT.13 (all three platforms)
 
 ### Changed
 
 - `api/content/dice`: `DiceTier#targetChipSlots` now returns the **absolute** chip-slot count for the star level. The old implementation added `cardSlots` to `chipBonus`, which double-counted slots for consumers that store absolute values.
 - Added `DiceTier#chipSlots(int)` as the unambiguous accessor; the old `chipBonus(int)` stays as a deprecated alias.
 - `DiceTiers.register` parameter renamed from `chipBonus` to `chipSlots`; the registration shape is unchanged.
-- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.13` on all five platforms; consumers must sync their pins to this version.
+- `lib_version` / `mod_version` move to `26.4-SNAPSHOT.13` on all three platforms; consumers must sync their pins to this version.
 
-## 26.4-SNAPSHOT.12 (all five platforms)
+## 26.4-SNAPSHOT.12 (all three platforms)
 
 ### New
 
 - `api/content`: `ContentDescriptor` / `ContentRegistry`, plus `DiceTier` + `DiceTiers`, `SignDescriptor` + `Signs`, and `ChipSchool` / `ChipCategory` / `ChipDescriptor` + `Chips`.
 - `api/economy`: `EntityWallet` / `PlayerWallet` / `WalletRegistry`; players always resolve through `StarEngineEconomy`, other entities by registration order.
 - `api/combat/damage`: `DamagePhase` (INCOMING / AFTER_ARMOR / POST / DEATH), `DamageContext`, `DamageHook`, `HookHandle`, `DamageHooks` (descending priority, exception isolation, first non-PASS short-circuit).
-- `platform`: `StarEnginePlatform` / `StarEnginePlatforms`; all five entrypoints now install the wallet storage through the factory.
+- `platform`: `StarEnginePlatform` / `StarEnginePlatforms`; all three entrypoints now install the wallet storage through the factory.
 
 ### Changed
 
-- `lib_version` / `mod_version` are unified at `26.4-SNAPSHOT.12` on all five platforms; consumers must sync their pins to this version.
+- `lib_version` / `mod_version` are unified at `26.4-SNAPSHOT.12` on all three platforms; consumers must sync their pins to this version.
 
-## 26.4-SNAPSHOT.2 (neoforge-1.21.1 / forge-1.20.1 / neoforge-26.1.2) / 26.4-SNAPSHOT.9 (fabric-1.21.1) / 26.4-SNAPSHOT.11 (fabric-1.20.1)
+## 26.4-SNAPSHOT.2
 
 ### Breaking (user-authorized, 2026-11-09)
 
-- Removed the legacy `starengine_lib` modId wallet compatibility: `LEGACY_ROOT_KEY` + `migrateLegacyRoot` on the Forge/NeoForge storages, and `LEGACY_COMPONENT_ID` / `LEGACY_WALLET` + the offline read fallback on both Fabric storages. Wallet data is now read **only** from the `starengine` root key (Fabric: attachment `starengine:star_coin_wallet`); a save that keeps its wallet solely under the legacy key no longer migrates and reads as zero. This is safe because the consumer `1.5.0` line had already migrated live saves; the old "delete in 2.0.1" TODO is closed early by explicit user decision. Consumers move to `26.4-SNAPSHOT.2` (Forge / NeoForge 1.21.1 / 26.1.2), `26.4-SNAPSHOT.9` (fabric-1.21.1) and `26.4-SNAPSHOT.11` (fabric-1.20.1).
-
-## 26.4-SNAPSHOT.8 (fabric-1.21.1) / 26.4-SNAPSHOT.10 (fabric-1.20.1)
-
-> Fabric-only line. The `fabric-1.21.1` and `fabric-1.20.1` subprojects took over the Puzzles Lib event
-> bridge (and its Forge Config API Port dependency) used by Astral Dice. They version independently from
-> the other three platforms, which remain at `26.4-SNAPSHOT.1`; snapshots `.2`-`.10` were internal
-> iterations, and the final state is summarized here.
-
-### New
-
-- `api/event/core`: `EventResult`, `MutableFloat`, `MutableInt`, `MutableValue`, `DefaultedValue`,
-  `DefaultedFloat`, `EventInvoker`.
-- `api/event/v1`: living/player/level callbacks mirroring the Puzzles public API used by Astral Dice
-  (hurt / death / drops / change-target; mob-effect apply / remove / expire / affects; block break;
-  player copy; item touch / pickup; anvil update / use), with Fabric mixins for both 1.21.1 and 1.20.1.
-- `starengine.fabric.mixins.json` and its generated refmap on both fabric platforms.
-
-### Fixed
-
-- 1.21.1 `EventPoster` now stops at the first non-PASS result, so a later `PASS` listener no longer
-  overwrites an earlier `INTERRUPT` (matches the 1.20.1 bridge).
-- 1.21.1 `ItemEntity` `ALLOW` path calls `Inventory.add` before `Player.take`, matching vanilla and
-  preventing item loss.
-- `DefaultedValue.isSet()` distinguishes an explicit `accept(null)` from "never set"; `getAsOptional()`
-  still returns empty for an explicit null.
-- 1.21.1 / 1.20.1 `removeEffect` dispatch now has null and `hasEffect` guards.
-- 1.21.1 `AnvilMenuMixin` extends `ItemCombinerMenu` (the inherited `access` / `player` / `inputSlots` /
-  `resultSlots` fields are no longer shadowed); 1.20.1 has the equivalent fix.
-- 1.20.1 `CapturedDrops` moved from the mixin package to `fabric/impl` (a mixin package cannot be
-  referenced directly).
-- 1.21.1 `addEffect`'s `@ModifyVariable` returns the captured old instance, preserving the vanilla
-  `ifnonnull` branch on the first application.
-
-### Changed
-
-- `fabric-1.21.1` is `26.4-SNAPSHOT.8`, `fabric-1.20.1` is `26.4-SNAPSHOT.10`; both are published to
-  Maven Local. The consumer pins follow (`>=26.4-SNAPSHOT.8` / `>=26.4-SNAPSHOT.10`, upper bound `<27.0.0`).
+- Forge and NeoForge wallet storage removed `LEGACY_ROOT_KEY` and `migrateLegacyRoot`. It reads only the `starengine` key. Saves with only the legacy key now read as zero. Astral Dice 1.5.0 had already migrated existing saves. Consumers now use `26.4-SNAPSHOT.2`.
 
 ## 26.4-SNAPSHOT.1
 
@@ -177,17 +179,17 @@
 
 ### Changed
 
-- Version numbers: all four platforms are `lib_version = 26.4-SNAPSHOT.1` and `mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` /
-  `+forge_1.20.1` / `+neoforge_26.1.2` / `+fabric_1.20.1`; the `multi-dev-next` consumer pins
+- Version numbers: all three platforms are `lib_version = 26.4-SNAPSHOT.1` and `mod_version = 26.4-SNAPSHOT.1+neoforge_1.21.1` /
+  `+forge_1.20.1` / `+neoforge_26.1.2`; the `multi-dev-next` consumer pins
   `starengine_version = 26.4-SNAPSHOT.1`, and its loader-side range upper bound moves from `2.0.0` to `27.0.0`
   (the major digit is the year, so only a breaking change bumps it to `27.x`).
 
 ### Fixed
 
-- The four `gradle.properties` still carried `mod_version = 1.1.0+<platform>` (only `lib_version` had been bumped), so a
+- The three `gradle.properties` still carried `mod_version = 1.1.0+<platform>` (only `lib_version` had been bumped), so a
   consumer's loader-side check — `astra` declares `starengine` as `[26.4-SNAPSHOT.1,27.0.0)` against the **mod** version —
   rejected the library during pre-loading (`Currently, starengine is 1.1.0+neoforge_1.21.1`). `mod_version` is now really
-  `26.4-SNAPSHOT.1+<platform>` on all four platforms, matching the entry above; artefacts republished to Maven Local (2026-10-27).
+  `26.4-SNAPSHOT.1+<platform>` on all three platforms, matching the entry above; artefacts republished to Maven Local (2026-10-27).
 
 ## 1.1.0
 
@@ -199,8 +201,8 @@
 
 ### Changed
 
-- Version numbers: all four platforms are `lib_version = 1.1.0` and `mod_version = 1.1.0+neoforge_1.21.1` /
-  `+forge_1.20.1` / `+neoforge_26.1.2` / `+fabric_1.20.1`. Consumers pin `starengine_version = 1.1.0`, and the
+- Version numbers: all three platforms are `lib_version = 1.1.0` and `mod_version = 1.1.0+neoforge_1.21.1` /
+  `+forge_1.20.1` / `+neoforge_26.1.2`. Consumers pin `starengine_version = 1.1.0`, and the
   loader-side dependency range lower bound becomes `[1.1.0,2.0.0)`.
 - Source license is **GPL-3.0-only** from this release on (`LICENSE`); `1.0.0`–`1.0.12` and the already distributed
   `1.1.0-pre.1` / `1.1.0-pre.2` builds stay under MIT.
@@ -213,7 +215,7 @@
   group/package root `com.merlinkitsune.starenginelib` → `com.merlinkitsune.starengine`, artifactId prefix
   `starengine_lib-` → `starengine-`; the version stays `2.0.0-SNAPSHOT.15`. The wallet NBT root key is now `starengine`,
   with an on-read migration from the legacy `starengine_lib` key logging
-  `AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine` (removed in 2.0.1); the Fabric attachment id follows the same rule.
+  `AP_WALLET_NBT_MIGRATED:key=starengine_lib->starengine` (removed in 2.0.1).
   Consumers must update imports, the `starengine_lib_version` pin and JarJar coordinates.
 
 ### New
@@ -240,17 +242,9 @@
   facade** (2026-10-19, sunk from the `astral_dice` consumer): `EliteTargets#isEliteOrBoss` keeps its signature and
   criteria verbatim (health > 40 or armor > 20; `c:bosses` / boss bar; third-party markers). The Apotheosis check that
   used to live in the consumer (the persisted NBT keys `apoth.boss` / `apoth.miniboss`) is now a **built-in probe
-  registered by default** in the library and read via reflection, so all four platforms compile (Fabric 1.20.1 has no
-  `Entity#getPersistentData()`, where the probe always returns `false`); consumers call only the library's semantic
+  registered by default** in the library. Consumers call only the library’s semantic
   method and no longer touch those keys. Consumers must switch to the library `EliteTargets` and delete their own
   per-platform copies (pin follows this version).
-
-- **New Fabric 1.20.1 platform subproject** (2026-10-01): the library now ships for **four platforms** —
-  `neoforge-1.21.1` / `forge-1.20.1` / `neoforge-26.1.2` / **`fabric-1.20.1`**
-  (artifactId `starengine-fabric-1.20.1`), all sharing **one version number**. The Fabric platform
-  contributes 9 platform wiring classes (wallet attachment persistence / rarity extension / Trinkets adapter /
-  event base classes / tags, etc.) with **zero changes** to the shared `common` sources.
-  The consumer `astral_dice`'s `fabric-1.20.1` line now depends on this library.
 
 - **New effect-card targeting surface `combat/CreatureTargets` + `TargetType.CREATURE` / `CREATURE_OR_RIVAL`**
   (2026-10-03, ported from the `main` line 1.0.9): hostile union neutral (pets excluded) union untamed
@@ -266,28 +260,25 @@
 
 ### Changes
 
-- Four-platform `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.10` -> **`2.0.0-SNAPSHOT.11`** (same number on
-  all four); the consumer `astral_dice` four lines follow with `starengine_version = 2.0.0-SNAPSHOT.11`.
+- three-platform `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.10` -> **`2.0.0-SNAPSHOT.11`** (same number on
+  all three); the consumer `astral_dice` three lines follow with `starengine_version = 2.0.0-SNAPSHOT.11`.
 
-- Four-platform `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.11` -> **`2.0.0-SNAPSHOT.12`** (same number on all four);
-  the consumer `astral_dice` four lines follow with `starengine_version = 2.0.0-SNAPSHOT.12` (the fabric line's
-  version-range lower bound moves with it).
+- three-platform `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.11` -> **`2.0.0-SNAPSHOT.12`** (same number on all three);
+  the three `astral_dice` targets use `starengine_version = 2.0.0-SNAPSHOT.12`.
 
 - **`component/GameplayConstants#CURSED_SWORD_BONUS_MAX`: `16` -> `32`** (user ruling, 2026-10-02).
   The Cursed Sword chip's stacking attack-bonus cap **within a single Dice Blessing cycle** is **doubled**.
   A pure value change - no public type / method / field signature, visibility or semantic shape is altered,
   so consumers need **no** code change (both `CursedSwordChipItem#onKill` and the tooltip renderer read the
-  field directly). This entry **absorbs** the only substantive change of the former standalone
-  `fabric-1.20.1` branch that had not been merged into `next` (that branch was deleted on 2026-10-02; its
-  old line numbers `1.0.7` / `1.0.6-alpha.2` are retired with it).
-- **All four platforms' `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.8` -> `2.0.0-SNAPSHOT.9`** (one number for all four).
-- **The consumer `astral_dice`'s four lines** move their `starengine_version` to `2.0.0-SNAPSHOT.9` in the same batch.
+  field directly).
+- **All three platforms' `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.8` -> `2.0.0-SNAPSHOT.9`** (one number for all three).
+- **The consumer `astral_dice`'s three lines** move their `starengine_version` to `2.0.0-SNAPSHOT.9` in the same batch.
 
 - **`component/GameplayConstants#ACTIONBAR_FADE_TICKS`: `20` -> `10`** (2026-10-03, synced from `main`).
   The actionbar fade is now 0.5 s; together with `ACTIONBAR_DURATION_TICKS` (60 ticks) it has left the
   config file (consumers now inject constants directly), so the two actionbar values are no longer
   player-configurable.
-- All four platforms' `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.9` -> **`2.0.0-SNAPSHOT.10`**.
+- All three platforms' `lib_version` / `mod_version`: `2.0.0-SNAPSHOT.9` -> **`2.0.0-SNAPSHOT.10`**.
 
 ### Fixes
 
@@ -297,18 +288,18 @@
   `y = guiHeight - max(yShift, 68)`; both fields are patched `public` by NeoForge). Fixes "actionbar
   overlapping the item-name tooltip once absorption hearts / armour / mount health push the bars
   higher" (the old code hard-coded `68`, which only covered `max(lh, rh) <= 59`).
-  ⚠️ **`forge-1.20.1` / `fabric-1.20.1` keep the fixed `guiHeight - 68`**: vanilla 1.20.1 has no such
+  ⚠️ **`forge-1.20.1` keeps the fixed `guiHeight - 68`**: vanilla 1.20.1 has no such
   mechanism, so following it would misplace the text ⇒ **a registered platform difference**, noted
   in-place in both platforms.
 
-- **Aligned `client/ActionBarManager` to the vanilla actionbar position on all four platforms**
+- **Aligned `client/ActionBarManager` to the vanilla actionbar position on all three platforms**
   (ported from the `main` line `1.0.8`, 2026-10-03): the render `y` moved from `guiHeight()-58` to
   **`guiHeight()-68`**. Vanilla pins the hotbar item-name tooltip at `guiHeight-max(yShift,59)`, so the old
   `58` sat **1 px away on the same row and the two overlapped** (user-reported "ActionBar text sometimes
   overlaps the item name"). The previous sync (`1c0d128`) only carried the `ACTIONBAR_FADE_TICKS` **value**
   and **missed this position fix**; this release completes it and also corrects the class javadoc from
   "default 5 s, driven by config" to "default 3 s / 60 ticks" (`ACTIONBAR_DURATION_TICKS` is 60).
-  The four platforms' `ActionBarManager` is now **byte-for-byte identical** to the `main` line.
+  The three platforms' `ActionBarManager` is now **byte-for-byte identical** to the `main` line.
 
 - **`event/EventTargetCollector`: both the FTB Teams and the OPAC reflection targets did not exist at all**
   (ported to this snapshot line from the `main` line's `1.0.6` on 2026-10-01): the two backends were
@@ -376,7 +367,7 @@
   Historical "Release asset" mentions in older CHANGELOG sections are **kept** as a record of the facts then.
 - The three platforms' `build.gradle` "build artifact deployment" comment no longer points at "fetch a jar
   from this repository's Releases" (it now says: no jar downloads here, build from source instead) - the
-  previous version only covered the `main` / `fabric-1.20.1` lines and missed this one. Per this line's
+  previous update applied to `main` and missed `next`. Per this line's
   AGENTS §1 ("one bump per commit", no exception) a comment-only commit still bumps: `2.0.0-SNAPSHOT.5`
   -> **`2.0.0-SNAPSHOT.6`**.
 
@@ -384,8 +375,8 @@
 
 - **License changed to GPL-3.0-only (2026-10-23)**: source licensing moves from MIT to the GNU GPL v3 
   (version 3 only, not "any later version"). `LICENSE` now carries the full GPL-3.0 text followed by a 
-  "Project licensing notes" block (source / legacy releases / third party), and the four platforms' 
-  `mod_license` plus `fabric.mod.json`'s `license` field read `GPL-3.0-only`. Every release from `1.0.0` 
+  "Project licensing notes" block (source / legacy releases / third party), and the three platforms'
+  `mod_license` reads `GPL-3.0-only`. Every release from `1.0.0`
   through `1.0.12` and the already distributed `1.1.0-pre.1` / `1.1.0-pre.2` builds stay under MIT; that 
   grant is irrevocable, the MIT text is the `LICENSE` file at the corresponding release tag, and the 
   working tree no longer ships a separate MIT file.
@@ -753,8 +744,6 @@
 ## 1.0.0-SNAPSHOT.5
 
 > Convention: later edits to an entry already recorded for this version are merged into that entry — only the final version is kept, no "updated again" follow-ups.
-> Note on the version number: `.5` is the **merge-cleanup** release — the mainline (`multi-1.20.1-1.21.1` @ `8f68482`) has been merged into the consumer's `multi-dev-next`, so the library now deletes the "delete once merged" transition symbols on schedule. The bump is mandatory for the same reason as `.4`: the version does not end in `-SNAPSHOT` (a normal version under Maven semantics), so Gradle does not treat it as a changing module — without a bump a consumer keeps resolving the stale `.4` jar from `mavenLocal`.
-
 ### Project
 
 - **Transition symbols deleted on schedule (the deleted part).** Before deleting anything, every symbol was proven to have **zero references** across the three merged consumer lines (`neoforge-1.21.1` / `forge-1.20.1` / `neoforge-26.1.2`) by grep, and then removed: (1) `EventTargetCollector`'s `collectTargets` / `collectTeamTargets` / `collectMaids` / `isMaidOwnedBy` (together with the `GameplayConstants.EVENT_RANGE` / `EVENT_APPLY_MAID` branch they used); (2) `GameplayConstants.KOMACHI_EXTRA_PLAYS_CAP`; (3) `effect/ReadyEffect` (sunk in `.4`, zero references after the merge). Decision notes: all 6 `collectTargets` grep hits belong to the consumer's **own** `RandomCardHandler.collectTargets` (a different class and signature), so the library method really is unreferenced; `EVENT_APPLY_MC_TEAM` / `EVENT_APPLY_FTB_TEAM` / `EVENT_APPLY_OPAC` and `EventTargetCollector.collectTeamPlayers` are **live** (called from several consumer sites) and were kept verbatim. Commands and raw output: `temp/t5-cleanup-notes-20260917.md`.
@@ -773,7 +762,7 @@
 ### Project
 
 - **The sink criteria for three-line shared classes are now recorded** (manifest: `temp/sink-manifest-20260917.md`). Candidate gate = "the same relative java file has an identical SHA-256 on all three lines" (229 java files across the three lines → 53 candidates); self-containment gate = "the reference closure stays inside the candidate set ∪ classes already in the library ∪ Minecraft/loader APIs". Every exclusion is listed with its reason: not identical across the three lines (176), depends on a consumer-specific class (`ModItems`, `ModAttachments`, `BaseChipItem`, `DiceCombatModifiers`, `SpellDamageRegistry`, …), or one of the 3 mixins (`mixin/trade/Merchant{Container,Menu,ResultSlot}Mixin`, which need a mixin config and a refmap the library has no infrastructure for).
-- **Pre-merge drift audit (the reason these classes were left untouched).** For every copy that dev-next had deleted and the mainline had later modified, the library counterpart was compared line by line: `component/GameplayConstants` already **carries the mainline constant values** (`MAX_MARKER` 16→32, `HAND_FAN_BIG_RANGE` made `final`, `MAX_STARLIGHT` / `EFFECT_CARD_COOLDOWN_SECONDS` / `MAX_EFFECT_STACKS` made `final`, …), and the only remaining differences are the deliberate "value-snapshot seam vs `ModCommonConfig`" split plus the transition symbols kept by prior convention (`EVENT_RANGE` / `EVENT_APPLY_MAID` / `KOMACHI_EXTRA_PLAYS_CAP` / `TARGET_SELECT_RADIUS`); `event/EventTargetCollector` keeps its **full implementation** in the library (the pre-merge consumer still calls `collectTargets(...)`); and the differences in `item/BossEntityUtil`, `event/SignActiveTriggeredEvent`, `event/ModEffectRemoval` and `client/ActionBarManager` (one copy per platform) are shim base classes and comments only. ⇒ None of the mainline's changes in this set can be lost by the merge.
+- Verified platform parity for the constants and event handling in `GameplayConstants`, `ModEffectRemoval` and `ActionBarManager`.
 - **Two leftover consumer-package references in `common` were removed.** The javadoc of `effect/HealingEffect` and `event/AmethystDiceHandler` still carried `{@link com.merlinkitsune.astral_dice.item.HealingManager}` and `{@link com.merlinkitsune.astral_dice.combat.SpellDamageRegistry}` — the earlier package rename only rewrote the `starengine` segment, so the consumer package survived verbatim; it never broke the build, but it violated the acceptance rule "`common` must contain no reference to a consumer-specific class". Both are now plain text, with zero change to behaviour or signatures; after the cleanup the library (including all three platform subprojects) references `com.merlinkitsune.astral_dice` **0** times.
 - **Consumers must raise their range lower bound to `1.0.0-SNAPSHOT.4`.** Both `gradle.properties` files in the dev-next worktree now carry the new `starengine_version` / `starengine_version_range`, and both `mods.toml` files expand to the same range through `${starengine_version_range}`. The semantics are the same "exact lower bound" as `.3`: `[1.0.0-SNAPSHOT.4,2.0)` rejects `.1` / `.2` / `.3`, accepts `.4` / `.10` / `1.0.0` / `1.1.0`, and still rejects `2.0.0`.
 
@@ -803,7 +792,7 @@
 - **The version was bumped to `1.0.0-SNAPSHOT.3` (mandatory).** This change deletes the in-library config module and the event-framework classes and narrows `GameplayConfigValues`, all binary-incompatible; because the version does not end in `-SNAPSHOT` (a normal version under Maven semantics), Gradle does not treat it as a changing module — without a bump a consumer keeps resolving the stale `.2` jar from `mavenLocal` and then fails to compile with "cannot find symbol".
 - **Maven publication.** NeoForge publishes `from components.java` (a plain Mojmap jar — NeoForge compiles and ships Mojmap from 1.20.5 on, so no remapping is needed); Forge 1.20.1 publishes `reobfJar`, i.e. the **production SRG jar**, because the consuming MDG LegacyForge remaps SRG jars to dev Mojmap names at resolution time. Publishing the non-reobfuscated dev jar instead would cause `NoSuchFieldError` in production. Both publications set an explicit `artifactId` so the coordinates match `archivesName`.
 - **Consumers must raise their range lower bound to `1.0.0-SNAPSHOT.3`.** Adjacent snapshots are **binary-incompatible** (`.1` → `.2` renamed the package; `.2` → `.3` removed the in-library config module, narrowed `GameplayConfigValues` and deleted the event-framework classes), while the older jars share the `modId` and the version *shape*, differing only in patch segment — so a loose range such as `[1.0.0-SNAPSHOT,2.0)` matches them too: a stale `.1` fails at runtime with `NoClassDefFoundError: com/merlinkitsune/starengine/...`, and a stale `.2` fails at compile time because classes such as `StarEngineConfigs` no longer exist. `[1.0.0-SNAPSHOT.3,2.0)` rejects `.1` / `.2` while accepting `.3` / `.10` / `1.0.0` / `1.1.0`, and still rejects `2.0.0`. Measured against `maven-artifact` 3.8.5 across three ranges × seven versions (`[1.0.0-SNAPSHOT.2,2.0)` rejects `.1`, accepts `.2`/`.3`/`.10`/`1.0.0`/`1.1.0` and rejects `2.0.0`; all three are "exact lower bound" semantics, so moving the bound to `.3` behaves identically); note `.10` compares **numerically** (not lexicographically), so a two-digit patch segment does not fall out of range.
-- **Auto-deploy on build.** `pushToPack` copies the library jar into both modpack `mods` directories after `build` (the SRG jar into the Forge test pack, the plain jar into the NeoForge pack), matching the consumer's existing "build means deploy" convention. This step is not optional: the consumer declares `starengine` as a required dependency, so a missing library jar makes the pack refuse to start. ⚠️ **Since 2026-09-12 this stops on development branches — `main` is exempt.** The library and the consumer must enter a pack as a **matched pair** (the consumer pins the library version at compile time *and* declares a range in `mods.toml`), so as soon as one side advances alone the pack holds an unmatched combination and dies at startup with `NoClassDefFoundError` or "missing required prerequisite". The consumer already stopped pushing on its development branch `multi-dev-next`, so this library stops in lockstep on `main`, freezing the packs on the last matched pair instead of letting one side overwrite them. The guard reads the current git branch from `.git/HEAD` at **execution time** (configuration-cache friendly; a branch switch takes effect immediately) and handles both layouts — a normal repository's `.git` directory and a worktree's `.git` *file* holding `gitdir: <path>`; an undeterminable branch (detached HEAD, no `.git`, i.e. CI) is skipped as well, which is the safe side. `-PdeployToPack` / `-PpackPush` still forces a push for manual releases — when you use it, push the consumer jar as well so the pair stays matched.
+- The `pushToPack` task supported installing matching library and consumer builds in test packs.
 - **Hosted on GitHub with its own CI and releases.** The repository now lives at <https://github.com/merlin-kitsune/starengine> and carries `.github/workflows/build.yml`, following the Astral Dice release convention: every push / PR / manual run builds both targets with JDK 21 + JDK 17 and uploads a `starengine-jars` artifact; a push to `main` auto-creates the tag (tag = base version, no `v` prefix, no `+loader` suffix); a tag push creates or updates a GitHub Release whose assets are both platform jars. One guard was added on top of the consumer's rule — **a version containing `-` (a snapshot) is not auto-tagged**, otherwise `1.0.0-SNAPSHOT.1` would be truncated to `1.0.0` and silently published as a release tag. The `gradlew` executable bit was also restored in the git index (`100644` → `100755`): committed from Windows, the repository shipped a non-executable wrapper, so `./gradlew` on the runner died with `Permission denied` (exit 126) before Gradle ever started. Because the consumer's CI checks this repository out first, that single defect reddened **both** repositories' Actions.
 - **The library version range must start at `1.0.0-SNAPSHOT`, not `1.0`.** Under Maven `ComparableVersion` semantics `1.0.0-SNAPSHOT.1 < 1.0`, so a consumer declaring `versionRange="[1.0,2.0)"` would reject every `1.0.0-SNAPSHOT.x` build and refuse to start. Verified empirically against `maven-artifact` 3.8.5 — both loaders route through `MavenVersionAdapter.createFromVersionSpec` → `VersionRange.createFromVersionSpec`: `[1.0,2.0)` excludes `1.0.0-SNAPSHOT.1`, while `[1.0.0-SNAPSHOT,2.0)` includes it together with `1.0.0` / `1.1.0`. The bound then has to be precise down to the snapshot index (currently `.2`, see the next entry), otherwise it is too loose to protect against an older jar at the same coordinate.
 - **The consumer's CI now builds the library first.** Because the library is published only to `mavenLocal`, Astral Dice's `build.yml` checks out this repository and runs `./gradlew publishToMavenLocal` before building itself. The two repositories' versions must therefore stay in lockstep (consumer's `starengine_version` ↔ this library's `lib_version`), or the consumer CI fails at dependency resolution.

@@ -1,7 +1,7 @@
 package com.merlinkitsune.starengine.combat;
 
 /**
- * 原版「抗性提升 + 保护附魔」两条**魔法减伤**通道的纯算术复刻（2026-09-26 用户裁决）。
+ * 原版「抗性提升 + 保护附魔」两条**魔法减伤**通道的纯算术复刻。
  *
  * <h2>为什么需要它</h2>
  * 原版 {@code LivingEntity#actuallyHurt} 的结算次序是：

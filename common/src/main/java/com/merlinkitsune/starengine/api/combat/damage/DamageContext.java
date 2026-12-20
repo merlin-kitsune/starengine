@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * 一次伤害链事件的上下文。金额可被监听器改写；{@link #cancel()} 表示取消本次伤害/死亡。
  *
- * <p>本类不包含任何加载器事件类型，便于五个平台共用。
+ * <p>本类不包含任何加载器事件类型，便于三个平台共用。
  */
 public final class DamageContext {
     private final LivingEntity entity;

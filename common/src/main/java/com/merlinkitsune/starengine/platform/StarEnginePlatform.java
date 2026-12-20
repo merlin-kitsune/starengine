@@ -3,9 +3,9 @@ package com.merlinkitsune.starengine.platform;
 import com.merlinkitsune.starengine.economy.EconomyStorage;
 
 /**
- * 平台工厂：common 只依赖本接口，五个平台子项目提供实现。
+ * 平台工厂：common 只依赖本接口，三个平台子项目提供实现。
  *
- * <p>本接口只暴露平台必需的能力；平台专有类（Curios、Fabric 事件、加载器标签等）仍留在
+ * <p>本接口只暴露平台必需的能力；平台专有类（Curios、加载器事件与标签等）仍留在
  * 各平台子项目，由具体的消费方或适配器使用。
  */
 public interface StarEnginePlatform {

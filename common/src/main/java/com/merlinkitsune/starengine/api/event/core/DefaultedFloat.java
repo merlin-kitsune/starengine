@@ -12,7 +12,7 @@ import java.util.Optional;
  *   <li>{@link #getAsOptionalFloat()} —— 只有 {@link #accept(float)} 调用过才返回非空。</li>
  * </ul>
  *
- * <p>本类型不依赖 Minecraft，五个平台子项目共用。
+ * <p>本类型不依赖 Minecraft，三个平台子项目共用。
  */
 public class DefaultedFloat extends MutableFloat {
     private final float defaultValue;

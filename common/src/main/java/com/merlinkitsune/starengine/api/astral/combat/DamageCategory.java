@@ -2,27 +2,28 @@ package com.merlinkitsune.starengine.api.astral.combat;
 
 import java.util.Locale;
 
-/**
- * 伤害大类：供附属 / KubeJS 按类别注册伤害链钩子。
- *
- * <p>分类只依据 {@link net.minecraft.world.damagesource.DamageSource} 与直接实体，
- * 由具体加载器线安装的 {@link DamageCategoryResolver} 给出。分类顺序固定为
- * {@code SKILL -> GUN -> MAGIC -> RANGED -> DICE_MELEE -> OTHER}：技能伤害优先于枪弹，
- * 枪弹优先于魔法/远程，避免第三方弹丸同时命中多个白名单。
- */
+/** 伤害钩子的公开分类。由宿主解析具体伤害源，枚举顺序不代表结算优先级。 */
 public enum DamageCategory {
-    /** 骰战 / 近战：直接实体为生物的攻击。 */
+    /** 符合骰战条件的近战命中。 */
     DICE_MELEE,
     /** 远程：箭矢、投掷物等非枪械弹射物。 */
     RANGED,
-    /** 魔法 / 法术：原版 magic、法术模组伤害类型、本模组 card_spell。 */
+    /** 本模组效果牌与筹码的魔法伤害。 */
     MAGIC,
     /** 枪弹 / 火炮：第三方枪械与火炮伤害。 */
     GUN,
     /** 技能：本模组 {@code astral_dice:skill_damage} 固定点数伤害。 */
     SKILL,
     /** 无法归类。 */
-    OTHER;
+    OTHER,
+    /** 反击。独立于普通近战和骰战，不进入主动攻击流程。 */
+    COUNTER,
+    /** 未进入骰战的近战。 */
+    MELEE,
+    /** 爆炸。 */
+    EXPLOSION,
+    /** 原版或其他模组的魔法伤害。 */
+    EXTERNAL_MAGIC;
 
     /** 小写 id，便于脚本与配置按字符串匹配。 */
     public String id() {

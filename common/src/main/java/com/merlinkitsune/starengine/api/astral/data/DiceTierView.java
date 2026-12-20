@@ -5,10 +5,7 @@ import java.util.function.IntUnaryOperator;
 /**
  * 一个已注册骰子阶层的**只读视图**：附属注册可玩骰子后拿到的稳定句柄。
  *
- * <p>为什么不是内部类型：内部的 {@code item.dice.DiceTier} 带着注册期才需要的
- * {@code Supplier<Item>}，而且与 StarEngine 的同名类分属两个包，
- * 附属按返回类型接很容易接错。这里只留下对外语义：
- * id、卡牌栏格数、按星级取筹码格数的函数。
+ * <p>视图只公开阶层和槽位数据，物品绑定由主模组持有。
  *
  * @param id        骰子 id（去掉命名空间的 path，如 {@code nether_star_dice}）
  * @param cardSlots 卡牌栏格数

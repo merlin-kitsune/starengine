@@ -6,9 +6,9 @@ import com.merlinkitsune.starengine.thirdparty.StarengineThirdParty;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 「精英怪物或 Boss」判定的**唯一入口**（2026-09-21 用户裁决，必须遵守）。
+ * 「精英怪物或 Boss」判定的**唯一入口**。
  *
- * <p>口径（用户原话）：
+ * <p>口径：
  * <ul>
  *   <li><b>精英</b>：原版或模组怪物，<b>血量 &gt; 40 或 护甲 &gt; 20</b>；</li>
  *   <li><b>Boss</b>：{@code c:bosses} 通用标签 / 屏幕上方 boss 血条（{@link BossEntityUtil}）；</li>
@@ -17,11 +17,10 @@ import net.minecraft.world.entity.LivingEntity;
  *       {@code apoth.miniboss} = Apothic Elite），玩法侧不再直接接触任何第三方 NBT 键或类。</li>
  * </ul>
  *
- * <p><b>为什么第三方判定下沉到库内门面</b>（2026-10-19 用户裁决）：本库**不硬依赖**任何第三方模组
+ * <p><b>为什么第三方判定下沉到库内门面</b>：本库**不硬依赖**任何第三方模组
  * （玩家可以不装），Apotheosis 的 {@code apoth.boss} / {@code apoth.miniboss} 两个实体持久化 NBT 键
  * （源码常量 {@code Invader.BOSS_KEY} / {@code Elite.MINIBOSS_KEY}）属于「第三方 API」⇒ 统一收进
- * {@link StarengineThirdParty} 的探针注册表，由库保证四平台可编译（Fabric 1.20.1 无
- * {@code Entity#getPersistentData()}，探针经反射自动降级为 {@code false}）。
+ * {@link StarengineThirdParty} 的探针注册表。
  * 未安装 Apotheosis 时这两个键恒不存在，判定自然为 {@code false}。
  *
  * <p>与 {@link HostileTargets} 的分工：「敌对」判的是**立场**，「精英」判的是**强度档位**，
@@ -29,10 +28,10 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class EliteTargets {
 
-    /** 血量阈值（用户裁决）：最大生命值**严格大于**该值即视为精英。 */
+    /** 血量阈值：最大生命值**严格大于**该值即视为精英。 */
     public static final float ELITE_HEALTH_THRESHOLD = 40.0F;
 
-    /** 护甲阈值（用户裁决）：护甲值**严格大于**该值即视为精英。 */
+    /** 护甲阈值：护甲值**严格大于**该值即视为精英。 */
     public static final int ELITE_ARMOR_THRESHOLD = 20;
 
     private EliteTargets() {

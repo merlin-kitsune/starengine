@@ -6,7 +6,7 @@ package com.merlinkitsune.starengine.api.event.core;
  * <p>用途：事件以「持有器对象」而非裸值传递，监听器通过 {@link #accept(int)} 回写，
  * 调用方随后用 {@link #getAsInt()} 读到最终值（避免为每个可变参数单独定义结果类型）。
  *
- * <p>本类型不依赖 Minecraft，五个平台子项目共用。
+ * <p>本类型不依赖 Minecraft，三个平台子项目共用。
  */
 public class MutableInt {
     protected int value;

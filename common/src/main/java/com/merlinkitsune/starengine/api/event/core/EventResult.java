@@ -15,7 +15,7 @@ import java.util.NoSuchElementException;
  * ⇒ {@link #getAsBoolean()} 对它抛 {@link NoSuchElementException}（与 {@link java.util.Optional#get()} 同构）。
  * 其余三个常量都会中断事件链，其中 {@link #ALLOW} / {@link #DENY} 分别携带 {@code true} / {@code false}。
  *
- * <p>本类型不依赖 Minecraft，五个平台子项目共用。
+ * <p>本类型不依赖 Minecraft，三个平台子项目共用。
  */
 public enum EventResult {
     /** 未参与裁决：不中断事件链，也没有布尔值。 */

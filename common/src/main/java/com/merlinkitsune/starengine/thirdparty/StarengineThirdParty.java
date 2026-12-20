@@ -7,18 +7,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 第三方模组联动的**唯一注册 / 调用门面**（2026-10-19 用户裁决，必须遵守）。
+ * 第三方模组联动的**唯一注册 / 调用门面**。
  *
  * <p><b>为什么要这个门面</b>：本库不硬依赖任何第三方模组，但部分玩法口径（如「精英 / Boss」判定）
  * 需要识别第三方写了什么标记。这类判定的键名、读取方式都属「第三方 API」——若散落在玩法代码里，
- * 一旦第三方改约定就要同时改四平台消费方。故库内只放**探针注册表**，默认注册内置探针，
+ * 一旦第三方改约定就要同时改三平台消费方。故库内只放**探针注册表**，默认注册内置探针，
  * 消费方按需注册/注销自己的探针；玩法代码只调用语义方法 {@link #isEliteOrBoss}。
  *
  * <p><b>已内置的探针</b>：
  * <ul>
  *   <li>{@link #APOTHEOSIS}（神化 / Apotheosis）：识别 {@link #APOTHEOSIS_BOSS_KEY}（Apothic Invader）
  *       与 {@link #APOTHEOSIS_MINIBOSS_KEY}（Apothic Elite）两个实体持久化 NBT 布尔键。
- *       读取走反射而非直接引用第三方类，故四平台均**可编译**；未安装该模组时恒为 {@code false}。</li>
+ *       读取走反射而非直接引用第三方类，故三平台均**可编译**；未安装该模组时恒为 {@code false}。</li>
  * </ul>
  *
  * <p><b>探针约定</b>：实现必须容忍 {@code null}、不得抛异常（抛出的 {@link RuntimeException} 由本门面吞掉，

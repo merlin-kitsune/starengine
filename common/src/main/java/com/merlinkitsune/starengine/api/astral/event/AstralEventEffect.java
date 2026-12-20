@@ -4,15 +4,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * 事件效果。
- *
- * <p>2026-10-10 用户裁决:本轮<b>全部做空壳</b> —— 16 张图标对应的 13 条事件一律用 {@link #NOOP},
- * 具体功能由用户后续逐个补全。效果按<b>单个受影响目标</b>调用(作用域由分发器算好:64 格 ∪ 团队全体)。
+ * 事件效果。事件分发器选出受影响玩家后，为每个玩家分别调用一次。
  */
 @FunctionalInterface
 public interface AstralEventEffect {
 
-    /** <b>空壳效果</b>:什么都不做(本轮所有正式事件都用它)。 */
+    /** 空效果，可用于只发布事件通知的事件。 */
     AstralEventEffect NOOP = (level, triggerer, target, event, source, tier) -> {
     };
 

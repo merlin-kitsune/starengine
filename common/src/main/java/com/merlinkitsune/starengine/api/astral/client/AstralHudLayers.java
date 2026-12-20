@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
  * 里遍历 {@link #registered()}，把每条图层包成本线的渲染器后挂到准星上方。
  *
  * <p>id 用字符串而不是 {@code ResourceLocation}：26.1.2 已把该类改名为
- * {@code Identifier}，common 源码要同时被五线编译，不能出现任一侧独有类型。
+ * {@code Identifier}，common 源码要同时被三线编译，不能出现任一侧独有类型。
  * 各线适配器自行用本线的 id 类型解析（建议命名空间取本模组 MODID）。
  *
  * <p>只在客户端有意义；在专用服务器上注册不会报错，只是永远没人消费。

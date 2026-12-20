@@ -3,9 +3,9 @@ package com.merlinkitsune.starengine.combat;
 import net.minecraft.world.entity.Entity;
 
 /**
- * 「生物初始攻防值」查询（2026-09-26 用户裁决，必须遵守）。
+ * 「生物初始攻防值」查询。
  *
- * <p>口径（2.0.0-SNAPSHOT.2，2026-09-26 裁决）：
+ * <p>口径：
  * <ul>
  *   <li>敌对 / 中立 / 被动 / 友好生物初始防御力一律 <b>0</b>；</li>
  *   <li>敌对生物初始攻击力 <b>4</b>；中立生物初始攻击力 <b>3</b>；被动 / 友好生物 <b>0</b>。</li>

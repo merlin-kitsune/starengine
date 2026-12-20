@@ -20,7 +20,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 // === 共享源码目录(与 NeoForge 侧同一份) ===
 sourceSets.main.java.srcDir(project.file('../common/src/main/java'))
-// AstralEvent 的 id/icon 是 ResourceLocation；26.1.2 线用 Identifier，另有专用副本。
+// AstralEvent 的 id/icon 是 ResourceLocation，26.1.2 线用 Identifier 另有专用副本，故单独放 java-rl。
 sourceSets.main.java.srcDir(project.file('../common/src/main/java-rl'))
 
 // === vendored GeckoLib 4.8.6 源码（1.20.1: core + 平台引擎 + mclib）===
@@ -35,6 +35,11 @@ sourceSets.main.java.srcDirs += [
 ]
 // 资源按平台分目录：vendored/1.20.1/resources/Forge 只含 accesstransformer.cfg(SRG 名)
 sourceSets.main.resources.srcDir(project.file('../vendored/1.20.1/resources/Forge'))
+// GeckoLib 的 MIT 许可和内置 mclib 的来源说明位于平台资源目录之外。
+tasks.named('processResources') {
+    from(project.file('../vendored/1.20.1/resources/com/merlinkitsune/starengine/geckolib/GECKOLIB_LICENSE'))
+    from(project.file('../vendored/mclib/MCLIB_NOTICE.txt'))
+}
 
 repositories {
     mavenCentral()
@@ -128,16 +133,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// === 编译产物部署（`pushToPack` 已于 2026-09-24 移除）===
-// 本库曾是消费方 astral_dice 的**外置**必需前置，故 `build` 会经 `pushToPack` 把库 jar 推进三个
-// 整合包的 mods 目录。自消费方改为 **JarJar 内嵌**本库后，整合包里**不应**再出现独立库 jar：
-// FML 的 JarInJar 选择器按 **modId** 识别同源件，顶层 mod 列表里若已有同名 mod，内嵌副本会被丢弃
-// （独立 jar 版本更旧时反而会**盖掉**内嵌版 ⇒ NoSuchMethodError / NoClassDefFoundError）。
-// ⇒ 已移除该任务，连同只服务于它的 `packModsDir` / `packPushBranches` / `forcePackPush` /
-//   `dotGitEntry` / `jarArchiveProvider`；`build` 不再读写任何整合包目录。
-// ⚠️ 2026-10-01 政策：**本仓不提供任何 jar 下载**（Release 只含源码归档，CI 也不上传构建产物）
-// ⇒ 需要独立 jar 做 A/B 时请自行从源码构建（`gradlew build`，产物在 <平台>/build/libs/），
-//   **不要**恢复自动推送，也不要试图从本仓下载。
+// pushToRootBuild 将独立前置库归集到本工作树的 build/libs，整合包目录保持不变。
 
 idea {
     module {

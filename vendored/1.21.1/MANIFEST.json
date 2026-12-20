@@ -75,7 +75,7 @@
     "common/java/com/merlinkitsune/starengine/geckolib/loading/json/raw/TextureMesh.java": "0e138e9f84c96732296c805f79b08c043f7ee8859b1f7a46d7037db825023244",
     "common/java/com/merlinkitsune/starengine/geckolib/loading/json/raw/UVFaces.java": "8a44a783a383905fc213a9b2d07c30d5f044a18ba922a3509cdeca5a7aaa0f21",
     "common/java/com/merlinkitsune/starengine/geckolib/loading/json/raw/UVUnion.java": "3e237c516e295c9e6e370efafa7bf03c99d8558853e44c45e0c071829a60801b",
-    "common/java/com/merlinkitsune/starengine/geckolib/loading/json/typeadapter/BakedAnimationsAdapter.java": "92062c73c9743ec1f247f3a7b8132c3a8e07932c31eba885adc0dabd19b92854",
+    "common/java/com/merlinkitsune/starengine/geckolib/loading/json/typeadapter/BakedAnimationsAdapter.java": "fb45763641b4d0083481d2b65fcbd0762658e98e02e41eac1ca73634222e951f",
     "common/java/com/merlinkitsune/starengine/geckolib/loading/json/typeadapter/KeyFramesAdapter.java": "f9c85d8f55ee35f23cdce8c82bcf817d9190181fc38cd5e39762e58dfd4c48d6",
     "common/java/com/merlinkitsune/starengine/geckolib/loading/math/MathParser.java": "dd54748a507682294c2d38a136c995fa97bbef02d7ae570fbd32f8a9e8dfa71b",
     "common/java/com/merlinkitsune/starengine/geckolib/loading/math/MathValue.java": "ba786696fdbe1a322318d4b5e42244a2fae5edab2f7345ac5f408d923d38c93b",
@@ -129,7 +129,7 @@
     "common/java/com/merlinkitsune/starengine/geckolib/model/DefaultedEntityGeoModel.java": "8022aee581391dab436709aa9d3e113d02c0b7e08ab3eb8176d48d2635687d08",
     "common/java/com/merlinkitsune/starengine/geckolib/model/DefaultedGeoModel.java": "dd36ed59859c3abaff9a4d2fb6af59251bb2ce22044e2d062a41b5abc16f326f",
     "common/java/com/merlinkitsune/starengine/geckolib/model/DefaultedItemGeoModel.java": "e40b552e5b1672a76496980179500165c2c9fbfb99bbd9eb0afd7fdaa1d73ca0",
-    "common/java/com/merlinkitsune/starengine/geckolib/model/GeoModel.java": "5e003592661148e1b21a3a12ca1a28ca2e16f4fa3ffbcc777a2952e58ad32de2",
+    "common/java/com/merlinkitsune/starengine/geckolib/model/GeoModel.java": "53dc2a3870ad985af0d0921a920eb4656a50718c4b258bef57aba47d3948de95",
     "common/java/com/merlinkitsune/starengine/geckolib/model/data/EntityModelData.java": "66a8da9cf0ec5f991ba85e9c75c03c18efdfe32c326e6dcb6a4baa696ea39e21",
     "common/java/com/merlinkitsune/starengine/geckolib/network/packet/BlockEntityAnimTriggerPacket.java": "6ababb8dfbb44646101427b7a1b40e3d1618882644053b7a25a3ef28bc4b936a",
     "common/java/com/merlinkitsune/starengine/geckolib/network/packet/BlockEntityDataSyncPacket.java": "668cbbb0a958a8d89693351cee0927199dab1a6b9936fe8d3a2baf861e14c8a4",
@@ -213,6 +213,6 @@
     "resources/META-INF/services/com.merlinkitsune.starengine.geckolib.service.GeckoLibNetworking",
     "resources/META-INF/services/com.merlinkitsune.starengine.geckolib.service.GeckoLibPlatform"
   ],
-  "source_root": "D:/MCProject/temp_gk/geckolib-1.21.1",
-  "tree_sha256": "1903790c4e446d41c285e778e26abc13da4399cb9a152e859640c4f0756e414b"
+  "source_root": "https://github.com/bernie-g/geckolib/tree/cc08a276569a00597fecb8ed639874a5107aebd1",
+  "tree_sha256": "c5a4b3ed801cb072e46ba6452d9b8ed971c631f165c3fbbfb69104af44df3728"
 }
