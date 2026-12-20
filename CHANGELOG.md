@@ -7,6 +7,7 @@
 
 ### API changes
 
+- Breaking change. Hosts implement `AstralDiceService.pack()` for server-side research, balancing, resource awards and gameplay observations. Consumers access it through `AstralDiceApi.pack()`. Rebuild against the matching host and library.
 - Breaking change. Removed the descriptor-only dice registry and its accessors. Use `registerDiceTierView`, `diceTierView` and `diceTierViews` for item-bound tiers. Hosts must provide a sign progress reader and implement Chip Shop settings.
 - Hooks use actual hit categories on all three loaders, distinguishing ordinary melee, dice melee, explosions and external magic. Removed the old classifier installer, feature probes and firearm-as-magic query and setting. Remove the last boolean argument from `GameplayConfigValues`, update the library pin and rebuild.
 - Removed the forwarding `ModEffectRemoval.remove(Player, …)` overload. Rebuild consumers against the shared `LivingEntity` entry point.

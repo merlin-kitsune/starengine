@@ -7,6 +7,7 @@
 
 ### 接口变更
 
+- 破坏性更新。宿主实现 `AstralDiceService.pack()`，为研究、平衡参数、资源奖励及游戏行为通知提供服务端入口。消费方通过 `AstralDiceApi.pack()` 调用，须与宿主和库配套重建。
 - 破坏性更新。移除仅记录描述符的骰子注册表与旧查询，统一通过 `registerDiceTierView`、`diceTierView` 和 `diceTierViews` 访问绑定物品的骰子。安装服务时必须提供立牌进度读取器，并实现筹码商店配置方法。
 - 三端按实际命中分类派发钩子，独立区分普通近战、骰战近战、爆炸和外部魔法。移除旧分类器安装、可用性探测和枪弹计入法伤查询和配置字段。消费方须去掉 `GameplayConfigValues` 最后的布尔参数，更新库版本并重编译。
 - 移除仅转发调用的 `ModEffectRemoval.remove(Player, …)`。玩家与其他生物统一使用 `LivingEntity` 入口，消费方须重新编译。

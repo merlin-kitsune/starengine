@@ -52,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
  * 每个方法的语义、副作用与侧别约束与门面同名方法一致。
  **/
 public interface AstralDiceService {
+    PackAccess pack();
 
     DiceTierView registerDiceTierView(
             String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots);

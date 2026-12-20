@@ -88,6 +88,11 @@ public final class AstralDiceApi {
         return requireRegistration().service();
     }
 
+    /** Pack controls for existing content, installed by the host. */
+    public static PackAccess pack() {
+        return service().pack();
+    }
+
     private static Registration requireRegistration() {
         Registration current = registration;
         if (current == null) {
