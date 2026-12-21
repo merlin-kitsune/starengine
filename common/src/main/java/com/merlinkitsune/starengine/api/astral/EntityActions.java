@@ -46,6 +46,11 @@ public interface EntityActions {
     Optional<Ability> describe(ItemStack stack);
     /** Includes the current actor's equipment and range modifiers. */
     Optional<Ability> describe(LivingEntity actor, ItemStack stack);
+    /**
+     * Pass the self flag from describe. As in player sessions it can add the caster as an
+     * explicit alternative to the target type. Damage permissions still exclude self.
+     * This does not check the range, line of sight or individual skill requirements.
+     */
     boolean matches(TargetType type, LivingEntity actor, LivingEntity target, boolean allowSelf);
     /** Live input checks, not a promise about a future hit. Damage routing still uses the actual source. */
     record Combat(boolean participant, boolean diceEquipped, boolean meleeWeapon, boolean blessing,

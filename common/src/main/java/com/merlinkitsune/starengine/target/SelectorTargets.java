@@ -21,7 +21,11 @@ public final class SelectorTargets {
         return type.matches(selector, target);
     }
 
-    /** Non-player callers use the same observer, companion and creature rules as player sessions. */
+    /**
+     * As in player sessions, explicit self targeting is an alternative to the ordinary
+     * target predicate. For example, a skill may accept a player or its own non-player caster.
+     * Callers must still enforce the action’s damage, range and visibility checks.
+     */
     public static boolean matchesEntity(TargetType type, LivingEntity selector, LivingEntity target, boolean allowSelf) {
         if (type == null || selector == null || target == null || selector.isSpectator() || target.isSpectator())
             return false;

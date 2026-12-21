@@ -33,9 +33,16 @@ public interface ResearchAccess {
 
     /** prerequisite is a zero-based task index or -1. Task zero needs a craft count AND a bill. */
     record Task(String key, String titleKey, int goal, int prerequisite, Map<String, Integer> requirements) {
-        public Task { requirements = Map.copyOf(requirements); }
-        public String kindKey() { return titleKey.substring(0, titleKey.length() - 4) + "kind"; }
-        public String replyKey() { return titleKey.substring(0, titleKey.length() - 4) + "reply"; }
+        public Task {
+            if (titleKey == null || !titleKey.endsWith(".name") || titleKey.length() <= ".name".length())
+                throw new IllegalArgumentException("Expected a built-in task translation key ending in .name");
+            requirements = Map.copyOf(requirements);
+        }
+        private String sibling(String suffix) {
+            return titleKey.substring(0, titleKey.length() - ".name".length()) + suffix;
+        }
+        public String kindKey() { return sibling(".kind"); }
+        public String replyKey() { return sibling(".reply"); }
     }
 
     record Topic(String id, Item flash, String nameKey, List<Task> tasks, List<Ingredient> bill) {
@@ -75,7 +82,8 @@ public interface ResearchAccess {
 
     enum Action { INSTALL, EJECT, SEEN, ACCEPT, READ, SUBMIT, REQUEST, CONFIRM, RECORD, RECEIVE, SKIP, LOCK_TARGET }
     /**
-     * The expected topic is mandatory. index is the inventory slot for INSTALL, job for READ
+     * The expected topic is mandatory, including the installed topic for EJECT.
+     * The index is the inventory slot for INSTALL, job for READ
      * or current recording line for RECORD. For addon projects, SUBMIT takes a zero-based task
      * index. Use ACCEPT, SUBMIT, REQUEST then CONFIRM without a built-in flash. Other actions use -1.
      */
@@ -96,6 +104,7 @@ public interface ResearchAccess {
     /** Short-lived, server-thread only. Tied to this player, hand, held stack and menu lifetime. */
     interface Session extends AutoCloseable {
         Optional<String> installed();
+        /** A synchronous notification cannot re-enter the session. Revalidate on the next tick. */
         Result perform(Request request);
         /** Releases the confirmation and invalidates the handle, leaving inventory and progress intact. */
         @Override void close();
@@ -114,7 +123,11 @@ public interface ResearchAccess {
     enum BlockAction { PLANTED, HARVESTED, ORE_PLACED, ORE_MINED }
     void block(ServerPlayer player, BlockAction action, BlockPos pos, BlockState state);
     void newborn(ServerPlayer player, Mob first, Mob second, AgeableMob child);
-    /** Report an actual generated or reopened loot container. Normal menu close checks collection. */
+    /**
+     * Report one persistent container belonging to the currently open menu. Report separate
+     * inventories individually. For a double chest, pass the block container that generated
+     * the loot, not the combined view. Collection is checked when the menu closes.
+     */
     void openedLoot(ServerPlayer player, Container container, boolean generated);
 
     /** Compact journal observations exclude inventory churn and clocks. The first sample has no before value. */

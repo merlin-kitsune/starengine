@@ -24,9 +24,12 @@ public interface GlobalEventAccess {
     Runnable observe(Consumer<Dispatch> listener);
     /** Remaining global interval for event items. Active skill choices have their own cooldown. */
     long remainingTicks(MinecraftServer server);
-    /** A read-only check. Does not draw, reveal a result, reserve a stack, or advance the RNG. */
+    /** A read-only check on the actor's real inventory stack. Does not reserve it or advance the RNG. */
     boolean canDraw(LivingEntity actor, ItemStack stack);
-    /** Use one real event item with the host's draw and global interval. No caller-selected outcome. */
+    /**
+     * Pass a live stack from the actor's inventory. The host picks the event, enforces the
+     * global interval, consumes one item on success and notifies the handler. Do not debit twice.
+     */
     boolean draw(LivingEntity actor, ItemStack stack);
 
     record Option(String eventId, String nameKey, AstralEventPolarity polarity, int durationTicks) {}
@@ -39,6 +42,8 @@ public interface GlobalEventAccess {
      * Activates the detective sign, starts its own cooldown and reveals two server-rolled candidates.
      * Repeating this during the same offer returns the same options. At expiry the first legal option
      * is selected automatically if the original actor and equipment are still eligible.
+     * As with the player chooser, an event animation starting for the owner cancels
+     * outstanding offers and does not reset the cooldown.
      */
     Optional<Offer> offer(LivingEntity actor);
     /** Confirm this offer once. No event can be selected by arbitrary ID. */

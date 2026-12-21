@@ -21,9 +21,14 @@ public interface CompanionResources {
     /** Spending authorization is distinct from the owner's player settings. Zero disables all payments. */
     void setTokenBudget(ServerPlayer owner, int remaining);
     int tokenBudget(ServerPlayer owner);
+    /** canEarn includes room for a deferred reward during a synchronous enhancement. */
     record Tokens(UUID owner, int availableOwn, int frozenOwn, int capacity, int budget, boolean canEarn) {}
     Optional<Tokens> tokens(LivingEntity actor);
-    /** Credits only eligible AI sign wearers' earnings to the current owner, up to existing capacity. */
+    /**
+     * Credits an eligible AI sign wearer's owner, without adding capacity. Returns the immediate
+     * credit. During a synchronous enhancement, earnings blocked by its reservation may settle
+     * when that payment commits. Report income once, never resubmit a deferred reward.
+     */
     int earnTokens(LivingEntity actor, int amount);
     enum Enhancement { ACTIVE, PASSIVE }
     boolean canEnhance(LivingEntity actor, Enhancement kind);

@@ -25,15 +25,17 @@ public interface PlayerLikeHandler {
     }
 
     /**
-     * A live, mutable inventory stack. Override to expose additional slots. Never match copies
-     * or compare only item IDs. A committed use calls inventoryChanged.
+     * Checks a live, mutable stack by identity. Expose additional slots by overriding inventory.
+     * If overriding this check, accept only nonempty references also returned by inventory.
+     * Never match copies or compare only item IDs. A committed use calls inventoryChanged.
      */
     default boolean ownsStack(LivingEntity actor, ItemStack stack) {
+        if (actor == null || stack == null || stack.isEmpty()) return false;
         for (ItemStack candidate : inventory(actor)) if (candidate == stack) return true;
         return false;
     }
 
-    /** Include each live, accessible inventory slot once. Used by normal item use and hand erasure. */
+    /** Override to expose additional slots. Include each accessible slot exactly once for use and hand erasure. */
     default Iterable<ItemStack> inventory(LivingEntity actor) {
         return java.util.List.of(actor.getMainHandItem(), actor.getOffhandItem());
     }

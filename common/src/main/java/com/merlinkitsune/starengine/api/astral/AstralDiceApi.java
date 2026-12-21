@@ -95,7 +95,11 @@ public final class AstralDiceApi {
         return current != null && current.service().supportsCompanionsAndResearch();
     }
 
-    /** Register an addon project before the host freezes content. Duplicate IDs are rejected. */
+    /**
+     * Register the same project on both sides during common setup, after host installation
+     * and item registration, before the first server start freezes the catalog.
+     * Do not register from per-player callbacks. Duplicate IDs and late registration are rejected.
+     */
     public static void registerResearchProject(ResearchProjects.Project project) {
         service().registerResearchProject(project);
     }
