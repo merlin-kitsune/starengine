@@ -39,6 +39,7 @@ docs/
 !/tools/curseforge.json
 !/tools/curseforge_upload.py
 !/tools/test_curseforge_upload.py
+!/tools/verify_economy.py
 temp/
 .workbuddy/
 build*/

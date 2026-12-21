@@ -1,5 +1,6 @@
 package com.merlinkitsune.starengine.economy;
 
+import java.util.OptionalLong;
 import java.util.UUID;
 
 import net.minecraft.server.MinecraftServer;
@@ -27,6 +28,15 @@ public interface EconomyStorage {
 
     /** 读取在线玩家余额（无记录返回 0,不得返回负数）。 */
     long getBalance(Player player);
+
+    /**
+     * 读取已就绪存储中的余额。未开户按零处理，损坏的记录返回空值。
+     * 旧适配器可继续使用 getBalance。会将错误折算成零的适配器应覆写本方法。
+     */
+    default OptionalLong readBalance(Player player) {
+        long value = getBalance(player);
+        return value < 0L ? OptionalLong.empty() : OptionalLong.of(value);
+    }
 
     /** 写入在线玩家余额（实现内部钳到 ≥ 0,并顺带记录玩家名以便离线榜单显示）。 */
     void writeBalance(Player player, long balance);

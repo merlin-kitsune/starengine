@@ -2,6 +2,7 @@ package com.merlinkitsune.starengine.economy;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.OptionalLong;
 import java.util.UUID;
 
 
@@ -55,6 +56,12 @@ public final class ForgeEconomyStorage implements EconomyStorage {
     @Override
     public long getBalance(Player player) {
         return walletTag(player, false).getLong(BALANCE_KEY);
+    }
+
+    @Override
+    public OptionalLong readBalance(Player player) {
+        return WalletNbt.read(player.getPersistentData(), ROOT_KEY, WALLET_KEY, BALANCE_KEY,
+                wallet -> wallet.getLong(BALANCE_KEY));
     }
 
     @Override
