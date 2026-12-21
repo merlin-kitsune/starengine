@@ -23,24 +23,42 @@ public final class PartyRelations {
         UUID partyId(Entity context, UUID player);
         /** A null roster requests a scan of online players using this resolver's party IDs. */
         default List<UUID> members(Player player) { return null; }
-        /** Only combat between two players includes personal, temporary hostility. */
+        /** includeCombat is opt-in for companions and applies to this exact pair only. */
         boolean hostile(Entity context, UUID viewer, UUID target, boolean includeCombat);
         /** Owner of an unregistered companion type, even outside client tracking range. */
         default UUID ownerId(Entity entity) { return null; }
     }
 
     private static volatile Resolver resolver;
-    private static final Map<EntityType<?>, Function<Entity, UUID>> COMPANIONS = new ConcurrentHashMap<>();
+    private record Companion(Function<Entity, UUID> owner, boolean encounters) {}
+    private static final Map<EntityType<?>, Companion> COMPANIONS = new ConcurrentHashMap<>();
 
     private PartyRelations() {}
 
     /** Only the type and its reader are retained. Never cache an entity, owner or party. */
-    @SuppressWarnings("unchecked")
     public static <T extends LivingEntity> void registerCompanion(EntityType<T> type, Function<? super T, UUID> owner) {
+        registerCompanion(type, owner, false);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends LivingEntity> void registerCompanion(EntityType<T> type, Function<? super T, UUID> owner,
+                                                                 boolean encounters) {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(owner, "owner");
         // The exact EntityType<T> is checked before invoking the owner reader.
-        COMPANIONS.put(type, entity -> owner.apply((T) entity));
+        COMPANIONS.put(type, new Companion(entity -> owner.apply((T) entity), encounters));
+    }
+
+    public static UUID companionOwner(LivingEntity entity) {
+        if (entity == null || entity instanceof Player) return null;
+        Companion companion = COMPANIONS.get(entity.getType());
+        return companion == null ? null : companion.owner.apply(entity);
+    }
+
+    private static boolean includesEncounters(Entity entity) {
+        if (entity instanceof Player) return true;
+        Companion companion = COMPANIONS.get(entity.getType());
+        return companion != null && companion.encounters;
     }
 
     /** The host installs its authority once, alongside PartyService. */
@@ -56,8 +74,8 @@ public final class PartyRelations {
         if (entity instanceof Player player) return player.getUUID();
         if (entity == null) return null;
         if (entity instanceof LivingEntity && !COMPANIONS.isEmpty()) {
-            Function<Entity, UUID> owner = COMPANIONS.get(entity.getType());
-            if (owner != null) return owner.apply(entity);
+            Companion companion = COMPANIONS.get(entity.getType());
+            if (companion != null) return companion.owner.apply(entity);
         }
         Resolver service = resolver;
         return service == null ? null : service.ownerId(entity);
@@ -77,7 +95,7 @@ public final class PartyRelations {
         if (self == null) return null;
         Resolver service = resolver;
         if (service == null || viewer.isSpectator() || target.isSpectator() || self.equals(other)) return false;
-        return service.hostile(viewer, self, other, viewer instanceof Player && target instanceof Player);
+        return service.hostile(viewer, self, other, includesEncounters(viewer) && includesEncounters(target));
     }
 
     /** Self, an owned companion or two members of the same internal party. */

@@ -21,6 +21,7 @@ import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
+import com.merlinkitsune.starengine.api.astral.research.ResearchProjects;
 import com.merlinkitsune.starengine.api.astral.shop.ChipShopRollSettings;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
 import com.merlinkitsune.starengine.api.combat.damage.DamagePhase;
@@ -54,6 +55,20 @@ import net.minecraft.world.item.ItemStack;
 public interface AstralDiceService {
     PackAccess pack();
 
+    /** True only for hosts implementing the complete pre.2 companion and research contract. */
+    default boolean supportsCompanionsAndResearch() { return false; }
+
+    private static UnsupportedOperationException outdatedHost() {
+        return new UnsupportedOperationException("Companion and research services require Astral Dice 2.0.0-pre.2 or newer");
+    }
+
+    default void registerResearchProject(ResearchProjects.Project project) { throw outdatedHost(); }
+    default ResearchAccess research() { throw outdatedHost(); }
+    default EntityActions entityActions() { throw outdatedHost(); }
+    default CompanionResources companionResources() { throw outdatedHost(); }
+    default GlobalEventAccess globalEvents() { throw outdatedHost(); }
+
+
     DiceTierView registerDiceTierView(
             String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots);
     DiceTierView diceTierView(String id);
@@ -80,6 +95,7 @@ public interface AstralDiceService {
     boolean walletWithdraw(LivingEntity entity, long amount);
     boolean walletTransfer(LivingEntity from, LivingEntity to, long amount);
     DamageCategory damageCategory(DamageSource source);
+    default DamageCategory damageCategory(DamageSource source, LivingEntity target) { throw outdatedHost(); }
     HookHandle registerDamageHook(DamageCategory category, DamagePhase phase, int priority,
                                                 DamageHook hook);
     CombatStatHandle registerCombatStatHook(CombatStat stat, CombatStatStage stage, int priority,

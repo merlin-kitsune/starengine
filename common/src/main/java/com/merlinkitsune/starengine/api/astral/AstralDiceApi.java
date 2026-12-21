@@ -22,6 +22,7 @@ import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
+import com.merlinkitsune.starengine.api.astral.research.ResearchProjects;
 import com.merlinkitsune.starengine.api.astral.shop.ChipShopRollSettings;
 import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
@@ -87,6 +88,23 @@ public final class AstralDiceApi {
     public static AstralDiceService service() {
         return requireRegistration().service();
     }
+
+    /** Safe to call before installation or with an older host. Requires StarEngine 2.0.0-pre.2. */
+    public static boolean supportsCompanionsAndResearch() {
+        Registration current = registration;
+        return current != null && current.service().supportsCompanionsAndResearch();
+    }
+
+    /** Register an addon project before the host freezes content. Duplicate IDs are rejected. */
+    public static void registerResearchProject(ResearchProjects.Project project) {
+        service().registerResearchProject(project);
+    }
+
+    /** Built-in terminal operations and addon projects. Use research().projects() for the latter. */
+    public static ResearchAccess research() { return service().research(); }
+    public static EntityActions entityActions() { return service().entityActions(); }
+    public static CompanionResources companionResources() { return service().companionResources(); }
+    public static GlobalEventAccess globalEvents() { return service().globalEvents(); }
 
     /** Pack controls for existing content, installed by the host. */
     public static PackAccess pack() {
@@ -235,6 +253,11 @@ public final class AstralDiceApi {
     /** 按来源查询基础伤害类型。实际命中可能根据攻防双方转为骰战近战。 */
     public static DamageCategory damageCategory(DamageSource source) {
         return service().damageCategory(source);
+    }
+
+    /** Uses the current hit when available, including the effective dice melee decision. */
+    public static DamageCategory damageCategory(DamageSource source, LivingEntity target) {
+        return service().damageCategory(source, target);
     }
 
     /**
@@ -400,9 +423,8 @@ public final class AstralDiceApi {
     /**
     * 让任意实体使用一张卡牌（服务端；玩家与原版 {@code ItemStack#use} 同一管线）。
     *
-    * <p>非玩家实体走 {@code CardUseService.useCardForEntity}，当前默认返回 {@code false}
-    * 并打 WARN —— 效果牌尚未支持类玩家宿主，这是上游已知缺口，调用方必须处理
-    * {@code false}（别假设「用了就一定生效」）。
+    * <p>非玩家仅对已登记且受支持的实际持牌者执行。显式目标、方块面、
+    * 失败原因和延迟结算请使用 {@link #entityActions()}。提交成功后不得重复扣牌。
     */
     public static boolean useCardOn(LivingEntity user, ItemStack card) {
         return service().useCardOn(user, card);
@@ -436,7 +458,8 @@ public final class AstralDiceApi {
     * 激活一件立牌（非玩家宿主的主动技能入口）。
     *
     * <p>玩家宿主请直接走立牌自身的玩家流程；本方法对玩家恒返回 {@code false}（与三条线语义一致）。
-    * forge-1.20.1 线按 curios `stand` 槽解析已装备立牌，`stack` 只用于类型判定。
+    * 三线均复核当前装备。显式目标请使用 {@link #entityActions()}，
+    * 大侦探的全体事件候选和确认请使用 {@link #globalEvents()}。
     */
     public static boolean activateSign(ItemStack stack, LivingEntity holder) {
         return service().activateSign(stack, holder);

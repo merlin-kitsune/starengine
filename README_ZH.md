@@ -238,6 +238,15 @@ static boolean inviteTeammate(ServerPlayer leader, ServerPlayer guest) {
 - `execute(actor, command)` 使用当前在线玩家和预期的队伍 UUID，权限校验与游戏界面一致。FTB Teams、OPAC 与原版计分板只提供邀请名单，受邀者必须通过 `respond` 确认入队。队名由服务端生成。
 - `listen` 返回可独立关闭的订阅。队伍操作提交、个人交战开始或结束时会收到通知。需要继续修改时，请安排在下一刻执行。附属停用时关闭订阅，切换存档后重新获取服务。
 
+### 5.2 随从和社区终端
+
+使用以下接口需要 StarEngine 和 Astral Dice 均达到 `2.0.0-pre.2`。库已更新而主模组可能较旧时，先查询 `AstralDiceApi.supportsCompanionsAndResearch()`。在服务端线程执行游戏操作。
+
+- 调用 `PartyApi.registerCompanion(type, owner, true)` 让随从继承主人的临时交战关系。省略第三个参数时保留原行为。随从不占用队伍名额。
+- `AstralDiceApi.entityActions()` 查询目标规则、预检并执行立牌技能、效果牌和战斗牌装配。将真实库存中的物品栈交给服务，成功后由主模组扣除。延迟发射与实际命中是两个阶段。
+- `companionResources()` 管理独立层数、主人授权的 Token 预算和星光兑换。`globalEvents()` 登记已加载的随从、请求事件和选择候选。
+- `research()` 暴露内置研究、材料、进度、有效许可和终端会话。调用 `registerResearchProject` 时一并提交项目、任务依赖和奖励。须在主模组冻结内容前注册，项目和任务 ID 是存档键。附属项目在未安装闪存的终端中显示。
+
 ## 6. 版本与兼容
 
 - 开发线 `next` 使用 `<年份>.<季度>-SNAPSHOT.<序号>`。三个平台的 `lib_version` 一致，`mod_version` 另带加载器和游戏版本后缀。

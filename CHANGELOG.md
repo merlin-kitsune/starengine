@@ -3,7 +3,15 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.1)
+## Unreleased (2.0.0-pre.2)
+
+### API changes
+
+- AstralDiceApi exposes the community terminal workflow and registration of custom research projects, tasks and rewards. Addons can query effective permissions, inspect progress and subscribe to changes.
+- Added non-player sign and effect card previews and execution, combat card installation, target-aware damage classification, independent stacks, owner Token budgets, combined Starlight exchange and global events. Player-like handlers can provide capabilities per entity and live inventory slots.
+- Companion registration can opt into the owner’s temporary combat relations. Existing registrations retain their policy. Consumers using the new APIs must require both StarEngine and Astral Dice 2.0.0-pre.2 on all three loaders and rebuild. Use supportsCompanionsAndResearch() to detect older hosts.
+
+## 2.0.0-pre.1
 
 ### API changes
 

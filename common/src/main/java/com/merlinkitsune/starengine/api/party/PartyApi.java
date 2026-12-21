@@ -45,6 +45,20 @@ public interface PartyApi {
         PartyRelations.registerCompanion(type, owner);
     }
 
+    /**
+     * Opt in to the exact pair of owners' current personal encounter as well as declarations.
+     * Register on both logical sides. It never grants rights to unrelated team members.
+     */
+    static <T extends LivingEntity> void registerCompanion(EntityType<T> type, Function<? super T, UUID> owner,
+                                                           boolean includeEncounters) {
+        PartyRelations.registerCompanion(type, owner, includeEncounters);
+    }
+
+    /** Current persisted owner for explicitly registered companion species only. No entity lookup. */
+    static Optional<UUID> companionOwner(LivingEntity entity) {
+        return Optional.ofNullable(PartyRelations.companionOwner(entity));
+    }
+
     /** Also true for a solo owner and their companions, with no roster entry. */
     static boolean sameTeam(Entity first, Entity second) {
         return PartyRelations.isSameTeam(first, second);

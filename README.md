@@ -238,6 +238,15 @@ static boolean inviteTeammate(ServerPlayer leader, ServerPlayer guest) {
 - `execute(actor, command)` uses the current server player and expected party UUID. Operations share the GUI's checks. FTB Teams, OPAC and vanilla are invite sources only. Each recipient must accept via `respond`. Only the server can generate a name.
 - `listen` returns an independent, closable subscription to committed commands and the start and end of personal combat. Schedule follow-up commands for a later tick. Close subscriptions when the addon detaches and look up the service again in the next world.
 
+### 5.2 Companions and the community terminal
+
+These APIs require both StarEngine and Astral Dice `2.0.0-pre.2`. If an updated library might be paired with an older host, check `AstralDiceApi.supportsCompanionsAndResearch()` first. Perform gameplay operations on the server thread.
+
+- Call `PartyApi.registerCompanion(type, owner, true)` to inherit the owner's temporary encounters. Omitting the third argument preserves the existing policy. Companions occupy no party seats.
+- `AstralDiceApi.entityActions()` describes targeting rules and previews or executes sign skills, effect cards and combat card installation. Pass a live inventory stack. The host consumes it on success. A scheduled projectile may still miss.
+- `companionResources()` manages individual layers, owner-authorized Token budgets and Starlight exchange. Use `globalEvents()` to provide loaded companions, request a draw or select a candidate.
+- `research()` provides built-in topics, materials, progress, effective permissions and terminal sessions. Call `registerResearchProject` with the project's tasks, prerequisites and rewards before the host freezes content. Project and task IDs are save keys. Addon projects appear in a terminal with an empty flash slot.
+
 ## 6. Versions and compatibility
 
 - The `next` branch uses `<year>.<quarter>-SNAPSHOT.<number>`. All three platforms share a `lib_version`. Each `mod_version` includes the loader and Minecraft version.

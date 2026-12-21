@@ -16,12 +16,34 @@ public interface PlayerLikeHandler {
     /** 该实体是否由本处理器接管。 */
     boolean matches(LivingEntity entity);
 
-    /** 把一张卡牌发给该实体；返回是否成功（失败不得留下半份物品）。 */
+    /** 把一张卡牌发给该实体；返回是否成功（失败不得留下半份物品）。非玩家或系统发牌时 giver 为空。 */
     boolean giveCard(ServerPlayer giver, LivingEntity receiver, ItemStack card);
 
     /** 发一件普通物品；默认不支持（调用方自行掉落）。 */
     default boolean giveItem(LivingEntity receiver, ItemStack stack) {
         return false;
+    }
+
+    /**
+     * A live, mutable inventory stack. Override to expose additional slots. Never match copies
+     * or compare only item IDs. A committed use calls inventoryChanged.
+     */
+    default boolean ownsStack(LivingEntity actor, ItemStack stack) {
+        for (ItemStack candidate : inventory(actor)) if (candidate == stack) return true;
+        return false;
+    }
+
+    /** Include each live, accessible inventory slot once. Used by normal item use and hand erasure. */
+    default Iterable<ItemStack> inventory(LivingEntity actor) {
+        return java.util.List.of(actor.getMainHandItem(), actor.getOffhandItem());
+    }
+
+    /** Persist/sync a committed mutation, including one that emptied the stack. Do not debit it again. */
+    default void inventoryChanged(LivingEntity actor) {}
+
+    /** Dynamic per-entity capability. Previous implementations keep their family-wide default. */
+    default boolean supports(LivingEntity actor, PlayerLikeCapability capability) {
+        return supports(capability);
     }
 
     /** 能力位；默认支持立牌与筹码，钱包由钱包注册表单独判定。 */
