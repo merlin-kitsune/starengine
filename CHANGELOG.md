@@ -9,7 +9,7 @@
 
 - StarEngineEconomy.tryGetBalance distinguishes a confirmed zero from a failed read. Deposits and transfers reject overflow before changing either balance. Invalid wallet tags block ordinary deposits, withdrawals and transfers.
 - AstralDiceApi exposes the community terminal workflow and registration of custom research projects, tasks and rewards. Addons can query effective permissions, inspect progress and subscribe to changes.
-- Added non-player sign and effect card previews and execution, combat card installation, target-aware damage classification, independent stacks, owner Token budgets, combined Starlight exchange and global events. Player-like handlers can provide capabilities per entity and live inventory slots. The default inventory check excludes empty stacks.
+- Added non-player sign and effect card previews and execution, card-parameterized sign casts, server-owned two-step sign choice offers, pending multi-step sign query and cancellation, sign mount steering and dismounting, combat card installation (including owned unexpired temporary combat cards), target-aware damage classification, independent stacks, owner Token budgets, combined Starlight exchange and global events. Player-like handlers can provide per-entity capabilities, free inventory slot counts and live inventory slots. The default inventory check excludes empty stacks.
 - Companion registration can opt into the owner’s temporary combat relations. Existing registrations retain their policy. Consumers using the new APIs must require both StarEngine and Astral Dice 2.0.0-pre.2 on all three loaders and rebuild. Use supportsCompanionsAndResearch() to detect older hosts.
 
 ## 2.0.0-pre.1

@@ -1,11 +1,14 @@
 package com.merlinkitsune.starengine.api.astral;
 
+import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
 import com.merlinkitsune.starengine.api.target.TargetType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -57,12 +60,117 @@ public interface EntityActions {
                   boolean blessingTarget, boolean mayDamage) {}
     Optional<Combat> combat(LivingEntity actor, LivingEntity target);
 
-    /** Requires a real inventory card and the actor's equipped die. Temporary combat cards are unsupported. */
+    /**
+     * Requires a real inventory combat card and the actor's equipped die.
+     * Owned, unexpired temporary combat cards are also supported.
+     */
     Result previewEquip(LivingEntity actor, ItemStack card);
     /** Installs one combat card and deducts it from the live stack once. */
     Result equip(LivingEntity actor, ItemStack card);
     Result previewSign(LivingEntity actor, ItemStack equipped, Target target);
     Result activateSign(LivingEntity actor, ItemStack equipped, Target target);
+
+    /**
+     * Explicit live-card inputs required by a parameterized sign cast.
+     * Callers supply one list entry per card unit to consume from the actor's live inventory.
+     */
+    record CardRequirement(int minCards, int maxCards, CardChoiceType type) {
+        public CardRequirement {
+            if (minCards < 1 || maxCards < minCards)
+                throw new IllegalArgumentException("Expected 1 <= minCards <= maxCards");
+            Objects.requireNonNull(type, "type");
+        }
+    }
+
+    /** Non-empty for signs that require explicit inventory cards via previewSignWithCards / activateSignWithCards. */
+    default Optional<CardRequirement> cardRequirement(ItemStack stack) {
+        return Optional.empty();
+    }
+
+    /** Previews a sign cast that consumes explicit live inventory cards (one list entry per card unit). */
+    default Result previewSignWithCards(LivingEntity actor, ItemStack equipped, Target target, List<ItemStack> cards) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /**
+     * Executes a sign cast that consumes explicit live inventory cards (one list entry per card unit).
+     * Repeating a live stack instance consumes multiple units from that stack if its count permits.
+     * On commit the host shrinks the provided live stacks and notifies inventoryChanged.
+     */
+    default Result activateSignWithCards(LivingEntity actor, ItemStack equipped, Target target, List<ItemStack> cards) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /**
+     * A server-owned temporary choice offered by a sign active skill (such as three shop cards).
+     * Options are defensive copies; confirmation selects by token and index only.
+     */
+    record SignChoiceOffer(long token, long expiresAt, List<ItemStack> options) {
+        public SignChoiceOffer {
+            Objects.requireNonNull(options, "options");
+            List<ItemStack> copies = new ArrayList<>(options.size());
+            for (ItemStack option : options) {
+                copies.add(Objects.requireNonNull(option, "option").copy());
+            }
+            options = List.copyOf(copies);
+        }
+    }
+
+    /** True for signs that execute via offerSignChoice / chooseSignOption rather than single-step activateSign. */
+    default boolean requiresSignChoice(ItemStack stack) {
+        return false;
+    }
+
+    /** Read-only readiness check before opening a server-owned sign choice offer. */
+    default Result previewSignChoice(LivingEntity actor, ItemStack equipped, Target target) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /**
+     * Opens or re-reads a server-owned sign choice offer for the given equipped sign and target.
+     * Repeating with the same equipped sign and target while unexpired returns the same offer without rerolling.
+     */
+    default Optional<SignChoiceOffer> offerSignChoice(LivingEntity actor, ItemStack equipped, Target target) {
+        return Optional.empty();
+    }
+
+    /** Confirms an open sign choice offer by token and option index, re-checking equipment, target and cooldown. */
+    default Result chooseSignOption(LivingEntity actor, long token, int index) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /** Cancels an open sign choice offer without triggering its effect or cooldown. */
+    default boolean cancelSignChoice(LivingEntity actor, long token) {
+        return false;
+    }
+
+    /** True when the actor currently has a multi-step sign awaiting its follow-up placement (e.g. InkShadow). */
+    default boolean hasPendingSign(LivingEntity actor) {
+        return false;
+    }
+
+    /** Cancels an active multi-step sign placement, voiding any pending marker and starting its cooldown. */
+    default boolean cancelPendingSign(LivingEntity actor) {
+        return false;
+    }
+
+    /** True when the actor is currently riding its own active sign mount (e.g. Luka's motorcycle). */
+    default boolean isRidingSignMount(LivingEntity actor) {
+        return false;
+    }
+
+    /**
+     * Supplies server-side steering input for the actor's active sign mount.
+     * Both forward throttle and lateral strafe turn are clamped to [-1, 1] and obey native vehicle physics.
+     */
+    default boolean steerSignMount(LivingEntity actor, float forward, float strafe) {
+        return false;
+    }
+
+    /** Dismounts and ends the actor's active sign mount, settling cooldown reductions from hits. */
+    default boolean dismountSignMount(LivingEntity actor) {
+        return false;
+    }
     /** A non-mutating view of this actor's current cycle. Remaining time is not itself a lock. */
     record CardCycle(int played, int maximum, long remainingTicks) {
         public boolean full() { return played >= maximum; }

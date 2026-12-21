@@ -43,6 +43,14 @@ public interface PlayerLikeHandler {
     /** Persist/sync a committed mutation, including one that emptied the stack. Do not debit it again. */
     default void inventoryChanged(LivingEntity actor) {}
 
+    /**
+     * Number of currently empty inventory slots available to receive new items without dropping.
+     * Default returns 0 so abilities requiring guaranteed empty slots conservatively decline until overridden.
+     */
+    default int freeSlots(LivingEntity actor) {
+        return 0;
+    }
+
     /** Dynamic per-entity capability. Previous implementations keep their family-wide default. */
     default boolean supports(LivingEntity actor, PlayerLikeCapability capability) {
         return supports(capability);
