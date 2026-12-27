@@ -104,6 +104,15 @@ public final class AstralDiceApi {
         service().registerResearchProject(project);
     }
 
+    /** @since 2.0.0-pre.3 */
+    public static boolean supportsEquipmentSources() {
+        var current = registration;
+        return current != null && current.service().supportsEquipmentSources();
+    }
+
+    /** Merged companion equipment. Requires a host supporting external sources. */
+    public static EquipmentAccess equipment() { return service().equipment(); }
+
     /** Built-in terminal operations and addon projects. Use research().projects() for the latter. */
     public static ResearchAccess research() { return service().research(); }
     public static EntityActions entityActions() { return service().entityActions(); }

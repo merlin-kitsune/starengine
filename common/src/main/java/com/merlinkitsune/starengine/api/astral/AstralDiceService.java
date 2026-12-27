@@ -63,6 +63,10 @@ public interface AstralDiceService {
     }
 
     default void registerResearchProject(ResearchProjects.Project project) { throw outdatedHost(); }
+    default boolean supportsEquipmentSources() { return false; }
+    default EquipmentAccess equipment() {
+        throw new UnsupportedOperationException("Equipment sources require Astral Dice 2.0.0-pre.9 or newer");
+    }
     default ResearchAccess research() { throw outdatedHost(); }
     default EntityActions entityActions() { throw outdatedHost(); }
     default CompanionResources companionResources() { throw outdatedHost(); }

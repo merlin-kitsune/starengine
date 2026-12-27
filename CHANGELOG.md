@@ -3,7 +3,13 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.2)
+## Unreleased (2.0.0-pre.3)
+
+### API changes
+
+- Added EquipmentAccess for physical companion inventories, live stack identity, shared capacity, change validation and observation. Check supportsEquipmentSources() on older hosts. Consumers must pin StarEngine 2.0.0-pre.3, require Astral Dice 2.0.0-pre.9 for this feature and rebuild.
+
+## 2.0.0-pre.2
 
 ### API changes
 
