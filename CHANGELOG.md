@@ -3,7 +3,13 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.5)
+## Unreleased (2.0.0-pre.6)
+
+### API changes
+
+- AstralDiceApi.defensePowerBeforeRolls reads the defense shown by Astral Dice. EquipmentAccess.registerCuriosOnly opts companions into managed equipment without a second inventory. Both require Astral Dice 2.0.0-pre.12.
+
+## 2.0.0-pre.5
 
 ### API changes
 

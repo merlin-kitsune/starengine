@@ -63,6 +63,11 @@ public interface AstralDiceService {
     }
 
     default void registerResearchProject(ResearchProjects.Project project) { throw outdatedHost(); }
+    /** @since 2.0.0-pre.6 */
+    default java.util.OptionalInt defensePowerBeforeRolls(net.minecraft.world.entity.LivingEntity target) {
+        return java.util.OptionalInt.empty();
+    }
+
     default boolean supportsEquipmentSources() { return false; }
     default EquipmentAccess equipment() {
         throw new UnsupportedOperationException("Equipment sources require Astral Dice 2.0.0-pre.9 or newer");

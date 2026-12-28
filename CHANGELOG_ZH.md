@@ -3,7 +3,13 @@
 > 本文件仅收录中文更新日志；英文版见 [`CHANGELOG.md`](CHANGELOG.md)。
 > 两个文件按版本号一一对应：同一版本号在两边各出现一次，每次改动必须同时更新中英两份，禁止只改一侧。
 
-## 未发布（2.0.0-pre.5）
+## 未发布（2.0.0-pre.6）
+
+### 接口变更
+
+- AstralDiceApi.defensePowerBeforeRolls 提供星骰掷骰前防御力的只读查询。EquipmentAccess.registerCuriosOnly 允许随从只使用 Curios 并保留装备校验。两项功能均需星之骰戏 2.0.0-pre.12。
+
+## 2.0.0-pre.5
 
 ### 接口变更
 

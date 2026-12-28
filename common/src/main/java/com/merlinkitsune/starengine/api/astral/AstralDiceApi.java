@@ -111,6 +111,15 @@ public final class AstralDiceApi {
     }
 
     /** Merged companion equipment. Requires a host supporting external sources. */
+    /**
+     * Read the displayed defense before rolls, without triggering combat. Query on the level
+     * thread. A client reads synchronized attributes and effects, an older host returns empty.
+     * @since 2.0.0-pre.6
+     */
+    public static java.util.OptionalInt defensePowerBeforeRolls(LivingEntity target) {
+        return service().defensePowerBeforeRolls(target);
+    }
+
     public static EquipmentAccess equipment() { return service().equipment(); }
 
     /** Built-in terminal operations and addon projects. Use research().projects() for the latter. */

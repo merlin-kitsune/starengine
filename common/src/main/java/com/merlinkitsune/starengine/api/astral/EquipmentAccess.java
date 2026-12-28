@@ -81,6 +81,14 @@ public interface EquipmentAccess {
     List<Item> equipmentItems();
     /** Stable namespaced id. Registration returns an idempotent removal handle. */
     Runnable registerSource(String id, Source source);
+    /**
+     * Opt non-player companions into managed Curios slots, excluding external slots for this type.
+     * The returned handle withdraws this registration only. Register during setup, on both sides.
+     * @since 2.0.0-pre.6
+     */
+    default Runnable registerCuriosOnly(Class<? extends LivingEntity> type) {
+        throw new UnsupportedOperationException("Curios-only companions require Astral Dice 2.0.0-pre.12");
+    }
     boolean hasExternalSource(LivingEntity holder);
     Loadout loadout(LivingEntity holder);
 
