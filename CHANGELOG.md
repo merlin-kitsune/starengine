@@ -3,7 +3,13 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.4)
+## Unreleased (2.0.0-pre.5)
+
+### API changes
+
+- EntityActions adds read-only inspection and single-use companion orders with ordered materials, returns or strikes, throw destinations, dragon scales and the owner’s Token budget. Older implementations default to unsupported. Pin StarEngine 2.0.0-pre.5 and rebuild with Astral Dice 2.0.0-pre.11 to use these calls.
+
+## 2.0.0-pre.4
 
 ### API changes
 

@@ -56,6 +56,56 @@ public interface EntityActions {
         return new Result(Reason.UNSUPPORTED, 0, 0);
     }
 
+    /** One live source, in consumption order. Index is zero based within that source. */
+    enum MaterialSource { MAIN_HAND, OFF_HAND, INVENTORY }
+    record MaterialLine(MaterialSource source, int index, String item, String label, int count, int unitCost) {}
+    record Landing(java.util.UUID target, String label, double x, double y, double z) {}
+    /** Token cost is optional. Only the owner's available balance and remaining companion budget count. */
+    record DragonCost(int scales, int limit, int spent, int retained, int available, int frozen,
+                      int budget, int enhancementCost, boolean enhanced) {
+        public int debit() { return enhanced ? enhancementCost : 0; }
+    }
+    /** The host supplies exact material quantities and destinations, never live stacks or random rewards.
+     * A positive token denotes a single prepared order. expiresAt is exclusive, in server game ticks.
+     * Returned cards are random, so overflow indicates that ground drops are possible. */
+    record SignPlan(Result check, long token, long expiresAt, List<MaterialLine> materials,
+                    int returns, boolean overflow, int strikes, List<Landing> landings, Optional<DragonCost> dragon) {
+        public SignPlan {
+            Objects.requireNonNull(check);
+            materials = List.copyOf(materials);
+            landings = List.copyOf(landings);
+            Objects.requireNonNull(dragon);
+        }
+        public static SignPlan rejected(Result check) {
+            return new SignPlan(check, 0, 0, List.of(), 0, false, 0, List.of(), Optional.empty());
+        }
+    }
+
+    /** Additional block targeting can coexist with the ordinary single-step aim. */
+    default java.util.Set<Aim> signAims(LivingEntity actor, ItemStack equipped) {
+        return describe(actor, equipped).map(a -> java.util.Set.of(a.aim())).orElseGet(java.util.Set::of);
+    }
+
+    /** Pure inspection. Does not create, replace or extend an order. */
+    default SignPlan previewSignPlan(ServerPlayer owner, LivingEntity actor, ItemStack equipped, Target target) {
+        return SignPlan.rejected(new Result(Reason.UNSUPPORTED, 0, 0));
+    }
+
+    /** Prepare only on explicit request. A new order replaces the actor's previous order. */
+    default SignPlan prepareSignPlan(ServerPlayer owner, LivingEntity actor, ItemStack equipped, Target target) {
+        return SignPlan.rejected(new Result(Reason.UNSUPPORTED, 0, 0));
+    }
+
+    /** Revalidates the original target, owner, resources and equipment. A changed plan fails without
+     * payment or cooldown. A scheduled result does not promise a later hit. */
+    default Result confirmSignPlan(ServerPlayer owner, LivingEntity actor, long token) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    default boolean discardSignPlan(ServerPlayer owner, LivingEntity actor, long token) {
+        return false;
+    }
+
     /** Supply a real target, or a block and its clicked face. Never rewrites mob AI memory. */
     record Target(LivingEntity entity, BlockPos block, Direction face) {
         public Target {
