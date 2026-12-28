@@ -4,6 +4,7 @@ import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
 import com.merlinkitsune.starengine.api.target.TargetType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,6 +24,36 @@ public interface EntityActions {
         READY, APPLIED, SCHEDULED, INVALID_ACTOR, NOT_REGISTERED, MISSING_DICE, WRONG_EQUIPMENT,
         NOT_OWNED, UNSUPPORTED, COOLDOWN, LIMIT, TARGET_REQUIRED, INVALID_TARGET, OUT_OF_RANGE,
         OBSTRUCTED, REJECTED, BUSY
+    }
+
+    /** A first gate only. Reading it never loads chunks, cancels a gate or extends its lifetime. */
+    record PendingGate(String dimension, BlockPos origin, long remainingTicks) {
+        public PendingGate {
+            Objects.requireNonNull(dimension);
+            origin = origin.immutable();
+            if (remainingTicks <= 0) throw new IllegalArgumentException("Expired gate");
+        }
+    }
+
+    default Optional<PendingGate> pendingGate(LivingEntity actor) {
+        return Optional.empty();
+    }
+
+    /** Tests one real inventory stack for this sign, independent of target, cooldown and group size.
+     * The full preview and commit must still validate the whole selection. */
+    default Result previewSignMaterial(LivingEntity actor, ItemStack equipped, ItemStack live) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /** Checks the current companion owner and the actor's sign. Does not roll or open a shop. */
+    default Result previewOwnerShop(LivingEntity actor, ItemStack equipped, ServerPlayer owner) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /** Opens the owner's ordinary shop. Only the owner's own benefits apply. On success the
+     * companion gets the sign cooldown and publishes one SIGN commit targeting the owner. */
+    default Result openOwnerShop(LivingEntity actor, ItemStack equipped, ServerPlayer owner) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
     }
 
     /** Supply a real target, or a block and its clicked face. Never rewrites mob AI memory. */

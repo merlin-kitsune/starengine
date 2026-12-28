@@ -3,7 +3,13 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.3)
+## Unreleased (2.0.0-pre.4)
+
+### API changes
+
+- EntityActions now supports single-card eligibility, pending gate inspection and requests to open the ordinary shop for a companion’s owner. Defaults return unsupported or empty. Pin StarEngine 2.0.0-pre.4 and rebuild with Astral Dice 2.0.0-pre.10 to use these calls.
+
+## 2.0.0-pre.3
 
 ### API changes
 
