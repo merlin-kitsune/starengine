@@ -1,5 +1,10 @@
 package com.merlinkitsune.starengine.api.astral;
 
+import com.merlinkitsune.starengine.api.astral.anvil.AnvilUpgradeHandler;
+import com.merlinkitsune.starengine.api.astral.card.AddonCombatCardSpec;
+import com.merlinkitsune.starengine.api.astral.card.AddonEffectCardSpec;
+import com.merlinkitsune.starengine.api.astral.chip.AddonChipSpec;
+import com.merlinkitsune.starengine.api.astral.chip.ChipEquipScope;
 import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
 import com.merlinkitsune.starengine.api.astral.combat.AttackPowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListener;
@@ -19,11 +24,14 @@ import com.merlinkitsune.starengine.api.astral.data.DiceTierView;
 import com.merlinkitsune.starengine.api.astral.data.SignProgressView;
 import com.merlinkitsune.starengine.api.astral.event.AstralEvent;
 import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
+import com.merlinkitsune.starengine.api.astral.guide.MimiGuideApi;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
 import com.merlinkitsune.starengine.api.astral.research.ResearchProjects;
+import com.merlinkitsune.starengine.api.astral.shop.AddonCardShopSpec;
 import com.merlinkitsune.starengine.api.astral.shop.ChipShopRollSettings;
+import com.merlinkitsune.starengine.api.astral.sign.AddonSignSpec;
 import com.merlinkitsune.starengine.api.combat.HostileTargets;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHooks;
@@ -37,6 +45,7 @@ import com.merlinkitsune.starengine.api.economy.EntityWallet;
 import com.merlinkitsune.starengine.api.event.core.EventResult;
 import com.merlinkitsune.starengine.api.target.TargetType;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -792,5 +801,102 @@ public final class AstralDiceApi {
     /** 选卡界面类型判定（语义见 {@link com.merlinkitsune.starengine.api.astral.choice.CardChoiceType#matches}). */
     public static boolean matchesCardChoice(com.merlinkitsune.starengine.api.astral.choice.CardChoiceType type, ItemStack stack) {
         return service().matchesCardChoice(type, stack);
+    }
+
+    /** Registration API for addon chapters and entries in Mimi's Design Guide. */
+    public static MimiGuideApi guide() {
+        return service().guide();
+    }
+
+    /** Registers a full addon chip specification (including equip scope, predicate and shop icon). */
+    public static void registerAddonChip(AddonChipSpec spec) {
+        service().registerAddonChip(Objects.requireNonNull(spec, "spec"));
+    }
+
+    /** Immutable snapshot of registered addon chip specifications. */
+    public static List<AddonChipSpec> addonChips() {
+        return service().addonChips();
+    }
+
+    /** Equip scope for a chip stack; defaults to {@link ChipEquipScope#BOTH} for built-in/unregistered stacks. */
+    public static ChipEquipScope chipEquipScope(ItemStack stack) {
+        return service().chipEquipScope(stack);
+    }
+
+    /** Whether {@code holder} may equip {@code stack} according to registered scope and predicate rules. */
+    public static boolean canEquipChip(LivingEntity holder, ItemStack stack) {
+        return service().canEquipChip(holder, stack);
+    }
+
+    /** Registers an addon card offer for the Card Shop. */
+    public static void registerCardShopOffer(AddonCardShopSpec spec) {
+        service().registerCardShopOffer(Objects.requireNonNull(spec, "spec"));
+    }
+
+    /** Immutable snapshot of registered addon Card Shop offers. */
+    public static List<AddonCardShopSpec> addonCardShopOffers() {
+        return service().addonCardShopOffers();
+    }
+
+    /**
+     * Registers a dice tier with an explicit tier level ({@code 0..4}, e.g. diamond=2, netherite=3;
+     * {@code -1} unspecified). Keeps the 4-argument overload untouched for backwards compatibility.
+     */
+    public static DiceTierView registerDiceTierView(
+            String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots, int tierLevel) {
+        return service().registerDiceTierView(id, item, cardSlots, chipSlots, tierLevel);
+    }
+
+    /** Returns the registered dice tier level ({@code 0..4}), or {@code -1} if unspecified/unsupported. */
+    public static int diceTierLevel(ItemStack stack) {
+        return service().diceTierLevel(stack);
+    }
+
+    /** Registers an addon combat card specification. */
+    public static void registerCombatCard(AddonCombatCardSpec spec) {
+        service().registerCombatCard(Objects.requireNonNull(spec, "spec"));
+    }
+
+    /** Registers an addon effect card specification. */
+    public static void registerEffectCard(AddonEffectCardSpec spec) {
+        service().registerEffectCard(Objects.requireNonNull(spec, "spec"));
+    }
+
+    /** Immutable snapshot of registered addon combat card specifications. */
+    public static List<AddonCombatCardSpec> addonCombatCards() {
+        return service().addonCombatCards();
+    }
+
+    /** Immutable snapshot of registered addon effect card specifications. */
+    public static List<AddonEffectCardSpec> addonEffectCards() {
+        return service().addonEffectCards();
+    }
+
+    /** Registers an addon sign specification. */
+    public static void registerAddonSign(AddonSignSpec spec) {
+        service().registerAddonSign(Objects.requireNonNull(spec, "spec"));
+    }
+
+    /** Immutable snapshot of registered addon sign specifications. */
+    public static List<AddonSignSpec> addonSigns() {
+        return service().addonSigns();
+    }
+
+    /** Returns {@code true} if {@code stack} corresponds to a registered addon sign. */
+    public static boolean isAddonSign(ItemStack stack) {
+        return service().isAddonSign(stack);
+    }
+
+    /** Registers a custom Astral Anvil upgrade handler under a stable string ID. */
+    public static void registerAnvilUpgrade(String id, AnvilUpgradeHandler handler) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("id must not be blank");
+        }
+        service().registerAnvilUpgrade(id, Objects.requireNonNull(handler, "handler"));
+    }
+
+    /** Immutable snapshot of registered Astral Anvil upgrade handlers keyed by ID. */
+    public static Map<String, AnvilUpgradeHandler> anvilUpgrades() {
+        return service().anvilUpgrades();
     }
 }

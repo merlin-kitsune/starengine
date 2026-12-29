@@ -126,6 +126,11 @@ public interface EntityActions {
         public boolean ready() { return reason == Reason.READY; }
         public boolean committed() { return reason == Reason.APPLIED || reason == Reason.SCHEDULED; }
     }
+    /** Callback shared by addon effect cards and addon signs for preview and execution. */
+    @FunctionalInterface
+    interface ActionCallback {
+        Result apply(LivingEntity actor, ItemStack stack, Target target);
+    }
     /** Empty means this item has no entity execution path. Never infer availability from an item tag. */
     Optional<Ability> describe(ItemStack stack);
     /** Includes the current actor's equipment and range modifiers. */

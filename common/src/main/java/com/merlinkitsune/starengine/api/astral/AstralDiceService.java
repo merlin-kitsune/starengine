@@ -1,5 +1,10 @@
 package com.merlinkitsune.starengine.api.astral;
 
+import com.merlinkitsune.starengine.api.astral.anvil.AnvilUpgradeHandler;
+import com.merlinkitsune.starengine.api.astral.card.AddonCombatCardSpec;
+import com.merlinkitsune.starengine.api.astral.card.AddonEffectCardSpec;
+import com.merlinkitsune.starengine.api.astral.chip.AddonChipSpec;
+import com.merlinkitsune.starengine.api.astral.chip.ChipEquipScope;
 import com.merlinkitsune.starengine.api.astral.choice.CardChoiceType;
 import com.merlinkitsune.starengine.api.astral.combat.AttackPowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.CombatResolutionListener;
@@ -18,11 +23,14 @@ import com.merlinkitsune.starengine.api.astral.data.DiceLoadout;
 import com.merlinkitsune.starengine.api.astral.data.DiceTierView;
 import com.merlinkitsune.starengine.api.astral.event.AstralEvent;
 import com.merlinkitsune.starengine.api.astral.event.AstralEventTrigger;
+import com.merlinkitsune.starengine.api.astral.guide.MimiGuideApi;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeCapability;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeHandler;
 import com.merlinkitsune.starengine.api.astral.playerlike.PlayerLikeWallet;
 import com.merlinkitsune.starengine.api.astral.research.ResearchProjects;
+import com.merlinkitsune.starengine.api.astral.shop.AddonCardShopSpec;
 import com.merlinkitsune.starengine.api.astral.shop.ChipShopRollSettings;
+import com.merlinkitsune.starengine.api.astral.sign.AddonSignSpec;
 import com.merlinkitsune.starengine.api.combat.damage.DamageHook;
 import com.merlinkitsune.starengine.api.combat.damage.DamagePhase;
 import com.merlinkitsune.starengine.api.combat.damage.HookHandle;
@@ -33,6 +41,7 @@ import com.merlinkitsune.starengine.api.content.sign.SignDescriptor;
 import com.merlinkitsune.starengine.api.economy.EntityWallet;
 import com.merlinkitsune.starengine.api.target.TargetType;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
@@ -182,4 +191,51 @@ public interface AstralDiceService {
     void freezeContent();
     /** COMBAT/EFFECT 走物品标签，ANY 走任意卡牌。 */
     boolean matchesCardChoice(CardChoiceType type, ItemStack stack);
+
+    /** Registration API for addon chapters and entries in Mimi's Design Guide. */
+    default MimiGuideApi guide() { throw outdatedHost(); }
+
+    /** Registers a full addon chip specification (including equip scope and shop icon). */
+    default void registerAddonChip(AddonChipSpec spec) { throw outdatedHost(); }
+    default List<AddonChipSpec> addonChips() { return List.of(); }
+    default ChipEquipScope chipEquipScope(ItemStack stack) { return ChipEquipScope.BOTH; }
+    default boolean canEquipChip(LivingEntity holder, ItemStack stack) {
+        if (holder == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        ChipEquipScope scope = chipEquipScope(stack);
+        return holder instanceof Player ? scope.allowsOwner() : scope.allowsMaid();
+    }
+
+    /** Registers an addon card offer for the Card Shop. */
+    default void registerCardShopOffer(AddonCardShopSpec spec) { throw outdatedHost(); }
+    default List<AddonCardShopSpec> addonCardShopOffers() { return List.of(); }
+
+    /**
+     * Registers a dice tier with an explicit tier level ({@code 0..4}, e.g. diamond=2, netherite=3;
+     * {@code -1} unspecified). Keeps the 4-argument overload untouched for backwards compatibility.
+     */
+    default DiceTierView registerDiceTierView(
+            String id, Supplier<Item> item, int cardSlots, IntUnaryOperator chipSlots, int tierLevel) {
+        throw outdatedHost();
+    }
+    /** Returns the registered dice tier level ({@code 0..4}), or {@code -1} if unspecified/unsupported. */
+    default int diceTierLevel(ItemStack stack) { return -1; }
+
+    /** Registers an addon combat card specification. */
+    default void registerCombatCard(AddonCombatCardSpec spec) { throw outdatedHost(); }
+    /** Registers an addon effect card specification. */
+    default void registerEffectCard(AddonEffectCardSpec spec) { throw outdatedHost(); }
+    default List<AddonCombatCardSpec> addonCombatCards() { return List.of(); }
+    default List<AddonEffectCardSpec> addonEffectCards() { return List.of(); }
+
+    /** Registers an addon sign specification. */
+    default void registerAddonSign(AddonSignSpec spec) { throw outdatedHost(); }
+    default List<AddonSignSpec> addonSigns() { return List.of(); }
+    default boolean isAddonSign(ItemStack stack) { return false; }
+
+    /** Registers a custom Astral Anvil upgrade handler under a stable string ID. */
+    default void registerAnvilUpgrade(String id, AnvilUpgradeHandler handler) { throw outdatedHost(); }
+    /** Immutable snapshot of registered Astral Anvil upgrade handlers keyed by ID. */
+    default Map<String, AnvilUpgradeHandler> anvilUpgrades() { return Map.of(); }
 }
