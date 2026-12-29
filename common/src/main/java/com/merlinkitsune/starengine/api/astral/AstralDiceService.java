@@ -280,4 +280,21 @@ public interface AstralDiceService {
 
     /** Sets or clears a transient flat defense power bonus modifier on {@code entity}. */
     default void setTransientDefenseBonus(LivingEntity entity, String key, int points) {}
+
+    /** Forwards an addon dice item's Curios onEquip lifecycle into the host dice manager. */
+    default void onAddonDiceEquip(LivingEntity holder, ItemStack prevStack, ItemStack stack) {}
+
+    /** Forwards an addon dice item's Curios onUnequip lifecycle into the host dice manager. */
+    default void onAddonDiceUnequip(LivingEntity holder, ItemStack newStack, ItemStack stack) {}
+
+    /** Forwards an addon dice item's Curios tick lifecycle into the host dice manager. */
+    default void onAddonDiceTick(LivingEntity holder, ItemStack stack) {}
+
+    /** Attempts to shift-right-click auto-equip a dice stack into the player's dice Curios slot. */
+    default boolean tryAutoEquipDice(Player player, ItemStack stack) { return false; }
+
+    /** Subscribes to committed active skills or effect cards targeting or benefiting an ally. */
+    default Runnable observeAllySkillOrCard(java.util.function.BiConsumer<LivingEntity, LivingEntity> listener) {
+        return () -> {};
+    }
 }

@@ -961,4 +961,41 @@ public final class AstralDiceApi {
         }
         service().setTransientDefenseBonus(entity, key, points);
     }
+
+    /** Forwards an addon dice item's Curios onEquip lifecycle into the host dice manager. */
+    public static void onAddonDiceEquip(LivingEntity holder, ItemStack prevStack, ItemStack stack) {
+        if (holder == null) {
+            return;
+        }
+        service().onAddonDiceEquip(holder, prevStack, stack);
+    }
+
+    /** Forwards an addon dice item's Curios onUnequip lifecycle into the host dice manager. */
+    public static void onAddonDiceUnequip(LivingEntity holder, ItemStack newStack, ItemStack stack) {
+        if (holder == null) {
+            return;
+        }
+        service().onAddonDiceUnequip(holder, newStack, stack);
+    }
+
+    /** Forwards an addon dice item's Curios tick lifecycle into the host dice manager. */
+    public static void onAddonDiceTick(LivingEntity holder, ItemStack stack) {
+        if (holder == null) {
+            return;
+        }
+        service().onAddonDiceTick(holder, stack);
+    }
+
+    /** Attempts to shift-right-click auto-equip a dice stack into the player's dice Curios slot. */
+    public static boolean tryAutoEquipDice(Player player, ItemStack stack) {
+        if (player == null || stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return service().tryAutoEquipDice(player, stack);
+    }
+
+    /** Subscribes to committed active skills or effect cards targeting or benefiting an ally. */
+    public static Runnable observeAllySkillOrCard(java.util.function.BiConsumer<LivingEntity, LivingEntity> listener) {
+        return service().observeAllySkillOrCard(Objects.requireNonNull(listener, "listener"));
+    }
 }
