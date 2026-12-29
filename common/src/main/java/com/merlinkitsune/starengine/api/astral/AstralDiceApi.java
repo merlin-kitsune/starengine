@@ -16,6 +16,7 @@ import com.merlinkitsune.starengine.api.astral.combat.DamageCategory;
 import com.merlinkitsune.starengine.api.astral.combat.DefensePowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.DiceCombatFactor;
 import com.merlinkitsune.starengine.api.astral.combat.ExtraDamageModifier;
+import com.merlinkitsune.starengine.api.astral.combat.OwnerCombatSnapshot;
 import com.merlinkitsune.starengine.api.astral.combat.SpellDamageMatcher;
 import com.merlinkitsune.starengine.api.astral.combat.SpellDamageModifier;
 import com.merlinkitsune.starengine.api.astral.combat.VictimDamageModifier;
@@ -898,5 +899,66 @@ public final class AstralDiceApi {
     /** Immutable snapshot of registered Astral Anvil upgrade handlers keyed by ID. */
     public static Map<String, AnvilUpgradeHandler> anvilUpgrades() {
         return service().anvilUpgrades();
+    }
+
+    /** Maps Astral rarity tier index (1=rare, 2=epic, 3=legendary, 4=pinnacle, 5=bizarre) to MC Rarity. */
+    public static net.minecraft.world.item.Rarity astralRarity(int tier) {
+        return service().astralRarity(tier);
+    }
+
+    /** Subscribes to committed active sign activations for both players and registered companions. */
+    public static Runnable observeSignActivation(java.util.function.BiConsumer<LivingEntity, ItemStack> listener) {
+        return service().observeSignActivation(Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** Reduces the holder's active sign cooldown by a fraction of its max cooldown (clamped to now). */
+    public static boolean reduceSignCooldownByMaxFraction(LivingEntity holder, double fraction) {
+        if (holder == null || !Double.isFinite(fraction) || fraction <= 0.0D) {
+            return false;
+        }
+        return service().reduceSignCooldownByMaxFraction(holder, Math.min(1.0D, fraction));
+    }
+
+    /** Subscribes to newly granted counter charges on any living entity. */
+    public static Runnable observeCounterGranted(java.util.function.ObjIntConsumer<LivingEntity> listener) {
+        return service().observeCounterGranted(Objects.requireNonNull(listener, "listener"));
+    }
+
+    /** Quietly grants counter charges without re-firing {@link #observeCounterGranted}. */
+    public static boolean grantCounterCharges(LivingEntity target, int amount) {
+        if (target == null || amount <= 0) {
+            return false;
+        }
+        return service().grantCounterCharges(target, amount);
+    }
+
+    /** Captures an owner's non-base combat bonuses for single-direction mirroring. */
+    public static OwnerCombatSnapshot combatBonusSnapshot(Player owner) {
+        if (owner == null) {
+            return OwnerCombatSnapshot.EMPTY;
+        }
+        OwnerCombatSnapshot snapshot = service().combatBonusSnapshot(owner);
+        return snapshot == null ? OwnerCombatSnapshot.EMPTY : snapshot;
+    }
+
+    /** True while evaluating {@link #combatBonusSnapshot(Player)} on the current thread. */
+    public static boolean isCombatSnapshotActive() {
+        return service().isCombatSnapshotActive();
+    }
+
+    /** Sets or clears a transient flat attack power bonus modifier on {@code entity}. */
+    public static void setTransientAttackBonus(LivingEntity entity, String key, int points) {
+        if (entity == null || key == null || key.isBlank()) {
+            return;
+        }
+        service().setTransientAttackBonus(entity, key, points);
+    }
+
+    /** Sets or clears a transient flat defense power bonus modifier on {@code entity}. */
+    public static void setTransientDefenseBonus(LivingEntity entity, String key, int points) {
+        if (entity == null || key == null || key.isBlank()) {
+            return;
+        }
+        service().setTransientDefenseBonus(entity, key, points);
     }
 }

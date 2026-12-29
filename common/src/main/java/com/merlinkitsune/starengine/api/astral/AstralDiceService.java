@@ -16,6 +16,7 @@ import com.merlinkitsune.starengine.api.astral.combat.DamageCategory;
 import com.merlinkitsune.starengine.api.astral.combat.DefensePowerModifier;
 import com.merlinkitsune.starengine.api.astral.combat.DiceCombatFactor;
 import com.merlinkitsune.starengine.api.astral.combat.ExtraDamageModifier;
+import com.merlinkitsune.starengine.api.astral.combat.OwnerCombatSnapshot;
 import com.merlinkitsune.starengine.api.astral.combat.SpellDamageMatcher;
 import com.merlinkitsune.starengine.api.astral.combat.SpellDamageModifier;
 import com.merlinkitsune.starengine.api.astral.combat.VictimDamageModifier;
@@ -238,4 +239,45 @@ public interface AstralDiceService {
     default void registerAnvilUpgrade(String id, AnvilUpgradeHandler handler) { throw outdatedHost(); }
     /** Immutable snapshot of registered Astral Anvil upgrade handlers keyed by ID. */
     default Map<String, AnvilUpgradeHandler> anvilUpgrades() { return Map.of(); }
+
+    /** Maps Astral rarity tier index (1=rare, 2=epic, 3=legendary, 4=pinnacle, 5=bizarre) to MC Rarity. */
+    default net.minecraft.world.item.Rarity astralRarity(int tier) {
+        return tier >= 2 ? net.minecraft.world.item.Rarity.EPIC : net.minecraft.world.item.Rarity.RARE;
+    }
+
+    /** Subscribes to committed active sign activations for both players and registered companions. */
+    default Runnable observeSignActivation(java.util.function.BiConsumer<LivingEntity, ItemStack> listener) {
+        return () -> {};
+    }
+
+    /** Reduces the holder's active sign cooldown by a fraction of its max cooldown (clamped to now). */
+    default boolean reduceSignCooldownByMaxFraction(LivingEntity holder, double fraction) {
+        return false;
+    }
+
+    /** Subscribes to newly granted counter charges on any living entity. */
+    default Runnable observeCounterGranted(java.util.function.ObjIntConsumer<LivingEntity> listener) {
+        return () -> {};
+    }
+
+    /** Quietly grants counter charges without re-firing {@link #observeCounterGranted}. */
+    default boolean grantCounterCharges(LivingEntity target, int amount) {
+        return false;
+    }
+
+    /** Captures an owner's non-base combat bonuses for single-direction mirroring. */
+    default OwnerCombatSnapshot combatBonusSnapshot(Player owner) {
+        return OwnerCombatSnapshot.EMPTY;
+    }
+
+    /** True while evaluating {@link #combatBonusSnapshot(Player)} on the current thread. */
+    default boolean isCombatSnapshotActive() {
+        return false;
+    }
+
+    /** Sets or clears a transient flat attack power bonus modifier on {@code entity}. */
+    default void setTransientAttackBonus(LivingEntity entity, String key, int points) {}
+
+    /** Sets or clears a transient flat defense power bonus modifier on {@code entity}. */
+    default void setTransientDefenseBonus(LivingEntity entity, String key, int points) {}
 }
