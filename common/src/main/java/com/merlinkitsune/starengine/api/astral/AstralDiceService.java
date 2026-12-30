@@ -297,4 +297,19 @@ public interface AstralDiceService {
     default Runnable observeAllySkillOrCard(java.util.function.BiConsumer<LivingEntity, LivingEntity> listener) {
         return () -> {};
     }
+
+    /**
+     * Notifies the host Warp Engine chip that a registered companion teleported.
+     *
+     * @param companion           the companion entity that teleported
+     * @param owner               the companion's online owner (required when {@code causedByOwnerFollow} is true)
+     * @param causedByOwnerFollow true if the teleport was a follow-owner teleport (only triggers if owner recently
+     *                            performed a qualifying teleport such as Ender Pearl, Waystone, Portal, Ender Dice, or skill)
+     * @param usesPortalCooldown  true if a direct companion teleport should share the 3:00 portal/waystone cooldown
+     * @return true if Warp Engine triggered and granted Charge + Speed
+     */
+    default boolean triggerCompanionWarp(LivingEntity companion, Player owner,
+                                         boolean causedByOwnerFollow, boolean usesPortalCooldown) {
+        return false;
+    }
 }

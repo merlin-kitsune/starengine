@@ -998,4 +998,15 @@ public final class AstralDiceApi {
     public static Runnable observeAllySkillOrCard(java.util.function.BiConsumer<LivingEntity, LivingEntity> listener) {
         return service().observeAllySkillOrCard(Objects.requireNonNull(listener, "listener"));
     }
+
+    /**
+     * Notifies the host Warp Engine chip that a registered companion teleported.
+     */
+    public static boolean triggerCompanionWarp(LivingEntity companion, Player owner,
+                                               boolean causedByOwnerFollow, boolean usesPortalCooldown) {
+        if (companion == null) {
+            return false;
+        }
+        return service().triggerCompanionWarp(companion, owner, causedByOwnerFollow, usesPortalCooldown);
+    }
 }
