@@ -167,7 +167,7 @@ Distribution channels:
 
 | Channel | Jar download | Notes |
 |---|---|---|
-| GitHub Releases | no | source archives only; CI deletes any jar asset |
+| GitHub Releases | no | source archives only |
 | [CurseForge `1755415`](https://www.curseforge.com/projects/1755415) | yes | the only store; Modrinth publishing was permanently dropped on 2026-10-23 |
 
 Install the standalone StarEngine jar that matches your Astral Dice platform.
@@ -182,16 +182,16 @@ If you need a jar for A/B testing, build it from source (`./gradlew build`, see 
 
 ### 4.4 CI / automatic releases (GitHub Actions)
 
-GitHub Releases carry source code only. CI builds every platform as a compile check, uploads no build artifact and attaches no jar; any jar asset found on a Release is deleted. Jar downloads are published on CurseForge (§4.3).
+GitHub Releases carry source code only. CI checks all three platforms without storing build artifacts on GitHub. If a release is a draft, is immutable or contains an uploaded asset, the source update stops for inspection. Jar downloads are published on CurseForge (§4.3).
 
 The repository is hosted at <https://github.com/merlin-kitsune/StarEngine>. The workflow `.github/workflows/build.yml` follows the Astral Dice release convention:
 
 | Trigger | Behaviour |
 |---|---|
-| Push to `next`, PR or development snapshot | Build and validate all three jars offline. Snapshots cannot be published. |
-| New stable version on `main` | Tag the full version, create a source-only GitHub Release and upload the three jars to CurseForge project 1755415. An existing tag skips automatic publication. |
+| Push to `next`, PR or development snapshot | Build all three jars and validate them offline. Snapshots cannot be published. |
+| New stable version on `main` | Tag the full version, create a source-only GitHub Release and upload the three jars to CurseForge project 1755415. An existing tag on this commit allows a source update without a second upload. A tag on another commit stops publication. |
 | Push a numeric tag matching the source version | Publish source automatically for stable tags only. For pre or rc, keep the commit local unless explicitly authorized. To publish source, manually select the matching tag and enable `release_apply`. CurseForge requires separate approval. |
-| Manual run | Validate offline by default. Enable `cf_apply` on a release tag or on `main` at that exact tagged commit. Set `cf_only` to comma-separated platform directories or leave it empty for all three. |
+| Manual run | Run build checks by default. Select the matching version tag for any manual publication. Set `release_apply` for GitHub source, `cf_apply` for CurseForge files, or both. Set `cf_only` to comma-separated platform directories or leave it empty for all three. |
 
 After building, run `python tools/curseforge_upload.py --dry-run` with Python 3.11 or later. Stable versions use two or three numeric components. Numbered alpha, beta, rc and pre versions require manual publication. CI needs `CURSEFORGE_TOKEN` to upload. After a partial failure, check the returned file IDs and project files before retrying only the missing platforms.
 

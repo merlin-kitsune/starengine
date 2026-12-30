@@ -5,179 +5,220 @@ on:
     branches:
       - main
       - next
-    tags:
-      - '[0-9]*'
+    tags: ['[0-9]*']
   pull_request:
   workflow_dispatch:
     inputs:
       release_apply:
-        description: '在匹配的版本标签上创建或更新 GitHub Release（含预发布）'
+        description: '仅从对应标签发布 GitHub Release'
+        type: boolean
+        default: false
+      cf_apply:
+        description: '仅从对应标签上传 CurseForge 文件'
         type: boolean
         default: false
       cf_only:
-        description: '补传平台，逗号分隔。留空校验或上传三线'
-        required: false
+        description: '仅筛选 CurseForge 平台目录，逗号分隔，留空为三线'
         type: string
         default: ''
-      cf_apply:
-        description: '确认上传到 CurseForge（默认只做离线校验）'
-        type: boolean
-        default: false
 
-concurrency:
-  group: starengine-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}-${{ inputs.cf_apply }}-${{ inputs.cf_only }}
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      channel: ${{ steps.version.outputs.channel }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
-
-      - name: Setup JDK 21 (1.21.1 NeoForge)
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Setup JDK 17 (1.20.1 Forge)
-        # common/src/main/java 会被每个平台各编译一次,Java 17 侧用于强制
-        # 「共享源码不得使用 Java 21 独有语法」这一约束,故 17 必须存在。
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup JDK 25 (26.1.2 NeoForge)
-        # MC 26.1.2 的 javaVersion 主版本为 25(1.21.1 为 21),故第三个子项目的 toolchain 必须是 25。
-        # 本步必须显式存在:根项目虽挂了 foojay 解析器(会自动下载缺失的 JDK),但 Gradle 守护进程
-        # 跑在「最后一个 setup-java 的 JVM」上 —— 若 25 缺失,守护进程就是 17,与 26.1.2 的
-        # ModDevGradle 不匹配;故 25 放在最末,使 JAVA_HOME = 25。
-        uses: actions/setup-java@v4
-        with:
-          java-version: '25'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build with Gradle (all platforms)
-        # 三个平台的生产包
-        #           neoforge-1.21.1/build/libs  普通 jar(Mojmap,无需重映射)
-        #           forge-1.20.1/build/libs     reobfJar(生产 SRG jar)
-        #           neoforge-26.1.2/build/libs  普通 jar(Mojmap,无需重映射)
-        # 只构建生产包。发布步骤单独检查版本和触发来源。
-        run: |
-          set -o pipefail
-          LOG="$RUNNER_TEMP/gradle-build.log"
-          if ./gradlew build --stacktrace 2>&1 | tee "$LOG"; then
-            echo "Gradle build OK (all platforms)"
-          else
-            RC=$?
-            DIAG=$(mktemp)
-            {
-              echo "=== FAILURE block ==="
-              awk '/^FAILURE: Build failed/{f=1} f' "$LOG" | head -n 25
-              echo "=== first error-ish lines ==="
-              grep -m 10 -E "^> Task .*FAILED|error:|Could not resolve|Could not find|Caused by|A problem occurred|No matching toolchains|Unsupported class file" "$LOG" || true
-            } > "$DIAG"
-            ANSI=$(sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r//g' -e 's/%/%25/g' "$DIAG" \
-                   | sed ':a;N;$!ba;s/\n/%0A/g' | cut -c1-7000)
-            echo "::error title=Gradle build failed (exit $RC)::${ANSI}"
-            exit "$RC"
-          fi
-
-      - name: Test release tooling
-        run: python3 -B -m unittest discover -s tools -p 'test_curseforge_upload.py'
-
-      - name: Validate production jars and version
-        id: version
+      - name: Check publishing inputs before building
         env:
-          INPUT_LINES: ${{ inputs.cf_only }}
-          INPUT_APPLY: ${{ inputs.cf_apply }}
+          RELEASE_APPLY: ${{ inputs.release_apply }}
+          CF_APPLY: ${{ inputs.cf_apply }}
         run: |
           set -euo pipefail
-          args=(--dry-run --only="$INPUT_LINES")
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            args+=(--tag "${GITHUB_REF#refs/tags/}")
-          elif [[ "$INPUT_APPLY" == true && "$GITHUB_REF" != refs/heads/main ]]; then
-            echo "::error::Manual publishing requires main or a matching release tag"
-            exit 1
-          fi
-          python3 tools/curseforge_upload.py "${args[@]}"
-
-      - name: Tag a new stable main version
-        id: tag
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.version.outputs.channel == 'release'
-        env:
-          TAG: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            if [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$GITHUB_SHA" ]]; then
-              echo "release=1" >> "$GITHUB_OUTPUT"
-            fi
-            echo "Tag $TAG already exists, skipping automatic CurseForge upload"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Release $TAG"
-          git push origin "refs/tags/$TAG"
-          echo "created=1" >> "$GITHUB_OUTPUT"
-          echo "release=1" >> "$GITHUB_OUTPUT"
-
-      - name: Create or update source-only GitHub Release
-        if: |
-          steps.tag.outputs.release == '1' ||
-          (startsWith(github.ref, 'refs/tags/') &&
-           ((github.event_name == 'push' && steps.version.outputs.channel == 'release') ||
-            (github.event_name == 'workflow_dispatch' && inputs.release_apply)))
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.version }}
-          CHANNEL: ${{ steps.version.outputs.channel }}
-        run: |
-          set -euo pipefail
-          NOTES_FILE="$RUNNER_TEMP/starengine-lib-release-notes-$TAG.md"
-          {
-            printf '## StarEngine %s\n\n' "$TAG"
-            echo 'GitHub 提供源码。[下载 StarEngine](https://www.curseforge.com/projects/1755415) 时请选择与星之骰戏匹配的加载器和游戏版本。'
-            echo
-            echo 'Download the matching [StarEngine jar](https://www.curseforge.com/projects/1755415) for Forge 1.20.1, NeoForge 1.21.1 or NeoForge 26.1.2 and install it alongside Astral Dice.'
-          } > "$NOTES_FILE"
-          is_pre=false
-          if [[ "$CHANNEL" != release ]]; then is_pre=true; fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --prerelease="$is_pre" --title "StarEngine $TAG" --notes-file "$NOTES_FILE"
-            gh release view "$TAG" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt"
-            while IFS= read -r name; do
-              if [[ "$name" == *.jar ]]; then
-                gh release delete-asset "$TAG" "$name" --yes
-              fi
-            done < "$RUNNER_TEMP/assets.txt"
-          else
-            gh release create "$TAG" --verify-tag --prerelease="$is_pre" --title "StarEngine $TAG" --notes-file "$NOTES_FILE"
-          fi
-
-      - name: Publish selected StarEngine jars to CurseForge
-        if: steps.tag.outputs.created == '1' || (github.event_name == 'workflow_dispatch' && inputs.cf_apply && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')))
-        env:
-          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          INPUT_LINES: ${{ inputs.cf_only }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            if ! tag_commit=$(git rev-parse --verify "refs/tags/$VERSION^{commit}") || [[ "$tag_commit" != "$(git rev-parse HEAD)" ]]; then
-              echo "::error::Select the release tag matching the source commit before retrying"
+          if [[ "$RELEASE_APPLY" == true || "$CF_APPLY" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || "$GITHUB_REF" != refs/tags/* ]]; then
+              echo "::error::Choose the exact version tag for manual publication"
               exit 1
             fi
           fi
-          python3 tools/curseforge_upload.py --apply --tag "$VERSION" --only="$INPUT_LINES"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install Java 17
+        id: jdk17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Java 21
+        id: jdk21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Java 25
+        id: jdk25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build production jars and test wallets
+        run: |
+          ./gradlew build --stacktrace
+          python -B tools/verify_economy.py
+          python -B -m unittest discover -s tools -p 'test_curseforge_upload.py'
+
+      - name: Validate every production jar and the release channel
+        id: version
+        env:
+          INPUT_LINES: ${{ inputs.cf_only }}
+        run: |
+          set -euo pipefail
+          args=(--dry-run)
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            args+=(--tag "${GITHUB_REF#refs/tags/}")
+          fi
+          python -B tools/curseforge_upload.py "${args[@]}"
+          if [[ -n "$INPUT_LINES" ]]; then
+            GITHUB_OUTPUT= python -B tools/curseforge_upload.py "${args[@]}" --only="$INPUT_LINES"
+          fi
+
+  publish:
+    needs: build
+    if: >-
+      (github.event_name == 'push' && needs.build.outputs.channel == 'release' &&
+       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))) ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/') &&
+       (inputs.release_apply || inputs.cf_apply))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: starengine-publish-${{ needs.build.outputs.version }}
+      queue: max
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build.outputs.version }}
+      CHANNEL: ${{ needs.build.outputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify tag and check the source commit
+        id: target
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            [[ "$GITHUB_REF" == "refs/tags/$TAG" ]]
+            [[ "$(git rev-parse --verify "refs/tags/$TAG^{commit}")" == "$head" ]]
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$CHANNEL" == release ]]; then
+            if git show-ref --verify --quiet "refs/tags/$TAG"; then
+              if [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$head" ]]; then
+                echo "Keeping an existing release from another commit intact."
+                exit 0
+              fi
+            else
+              echo "new=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            exit 1
+          fi
+          echo "valid=true" >> "$GITHUB_OUTPUT"
+      # Source-only distribution on GitHub. Do not store the library as an Actions artifact.
+      - name: Install Java 17
+        if: steps.target.outputs.valid == 'true'
+        id: jdk17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Java 21
+        if: steps.target.outputs.valid == 'true'
+        id: jdk21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Java 25
+        if: steps.target.outputs.valid == 'true'
+        id: jdk25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.target.outputs.valid == 'true'
+      - name: Rebuild and revalidate the selected source before any write
+        if: steps.target.outputs.valid == 'true'
+        env:
+          INPUT_LINES: ${{ inputs.cf_only }}
+        run: |
+          set -euo pipefail
+          ./gradlew build --stacktrace
+          python -B tools/verify_economy.py
+          python -B tools/curseforge_upload.py --dry-run --tag "$TAG" --notes-out "$RUNNER_TEMP/changes.md"
+          if [[ -n "$INPUT_LINES" ]]; then
+            GITHUB_OUTPUT= python -B tools/curseforge_upload.py --dry-run --tag "$TAG" --only="$INPUT_LINES"
+          fi
+      - name: Tag a new stable main version
+        if: steps.target.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$TAG" -m "Release $TAG"
+          gh auth setup-git --hostname github.com --force
+          git push origin "refs/tags/$TAG"
+      - name: Publish source on GitHub
+        if: steps.target.outputs.valid == 'true' && (github.event_name == 'push' || inputs.release_apply)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            printf '## StarEngine %s\n\n' "$TAG"
+            echo 'GitHub 提供源码。[下载 StarEngine](https://www.curseforge.com/projects/1755415) 时请选择对应的游戏版本与加载器。'
+            echo
+            echo 'Download the matching [StarEngine jar](https://www.curseforge.com/projects/1755415) for Forge 1.20.1, NeoForge 1.21.1 or NeoForge 26.1.2.'
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+          } > "$notes"
+          flags=(--title "StarEngine $TAG" --notes-file "$notes")
+          if [[ "$CHANNEL" != release ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[].tag_name' > "$RUNNER_TEMP/tags.txt"
+          if grep -Fxq -- "$TAG" "$RUNNER_TEMP/tags.txt"; then
+            editable=$(gh release view "$TAG" --json tagName,isDraft,isImmutable,assets \
+              --jq 'if .isDraft or .isImmutable or (.assets | length > 0) then "blocked" else .tagName end')
+            if [[ "$editable" != "$TAG" ]]; then
+              echo "::error::Review the release first. Draft, immutable or non-source releases cannot be updated."
+              exit 1
+            fi
+            if [[ "$CHANNEL" == release ]]; then flags+=(--prerelease=false); fi
+            gh release edit "$TAG" "${flags[@]}"
+          else
+            gh release create "$TAG" --verify-tag "${flags[@]}"
+          fi
+
+      - name: Upload explicitly selected CurseForge files
+        if: steps.target.outputs.valid == 'true' && (steps.target.outputs.new == 'true' || inputs.cf_apply)
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          INPUT_LINES: ${{ inputs.cf_only }}
+        run: python -B tools/curseforge_upload.py --apply --tag "$TAG" --only="$INPUT_LINES"

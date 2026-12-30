@@ -38,10 +38,52 @@ def read_version(root):
     return versions.pop()
 
 
+def release_notes(root, version):
+    """Require both current sections. Never fall back to an older version."""
+    parts = []
+    counts = []
+    boundaries = []
+    for filename, heading in (("CHANGELOG_ZH.md", f"未发布（{version}）"),
+                              ("CHANGELOG.md", f"Unreleased ({version})")):
+        text = (root / filename).read_text(encoding="utf-8")
+        headers = list(re.finditer(r"^ {0,3}##(?:[ \t]+(.*))?$", text, re.MULTILINE))
+        titles = [(match[1] or "").strip() for match in headers]
+        if not titles or titles[0] not in (heading, version):
+            raise ValueError(f"{filename}: expected the current section for {version}")
+        if any(title in (heading, version) for title in titles[1:]):
+            raise ValueError(f"{filename}: duplicate release section for {version}")
+        # A mistaken H2 inside this release must not truncate the published notes.
+        # Earlier entries can have legacy annotations and are not republished.
+        previous = titles[1] if len(titles) > 1 else None
+        if previous is not None:
+            channel(previous)
+        boundaries.append(previous)
+        stop = headers[1].start() if previous is not None else len(text)
+        body = text[headers[0].end():stop].strip("\n")
+        # Current sections use one-line, top-level bullets grouped under optional headings.
+        # Reject unrecognised lines instead of quietly omitting them from the count.
+        count = 0
+        for line in body.splitlines():
+            if not line.strip() or re.fullmatch(r"#{3,6}[ \t]+\S.*", line):
+                continue
+            if not re.fullmatch(r"-[ \t]+\S.*", line):
+                raise ValueError(f"{filename}: expected a heading or a top-level change")
+            count += 1
+        counts.append(count)
+        parts.append(body.strip())
+    if boundaries[0] != boundaries[1]:
+        raise ValueError(f"Inconsistent previous releases: {boundaries}")
+    empty_snapshot = channel(version) == "snapshot" and not any(parts)
+    if counts[0] != counts[1] or (not counts[0] and not empty_snapshot):
+        raise ValueError(f"Empty or unequal change lists: {counts}")
+    return "\n\n---\n\n".join(parts) + "\n"
+
+
 def plan(root, version, only):
     requested = [name.strip() for name in only.split(",")] if only.strip() else list(CONFIG["lines"])
     if len(set(requested)) != len(requested) or set(requested).difference(CONFIG["lines"]):
         raise ValueError(f"Unknown or duplicate platform: {requested}")
+    release_notes(root, version)
     result = []
     for line in requested:
         loader = CONFIG["lines"][line]
@@ -52,8 +94,12 @@ def plan(root, version, only):
             meta = tomllib.loads(z.read("META-INF/" + descriptor).decode("utf-8"))
             z.getinfo("com/merlinkitsune/starengine/StarEngineLib.class")
             expected = version + "+" + line.replace("-", "_")
-            if not any(m["modId"] == "starengine" and m["version"] == expected for m in meta["mods"]):
+            if len(meta["mods"]) != 1 or meta["mods"][0]["modId"] != "starengine" or meta["mods"][0]["version"] != expected:
                 raise ValueError(f"{jar.name}: wrong mod or version")
+            required = {dep["modId"]: dep["versionRange"] for dep in meta.get("dependencies", {}).get("starengine", [])
+                        if (dep.get("mandatory") is True if loader == "Forge" else dep.get("type") == "required")}
+            if required.get("minecraft") != f"[{mc}]" or not required.get(loader.lower()):
+                raise ValueError(f"{jar.name}: wrong Minecraft or loader dependency")
             if z.testzip() is not None:
                 raise ValueError(f"Damaged jar: {jar.name}")
         result.append((jar, mc, loader, {
@@ -109,6 +155,8 @@ def upload(jar, metadata, token):
 def run(root, only, apply, tag):
     version = read_version(root)
     kind = channel(version)
+    if apply and not tag:
+        raise ValueError("Publishing requires the exact version tag")
     if tag and (tag != version or kind == "snapshot"):
         raise ValueError(f"Tag {tag} does not match a publishable version {version}")
     jobs = plan(root, version, only)
@@ -134,11 +182,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", default="", help="Comma-separated platform directories")
     parser.add_argument("--tag", default="")
+    parser.add_argument("--notes-out", type=Path, help="Write validated bilingual notes for the source release")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Offline validation (default)")
     mode.add_argument("--apply", action="store_true", help="Publish after validation")
     args = parser.parse_args()
     version, kind = run(ROOT, args.only, args.apply, args.tag)
+    if args.notes_out:
+        args.notes_out.write_text(release_notes(ROOT, version), encoding="utf-8")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             print(f"version={version}\nchannel={kind}", file=out)

@@ -3,7 +3,20 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-pre.6)
+## Unreleased (2.0.0-rc.1)
+
+### API changes
+
+- Add-ons can register chips and equip scopes, card shop offers, combat and effect cards, signs and their level rewards, anvil upgrades and dice tier information. New guide interfaces accept chapters, entries and source labels for Mimi’s guide. Events can supply their own icons.
+- `OwnerCombatSnapshot` and transient attack and defense bonuses let companions use eligible owner bonuses. Add-ons can observe sign activations, reduce cooldowns by a fraction of the maximum, and observe or grant counter charges.
+- Add-on dice get equip, unequip, tick and automatic equip hooks. `observeAllySkillOrCard` reports skills and cards directed at allies. `triggerCompanionWarp` lets companions request a warp.
+
+### Migration and builds
+
+- Pin `starengine_version` to `2.0.0-rc.1` on all three platforms, allow the matching RC in loader metadata, run `publishToMavenLocal` and rebuild. Use Astral Dice `2.0.0-rc.1` for the new entry points.
+- Release checks cover metadata, entry points and changelog sections for all three platforms. Source and CurseForge prereleases have independent switches on the matching tag.
+
+## 2.0.0-pre.6
 
 ### API changes
 

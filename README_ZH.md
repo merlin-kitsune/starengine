@@ -167,7 +167,7 @@ Forge 使用 `mandatory=true`，保留相同的版本区间。
 
 | 渠道 | 提供 jar | 说明 |
 |---|---|---|
-| GitHub Release | 否 | 只有源码归档；CI 会删除任何 jar 附件 |
+| GitHub Release | 否 | 只有源码归档 |
 | [CurseForge `1755415`](https://www.curseforge.com/projects/1755415) | 是 | **唯一商店**；Modrinth 发布链路已于 2026-10-23 永久移除 |
 
 请按星之骰戏的平台安装对应的独立 StarEngine 库。
@@ -182,16 +182,16 @@ Forge 使用 `mandatory=true`，保留相同的版本区间。
 
 ### 4.4 CI / 自动 Release（GitHub Actions）
 
-GitHub Release 只提供源码。CI 会构建全部平台作为编译校验，但不上传构建产物，也不往 Release 挂 jar；发现 jar 附件即删除。jar 下载见 CurseForge（§4.3）。
+GitHub Release 只提供源码。CI 在三线构建后校验生产包。GitHub 不存放构建产物，更新源码发布页时遇到草稿、已锁定的版本或已有附件，会停止并提示检查。jar 下载见 CurseForge（§4.3）。
 
 仓库托管于 <https://github.com/merlin-kitsune/StarEngine>。工作流 `.github/workflows/build.yml` 沿用 Astral Dice 的发布规范：
 
 | 触发 | 行为 |
 |---|---|
 | 推送到 `next`、PR、开发快照 | 构建三线并离线核验生产包，不发布快照。 |
-| 推送到 `main`，三线版本一致且为新的正式版 | 使用完整版本号创建标签，生成仅含源码的 GitHub Release，将三线生产包上传到 CurseForge 项目 1755415。重复推送不重复上传。 |
+| 推送到 `main`，三线版本一致且为新的正式版 | 使用完整版本号创建标签，生成仅含源码的 GitHub Release，将三线生产包上传到 CurseForge 项目 1755415。同一提交已有标签时只更新源码发布页，不重复上传。标签指向其他提交时跳过发布。 |
 | 推送与源码版本一致的数字开头标签 | 仅正式版自动发布源码。pre、rc 默认只留本地。经明确授权后，选择匹配标签并勾选 release_apply 发布预发布版源码。CurseForge 另行确认。 |
-| 手动运行 | 默认离线校验。选中 `cf_apply` 后，要求当前提交与发布标签相同。主线已有后续提交时请从对应版本标签补传。用 `cf_only` 指定平台目录，多个用逗号分隔，留空为三线。 |
+| 手动运行 | 默认仅构建与校验。手动发布请从对应的版本标签运行。`release_apply` 控制 GitHub 源码，`cf_apply` 控制 CurseForge 文件，二者可分别启用。用 `cf_only` 指定平台目录，多个用逗号分隔，留空为三线。 |
 
 本地构建后使用 Python 3.11 或更高版本运行 `python tools/curseforge_upload.py --dry-run`。正式版支持两段或三段数字版本。带编号的 alpha、beta、rc、pre 版本须手动发布。CI 上传需要 `CURSEFORGE_TOKEN`。遇到中断，先核对已返回的文件 ID 和项目内文件，再只补传缺失的平台。
 
