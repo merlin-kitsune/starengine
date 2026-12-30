@@ -72,6 +72,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build production jars and test wallets
         run: |
+          bash .github/prepare-gradle.sh
           ./gradlew build --stacktrace
           python -B tools/verify_economy.py
           python -B -m unittest discover -s tools -p 'test_curseforge_upload.py'
@@ -166,6 +167,7 @@ jobs:
           INPUT_LINES: ${{ inputs.cf_apply && inputs.cf_only || '' }}
         run: |
           set -euo pipefail
+          bash .github/prepare-gradle.sh
           ./gradlew build --stacktrace
           python -B tools/verify_economy.py
           python -B tools/curseforge_upload.py --dry-run --tag "$TAG" --notes-out "$RUNNER_TEMP/changes.md"
