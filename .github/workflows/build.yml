@@ -177,6 +177,10 @@ jobs:
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo "::error::No automatic CurseForge replay on tag reruns. Check uploaded file IDs and start a new manual run for missing platforms."
+            exit 1
+          fi
           python -B -c 'import os, sys; sys.exit(0 if os.environ.get("CURSEFORGE_TOKEN", "").strip() else "Missing CURSEFORGE_TOKEN")'
       - name: Tag a new stable main version
         if: steps.target.outputs.new == 'true'
