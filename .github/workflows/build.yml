@@ -79,7 +79,7 @@ jobs:
       - name: Validate every production jar and the release channel
         id: version
         env:
-          INPUT_LINES: ${{ inputs.cf_only }}
+          INPUT_LINES: ${{ inputs.cf_apply && inputs.cf_only || '' }}
         run: |
           set -euo pipefail
           args=(--dry-run)
@@ -163,7 +163,7 @@ jobs:
       - name: Rebuild and revalidate the selected source before any write
         if: steps.target.outputs.valid == 'true'
         env:
-          INPUT_LINES: ${{ inputs.cf_only }}
+          INPUT_LINES: ${{ inputs.cf_apply && inputs.cf_only || '' }}
         run: |
           set -euo pipefail
           ./gradlew build --stacktrace
@@ -226,5 +226,5 @@ jobs:
         if: steps.target.outputs.valid == 'true' && (steps.target.outputs.new == 'true' || inputs.cf_apply)
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-          INPUT_LINES: ${{ inputs.cf_only }}
+          INPUT_LINES: ${{ inputs.cf_apply && inputs.cf_only || '' }}
         run: python -B tools/curseforge_upload.py --apply --tag "$TAG" --only="$INPUT_LINES"
