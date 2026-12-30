@@ -172,6 +172,12 @@ jobs:
           if [[ -n "$INPUT_LINES" ]]; then
             GITHUB_OUTPUT= python -B tools/curseforge_upload.py --dry-run --tag "$TAG" --only="$INPUT_LINES"
           fi
+      - name: Require credentials for requested CurseForge publication
+        if: steps.target.outputs.valid == 'true' && (steps.target.outputs.new == 'true' || inputs.cf_apply)
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          python -B -c 'import os, sys; sys.exit(0 if os.environ.get("CURSEFORGE_TOKEN", "").strip() else "Missing CURSEFORGE_TOKEN")'
       - name: Tag a new stable main version
         if: steps.target.outputs.new == 'true'
         env:

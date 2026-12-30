@@ -1,11 +1,13 @@
 """Validate StarEngine production jars locally, upload only on an explicit --apply."""
 import argparse
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
 import re
 import secrets
 import tomllib
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZipFile
 
@@ -133,7 +135,31 @@ def request(path, token, body=None, content_type=None):
     if content_type:
         req.add_header("Content-Type", content_type)
     with build_opener(NoRedirect()).open(req, timeout=120) as response:
-        return json.load(response)
+        return json.load(response, object_pairs_hook=unique_object if body is not None else None)
+
+
+def unique_object(pairs):
+    """A duplicate key would otherwise silently replace an earlier file ID."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate key in CurseForge reply")
+    return result
+
+
+def file_id_from_reply(reply):
+    if not isinstance(reply, dict):
+        return None
+    ids = [reply[key] for key in ("id", "fileID", "fileId") if key in reply]
+    data = reply.get("data")
+    if isinstance(data, dict):
+        if "fileID" in data or "fileId" in data:
+            return None  # Only data.id was supported by the legacy uploader.
+        if "id" in data:
+            ids.append(data["id"])
+    if not ids or not all(type(item) in (str, int) and re.fullmatch(r"[1-9][0-9]{0,18}", str(item)) for item in ids):
+        return None
+    parsed = {int(value) for value in ids}
+    return parsed.pop() if len(parsed) == 1 else None
 
 
 def upload(jar, metadata, token):
@@ -146,10 +172,7 @@ def upload(jar, metadata, token):
     payload = prefix.encode() + jar.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
     receipt = request(f"/projects/{CONFIG['projectId']}/upload-file", token, payload,
                       f"multipart/form-data; boundary={boundary}")
-    file_id = receipt.get("id") or receipt.get("fileID") or receipt.get("fileId") or receipt.get("data", {}).get("id")
-    if not file_id:
-        raise ValueError(f"{jar.name}: missing file ID, check the project before retrying")
-    print(f"{jar.name}: CurseForge file {file_id}", flush=True)
+    return file_id_from_reply(receipt)
 
 
 def run(root, only, apply, tag):
@@ -173,8 +196,18 @@ def run(root, only, apply, tag):
         # Resolve the entire batch before the first upload. Never retry a POST automatically.
         for _, mc, loader, meta in jobs:
             meta["gameVersions"] = resolve_ids(types, versions, mc, loader)
+        seen = set()
         for jar, _, _, meta in jobs:
-            upload(jar, meta, token)
+            try:
+                file_id = upload(jar, meta, token)
+            except (OSError, HTTPException, ValueError, RecursionError) as error:
+                cause = f"HTTP {error.code}" if isinstance(error, HTTPError) else type(error).__name__
+                raise ValueError(f"{jar.name}: no confirmed file ID ({cause}), "
+                                 "check the project before retrying") from None
+            if file_id is None or file_id in seen:
+                raise ValueError(f"{jar.name}: missing, invalid or repeated file ID, check the project before retrying")
+            seen.add(file_id)
+            print(f"{jar.name}: CurseForge file {file_id}", flush=True)
     return version, kind
 
 

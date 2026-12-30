@@ -1,4 +1,5 @@
 """Local release checks. Never contact CurseForge or rely on a token."""
+import io
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ class PublishTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+        self.raw_request = cf.request
         api = patch.object(cf, "request", side_effect=self.response)
         self.request = api.start()
         self.addCleanup(api.stop)
@@ -56,7 +58,60 @@ class PublishTests(unittest.TestCase):
         self.assertTrue(body.endswith(b"--" + boundary + b"--\r\n"))
         self.assertIn(b'name="file"; filename="starengine-', body)
         self.assertIn(b'name="metadata"', body)
-        return {"id": 42}
+        return {"id": 40 + self.request.call_count}
+
+    def test_upload_receipts(self):
+        for valid in ({"id": 12}, {"data": {"id": "12"}}, {"fileID": "12", "fileId": 12}):
+            self.assertEqual(12, cf.file_id_from_reply(valid))
+        for invalid in ({"data": {"fileID": 12}}, {"data": {"fileId": 12}}, {"id": 12, "data": {"fileID": 13}},
+                        None, [12], {}, {"id": False}, {"id": True}, {"id": "0"}, {"id": -1},
+                        {"id": "false"}, {"id": 1.5}, {"id": {}}, {"id": 12, "data": {"id": 13}},
+                        {"fileID": "12", "fileId": 33}):
+            self.assertIsNone(cf.file_id_from_reply(invalid))
+        with self.assertRaises(ValueError):
+            json.loads('{"id": 11, "id": 12}', object_pairs_hook=cf.unique_object)
+
+    def test_response_decode_and_redirect_policy(self):
+        with patch.object(cf, "build_opener") as build:
+            opener = build.return_value
+            opener.open.return_value = io.BytesIO(b'{"id": 11, "id": 12}')
+            with self.assertRaises(ValueError):
+                self.raw_request("/projects/1/upload-file", "fixture", b"fixture")
+            handler, = build.call_args.args
+            self.assertIsInstance(handler, cf.NoRedirect)
+            self.assertIsNone(handler.redirect_request(None, None, 302, "Found", {}, "/elsewhere"))
+            opener.open.return_value = io.BytesIO(b'{"id": 14}')
+            self.assertEqual({"id": 14}, self.raw_request("/projects/1/upload-file", "fixture", b"fixture"))
+            self.assertEqual(2, opener.open.call_count)
+
+    def test_upload_error_reports_code_without_response(self):
+        def fail_post(path, *args):
+            if path.endswith("/upload-file"):
+                raise cf.HTTPError("https://example.invalid", 403, "private message", {}, None)
+            return self.response(path, *args)
+
+        self.request.side_effect = fail_post
+        with self.assertRaisesRegex(ValueError, "HTTP 403") as result:
+            cf.run(self.root, "", True, "2.0.0")
+        self.assertNotIn("private message", str(result.exception))
+        self.assertEqual(3, self.request.call_count)
+
+    def test_batch_stops_on_unconfirmed_or_repeated_id(self):
+        def replies(path, *args):
+            if path.endswith("/upload-file") and self.request.call_count == 4:
+                if isinstance(problem, Exception):
+                    raise problem
+                return problem
+            return self.response(path, *args)
+
+        self.request.side_effect = replies
+        # The first platform receives 43. Never resend a POST or send the third jar on failure.
+        for problem in ({"id": "43"}, {"id": 45, "fileID": 46}, {}, {"id": True}, TimeoutError(),
+                        json.JSONDecodeError("bad", "", 0), cf.HTTPException()):
+            self.request.reset_mock()
+            with self.subTest(reply=problem), self.assertRaisesRegex(ValueError, "neoforge-1.21.1.*check the project"):
+                cf.run(self.root, "", True, "2.0.0")
+            self.assertEqual(self.request.call_count, 4)
 
     def test_three_platforms(self):
         cf.run(self.root, "", True, "2.0.0")
