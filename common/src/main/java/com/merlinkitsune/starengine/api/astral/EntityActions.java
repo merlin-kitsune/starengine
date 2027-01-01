@@ -266,6 +266,32 @@ public interface EntityActions {
     /** Use the live stack. On success the host shrinks it once. The caller must not shrink it again. */
     Result useCard(LivingEntity actor, ItemStack stack, Target target);
 
+    /**
+     * Transfers at most one nearby idle repulsion field owned by this companion into its inventory.
+     * The host handles selection, state preservation and removal. A rejected transfer leaves the field
+     * in place. A successful recovery reports APPLIED and zero consumed items. No eligible field or
+     * insufficient inventory space returns REJECTED. The caller can retry later.
+     */
+    default Result recoverRepulsion(LivingEntity actor) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /**
+     * Validates a recovered device and a block face. No inventory changes or reservations.
+     * Hosts supporting this action expose Aim.BLOCK and placement reach via describe(actor, recovered).
+     */
+    default Result previewRepulsion(LivingEntity actor, ItemStack recovered, Target target) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
+    /**
+     * Rechecks the live stack and site. APPLIED consumes one device, with no card play or card event.
+     * Fresh repulsion cards still use previewCard and useCard.
+     */
+    default Result redeployRepulsion(LivingEntity actor, ItemStack recovered, Target target) {
+        return new Result(Reason.UNSUPPORTED, 0, 0);
+    }
+
     enum Kind { SIGN, EFFECT_CARD, EQUIP_CARD }
     /** Target and actor are live references for the duration of the synchronous callback only. */
     record Commit(Kind kind, LivingEntity actor, String itemId, Target target, Result result) {}

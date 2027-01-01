@@ -3,7 +3,14 @@
 > This file contains the English changelog only. Chinese version: [`CHANGELOG_ZH.md`](CHANGELOG_ZH.md).
 > The two files correspond one-to-one by version number: each version appears once in both files, and every change must update both together — never only one side.
 
-## Unreleased (2.0.0-rc.1)
+## Unreleased (2.0.0-rc.2)
+
+### API changes
+
+- Added `EntityActions.recoverRepulsion`, `previewRepulsion` and `redeployRepulsion`. The host checks the registered companion, ownership and available inventory space. Recovery transfers one idle field and preserves durability, elapsed lifetime and charge already granted. Redeployment spends one recovered item without using a card play or firing card hooks.
+- Rebuild all three platforms against `2.0.0-rc.2` and set this as the minimum runtime version when calling these methods. Older service implementations return `UNSUPPORTED` through default methods.
+
+## 2.0.0-rc.1
 
 ### API changes
 
